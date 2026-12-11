@@ -1,4 +1,9 @@
 
+/* =================================
+   XIN PERSONAL PORTFOLIO
+   FULL STYLE CSS
+================================= */
+
 :root {
   --cyan: #55eaff;
   --blue: #5378ff;
@@ -18,13 +23,17 @@ html {
 }
 
 body {
+  min-height: 100vh;
   background: var(--bg);
   color: var(--white);
   font-family: 'Rajdhani', sans-serif;
   overflow-x: hidden;
+  isolation: isolate;
 }
 
-/* BACKGROUND VIDEO */
+/* =================================
+   BACKGROUND VIDEO
+================================= */
 
 .bg-video {
   position: fixed;
@@ -32,30 +41,37 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  z-index: -3;
-  filter: brightness(.85) saturate(1.2);
+  z-index: -2;
+  filter: brightness(1.15) saturate(1.2);
+  pointer-events: none;
 }
 
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: -2;
-  background:
-    linear-gradient(90deg, #070b16ed, #070b1699),
-    linear-gradient(0deg, #070b16, transparent 70%);
+  z-index: -1;
+  pointer-events: none;
+
+  background: rgba(5, 10, 22, 0.28);
 }
 
-/* NAVBAR */
+/* =================================
+   NAVBAR
+================================= */
 
 .navbar {
   height: 90px;
   padding: 0 6%;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #090d19c9;
-  backdrop-filter: blur(15px);
-  border-bottom: 1px solid #ffffff20;
+
+  background: rgba(7, 11, 22, 0.55);
+  backdrop-filter: blur(12px);
+
+  border-bottom: 1px solid #ffffff25;
+
   position: relative;
   z-index: 10;
 }
@@ -87,16 +103,21 @@ footer span {
   color: var(--cyan);
 }
 
-/* MENU BUTTON */
+/* =================================
+   HAMBURGER MENU
+================================= */
 
 .menu-btn {
   display: none;
   width: 48px;
   height: 45px;
+
   background: transparent;
   border: 1px solid #ffffff55;
   border-radius: 10px;
+
   cursor: pointer;
+
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -122,12 +143,16 @@ footer span {
   transform: translateY(-8px) rotate(-45deg);
 }
 
-/* HERO */
+/* =================================
+   HERO / HOME
+================================= */
 
 .hero {
   min-height: calc(100vh - 90px);
+
   display: flex;
   align-items: center;
+
   padding: 70px 7%;
 }
 
@@ -140,20 +165,27 @@ footer span {
   display: inline-flex;
   align-items: center;
   gap: 12px;
+
   padding: 13px 20px;
+
   border: 1px solid #55eaff88;
-  background: #55eaff12;
+  background: rgba(85, 234, 255, 0.12);
+
   color: var(--cyan);
+
   font: 600 13px Orbitron;
   letter-spacing: 2px;
+
   margin-bottom: 30px;
 }
 
 .dot {
   width: 9px;
   height: 9px;
+
   border-radius: 50%;
   background: var(--cyan);
+
   box-shadow: 0 0 12px var(--cyan);
 }
 
@@ -183,15 +215,18 @@ footer span {
 }
 
 .description {
-  color: var(--muted);
+  color: #e0e7f5;
   font-size: 21px;
   font-weight: 600;
   line-height: 1.6;
+
   max-width: 580px;
   margin-bottom: 32px;
 }
 
-/* BUTTONS */
+/* =================================
+   BUTTONS
+================================= */
 
 .hero-buttons {
   display: flex;
@@ -202,20 +237,27 @@ footer span {
 .btn {
   padding: 17px 25px;
   text-decoration: none;
+
   font: 700 13px Orbitron;
   transition: .3s;
 }
 
 .primary {
   color: #07101b;
-  background: linear-gradient(110deg, var(--cyan), var(--blue));
+
+  background: linear-gradient(
+    110deg,
+    var(--cyan),
+    var(--blue)
+  );
+
   box-shadow: 0 0 25px #55eaff35;
 }
 
 .secondary {
   color: white;
-  border: 1px solid #ffffff66;
-  background: #ffffff0a;
+  border: 1px solid #ffffff88;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .btn:hover {
@@ -223,16 +265,17 @@ footer span {
   box-shadow: 0 0 25px #55eaff55;
 }
 
-/* SECTIONS */
+/* =================================
+   ALL SECTIONS
+================================= */
 
 .section {
   padding: 90px 7%;
-  background: linear-gradient(
-    180deg,
-    rgba(7, 11, 22, 0.35),
-    rgba(7, 11, 22, 0.45)
-  );
+
+  /* Transparan agar video terlihat sampai bawah */
+  background: rgba(7, 11, 22, 0.12);
 }
+
 .section-label {
   color: var(--cyan);
   font: 600 12px Orbitron;
@@ -249,28 +292,37 @@ footer span {
   color: var(--cyan);
 }
 
-/* ABOUT CARD */
+/* =================================
+   ABOUT ME
+================================= */
 
 .about-card {
   display: flex;
   align-items: center;
   gap: 25px;
+
   max-width: 800px;
   padding: 30px;
-  background: #10182bba;
-  border: 1px solid #55eaff35;
-  backdrop-filter: blur(12px);
+
+  background: rgba(16, 24, 43, 0.58);
+
+  border: 1px solid #55eaff65;
+
+  backdrop-filter: blur(8px);
 }
 
 .about-icon {
   min-width: 85px;
   height: 85px;
+
   display: grid;
   place-items: center;
+
   font: 900 30px Orbitron;
   color: var(--cyan);
+
   border: 1px solid var(--cyan);
-  background: #55eaff10;
+  background: rgba(85, 234, 255, 0.12);
 }
 
 .about-card h3 {
@@ -279,32 +331,42 @@ footer span {
 }
 
 .about-card p {
-  color: var(--muted);
+  color: #e0e7f5;
   font-size: 18px;
   line-height: 1.6;
 }
 
-/* GAMES */
+/* =================================
+   GAMES
+================================= */
 
 .game-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
+
   max-width: 900px;
 }
 
 .game-card {
   min-height: 220px;
   padding: 28px;
-  background: linear-gradient(140deg, #15223b, #0b1020);
-  border: 1px solid #ffffff25;
+
+  background: rgba(12, 24, 45, 0.68);
+
+  border: 1px solid #ffffff40;
+
+  backdrop-filter: blur(8px);
+
   transition: .3s;
 }
 
 .game-card:hover {
   transform: translateY(-7px);
+
   border-color: var(--cyan);
-  box-shadow: 0 10px 35px #55eaff18;
+
+  box-shadow: 0 10px 35px #55eaff25;
 }
 
 .game-number {
@@ -325,18 +387,23 @@ footer span {
 }
 
 .game-card p {
-  color: var(--muted);
+  color: #d0daeb;
   font: 600 13px Orbitron;
   letter-spacing: 2px;
 }
 
-/* FOOTER */
+/* =================================
+   FOOTER
+================================= */
 
 footer {
   text-align: center;
   padding: 35px 20px;
-  border-top: 1px solid #ffffff20;
-  background: #050812;
+
+  border-top: 1px solid #ffffff35;
+
+  background: rgba(5, 8, 18, 0.45);
+  backdrop-filter: blur(8px);
 }
 
 footer h3 {
@@ -345,12 +412,14 @@ footer h3 {
 }
 
 footer p {
-  color: #8591a9;
+  color: #c3cada;
   font-size: 13px;
   margin-top: 5px;
 }
 
-/* ANIMATION */
+/* =================================
+   ANIMATION
+================================= */
 
 @keyframes fadeUp {
   from {
@@ -364,7 +433,9 @@ footer p {
   }
 }
 
-/* MOBILE */
+/* =================================
+   MOBILE RESPONSIVE
+================================= */
 
 @media (max-width: 650px) {
 
@@ -383,14 +454,19 @@ footer p {
 
   .navbar nav {
     display: none;
+
     position: absolute;
     top: 75px;
     left: 0;
     right: 0;
+
     padding: 25px 7%;
+
     flex-direction: column;
     gap: 23px;
-    background: #080d1bf5;
+
+    background: rgba(8, 13, 27, 0.95);
+
     border-bottom: 1px solid #55eaff44;
   }
 
@@ -426,6 +502,7 @@ footer p {
 
   .section {
     padding: 70px 7%;
+    background: rgba(7, 11, 22, 0.12);
   }
 
   .game-grid {
@@ -437,10 +514,20 @@ footer p {
     flex-direction: column;
     padding: 23px;
   }
+
+  footer {
+    padding: 30px 20px;
+  }
 }
 
+/* =================================
+   ACCESSIBILITY
+================================= */
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
