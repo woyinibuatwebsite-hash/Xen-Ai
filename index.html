@@ -1,175 +1,134 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090b12">
-<title>XEN AI</title>
-<style>
-:root{color-scheme:dark;--bg:#090b12;--panel:#111521;--panel2:#171d2b;--line:#252d40;--text:#eef2ff;--muted:#929bb0;--accent:#8b5cf6;--accent2:#5b8cff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#24204a 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100dvh}
-.app{max-width:900px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 16px}
-header{height:68px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#090b12eF;backdrop-filter:blur(14px);z-index:2}
-.logo{height:38px;width:38px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:900;font-size:19px;box-shadow:0 6px 22px #7856e855}
-.brand{font-weight:800;letter-spacing:.5px}.sub{font-size:11px;color:var(--muted)}.spacer{flex:1}
-.pill{font-size:11px;border:1px solid var(--line);padding:5px 9px;border-radius:30px;color:#c5cce0}
-main{flex:1;display:flex;flex-direction:column;padding:24px 0 16px}
-.welcome{text-align:center;margin:auto auto 24px;max-width:540px}.orb{width:66px;height:66px;margin:0 auto 16px;border-radius:22px;background:linear-gradient(135deg,#8b5cf6,#3b82f6);display:grid;place-items:center;font-size:30px;box-shadow:0 12px 40px #6549d544}
-h1{font-size:30px;line-height:1.15;margin:0 0 9px}.welcome p{color:var(--muted);margin:0}
-.statusbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px;margin:20px auto 0;width:min(100%,440px);text-align:left}
-.statusrow{display:flex;align-items:center;gap:9px;font-size:13px}.dot{width:8px;height:8px;border-radius:50%;background:#f59e0b}.dot.good{background:#34d399}.dot.bad{background:#fb7185}
-.progress{height:5px;background:#252d40;border-radius:8px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
-.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:14px}
-button{font:inherit;cursor:pointer;border:0;color:white;border-radius:12px;padding:11px 15px;background:linear-gradient(135deg,var(--accent),#5865db);font-weight:650}
-button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
-button:disabled{opacity:.45;cursor:not-allowed}
-#messages{display:flex;flex-direction:column;gap:15px;width:100%;margin:0 auto 16px}
-.msg{display:flex;gap:10px;max-width:100%;align-items:flex-start}.msg.user{justify-content:flex-end}
-.avatar{flex:0 0 30px;height:30px;border-radius:10px;background:var(--panel2);display:grid;place-items:center;font-size:13px;color:#c4b5fd}
-.bubble{max-width:min(80%,680px);padding:12px 14px;border:1px solid var(--line);background:var(--panel);border-radius:5px 16px 16px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
-.user .bubble{background:#282044;border-color:#4b3b78;border-radius:16px 5px 16px 16px}
-.composer{position:sticky;bottom:0;padding:12px 0 max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 18%)}
-.inputwrap{display:flex;gap:8px;background:var(--panel);border:1px solid var(--line);padding:7px;border-radius:17px;box-shadow:0 8px 35px #0005}
-textarea{resize:none;flex:1;min-height:44px;max-height:130px;background:transparent;border:0;outline:0;color:var(--text);font:inherit;padding:10px 8px}
-.send{align-self:flex-end;width:44px;height:44px;padding:0;border-radius:13px;font-size:18px}
-.hint{text-align:center;color:var(--muted);font-size:11px;margin-top:9px}
-.hidden{display:none!important}
-@media(max-width:560px){.app{padding:0 12px}.welcome{margin-top:45px}h1{font-size:27px}.bubble{max-width:88%}.pill{font-size:10px}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070b16">
+  <title>Xin | Personal Portfolio</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
+
 <body>
-<div class="app">
-<header>
-  <div class="logo">X</div>
-  <div><div class="brand">XEN AI</div><div class="sub">Local browser intelligence</div></div>
-  <div class="spacer"></div><span class="pill" id="modePill">NO API KEY</span>
-</header>
-<main>
-  <section class="welcome" id="welcome">
-    <div class="orb">✦</div>
-    <h1>Halo, Xin.</h1>
-    <p>Tempat ngobrol dengan AI yang berjalan langsung di browser kamu.</p>
-    <div class="statusbox">
-      <div class="statusrow"><span class="dot" id="dot"></span><span id="status">Belum ada model yang dimuat.</span></div>
-      <div class="progress"><div class="bar" id="bar"></div></div>
-      <div class="sub" id="progressText" style="margin-top:7px">Model kecil Qwen 2.5 · Unduh pertama kali membutuhkan internet.</div>
-      <div class="actions">
-        <button id="loadBtn">Muat AI</button>
-        <button class="secondary" id="checkBtn">Cek WebGPU</button>
+
+  <!-- BACKGROUND VIDEO -->
+  <video class="bg-video" autoplay muted loop playsinline>
+    <source src="assets/anime-bg.mp4" type="video/mp4">
+  </video>
+
+  <div class="overlay"></div>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <a href="#home" class="logo">XIN<span>.</span></a>
+
+    <button class="menu-btn" id="menuBtn" aria-label="Buka menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <nav id="navMenu">
+      <a href="#home">HOME</a>
+      <a href="#about">ABOUT</a>
+      <a href="#games">GAMES</a>
+    </nav>
+  </header>
+
+  <!-- HOME -->
+  <main id="home" class="hero">
+    <div class="hero-content">
+
+      <div class="status">
+        <span class="dot"></span>
+        PERSONAL PORTFOLIO
+      </div>
+
+      <p class="hello">HELLO, I'M</p>
+
+      <h1>
+        XIN<span class="outline">.</span>
+      </h1>
+
+      <h2>WELCOME TO MY PORTFOLIO.</h2>
+
+      <p class="description">
+        Halo! Saya Xin. Selamat datang di website personal
+        saya. Di sini kamu bisa mengenal sedikit tentang
+        saya dan beberapa game yang saya sukai.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="#about" class="btn primary">
+          ABOUT ME ↗
+        </a>
+
+        <a href="#games" class="btn secondary">
+          MY GAMES
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ABOUT -->
+  <section id="about" class="section">
+    <div class="section-label">// GET TO KNOW ME</div>
+
+    <h2>ABOUT <span>ME.</span></h2>
+
+    <div class="about-card">
+      <div class="about-icon">X.</div>
+
+      <div>
+        <h3>HELLO, I'M XIN</h3>
+
+        <p>
+          Saya adalah seseorang yang tertarik dengan
+          dunia teknologi, game, dan hal-hal kreatif.
+          Website ini merupakan tempat sederhana
+          untuk memperkenalkan diri saya.
+        </p>
       </div>
     </div>
   </section>
-  <section id="messages" aria-live="polite"></section>
-  <div class="composer">
-    <div class="inputwrap">
-      <textarea id="prompt" rows="1" placeholder="Tulis pesan ke Xen AI..." disabled></textarea>
-      <button class="send" id="sendBtn" disabled aria-label="Kirim">➤</button>
+
+  <!-- GAMES -->
+  <section id="games" class="section">
+    <div class="section-label">// MY FAVORITE GAMES</div>
+
+    <h2>MY <span>GAMES.</span></h2>
+
+    <div class="game-grid">
+
+      <div class="game-card ml">
+        <div class="game-number">01 / GAME</div>
+        <div class="game-icon">⚔</div>
+        <h3>MOBILE LEGENDS</h3>
+        <p>MOBA · 5V5</p>
+      </div>
+
+      <div class="game-card valo">
+        <div class="game-number">02 / GAME</div>
+        <div class="game-icon">◈</div>
+        <h3>VALORANT</h3>
+        <p>TACTICAL FPS</p>
+      </div>
+
     </div>
-    <div class="hint">Model berjalan di perangkat · Jawaban bisa lebih lambat daripada AI cloud</div>
-  </div>
-</main>
-</div>
-<script type="module">
-import { CreateMLCEngine } from "https://esm.run/@mlc-ai/web-llm";
+  </section>
 
-const MODEL = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
-const $ = (id) => document.getElementById(id);
-let engine = null;
-let busy = false;
-const history = [{role:"system", content:"Kamu adalah Xen AI, asisten yang ramah dan santai. Jawab terutama dalam bahasa Indonesia. Berikan jawaban jelas, berguna, dan tidak mengaku tahu hal yang tidak kamu ketahui."}];
+  <!-- FOOTER -->
+  <footer>
+    <h3>XIN<span>.</span></h3>
+    <p>PERSONAL PORTFOLIO © 2026</p>
+    <p>MADE WITH PASSION.</p>
+  </footer>
 
-function status(text, kind="wait"){
-  $("status").textContent = text;
-  $("dot").className = "dot" + (kind==="good" ? " good" : kind==="bad" ? " bad" : "");
-}
-function addMessage(role, text){
-  $("welcome").classList.add("hidden");
-  const row = document.createElement("div");
-  row.className = "msg " + (role==="user" ? "user" : "assistant");
-  if(role!=="user"){
-    const av=document.createElement("div"); av.className="avatar"; av.textContent="X"; row.append(av);
-  }
-  const bubble=document.createElement("div"); bubble.className="bubble"; bubble.textContent=text;
-  row.append(bubble);
-  if(role==="user"){
-    const av=document.createElement("div"); av.className="avatar"; av.textContent="•"; row.append(av);
-  }
-  $("messages").append(row);
-  row.scrollIntoView({behavior:"smooth",block:"end"});
-  return bubble;
-}
-async function checkGPU(){
-  if(!("gpu" in navigator)){status("WebGPU tidak tersedia di browser ini.", "bad");return false;}
-  try{
-    const adapter=await navigator.gpu.requestAdapter();
-    if(!adapter){status("Browser tidak menemukan GPU adapter.", "bad");return false;}
-    status("WebGPU tersedia. Perangkat siap diuji.", "good");
-    return true;
-  }catch(e){status("WebGPU gagal diperiksa: "+e.message,"bad");return false;}
-}
-$("checkBtn").addEventListener("click",checkGPU);
-$("loadBtn").addEventListener("click",async()=>{
-  if(engine)return;
-  $("loadBtn").disabled=true;
-  try{
-    if(!await checkGPU()) throw new Error("WebGPU belum tersedia. Coba Chrome terbaru dan buka situs melalui HTTPS.");
-    status("Menyiapkan mesin AI...");
-    engine=await CreateMLCEngine(MODEL,{
-      initProgressCallback:(p)=>{
-        const pct=Math.round((p.progress||0)*100);
-        $("bar").style.width=pct+"%";
-        $("progressText").textContent=p.text || ("Menyiapkan model "+pct+"%");
-        status("Mengunduh / menyiapkan model...");
-      }
-    });
-    status("Xen AI siap digunakan.", "good");
-    $("bar").style.width="100%";
-    $("progressText").textContent="Model sudah siap. Selamat ngobrol!";
-    $("prompt").disabled=false;$("sendBtn").disabled=false;
-    $("prompt").focus();
-  }catch(e){
-    engine=null;
-    status("Gagal memuat AI: "+(e?.message||e),"bad");
-    $("progressText").textContent="Pastikan browser mendukung WebGPU, koneksi stabil, dan ruang penyimpanan cukup.";
-    $("loadBtn").disabled=false;
-  }
-});
-async function send(){
-  const input=$("prompt"); const text=input.value.trim();
-  if(!text||!engine||busy)return;
-  input.value=""; input.style.height="44px";
-  addMessage("user",text); history.push({role:"user",content:text});
-  const output=addMessage("assistant","");
-  busy=true;$("sendBtn").disabled=true;$("prompt").disabled=true;
-  try{
-    const stream=await engine.chat.completions.create({
-      messages:history,
-      temperature:0.7,
-      max_tokens:450,
-      stream:true
-    });
-    let answer="";
-    for await(const chunk of stream){
-      const part=chunk.choices?.[0]?.delta?.content||"";
-      answer+=part;output.textContent=answer;
-    }
-    history.push({role:"assistant",content:answer});
-    if(!answer)output.textContent="Model tidak menghasilkan jawaban. Coba kirim ulang.";
-  }catch(e){
-    output.textContent="Terjadi kesalahan saat membuat jawaban: "+(e?.message||e);
-    history.pop();
-  }finally{
-    busy=false;$("sendBtn").disabled=false;$("prompt").disabled=false;$("prompt").focus();
-  }
-}
-$("sendBtn").addEventListener("click",send);
-$("prompt").addEventListener("keydown",e=>{
-  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}
-});
-$("prompt").addEventListener("input",e=>{
-  e.target.style.height="44px";
-  e.target.style.height=Math.min(e.target.scrollHeight,130)+"px";
-});
-</script>
+  <script src="script.js"></script>
 </body>
 </html>
