@@ -1021,3 +1021,155 @@ footer p {
     min-height: 55px;
   }
 }
+
+
+
+/* =====================================
+   XIN GLOBAL LANGUAGE SYSTEM
+===================================== */
+
+.language-section {
+  width: 100%;
+  min-height: 420px;
+  padding: 90px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.language-heading {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.language-heading span {
+  color: var(--cyan, #55eaff);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 4px;
+}
+
+.language-heading h2 {
+  color: var(--white, #fff);
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(28px, 5vw, 42px);
+  margin: 12px 0;
+  text-shadow: 0 0 18px rgba(85, 234, 255, .35);
+}
+
+.language-heading p {
+  color: var(--muted, #c3cada);
+  font-size: 15px;
+}
+
+.language-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 35px 28px;
+  text-align: center;
+  position: relative;
+  background: rgba(7, 17, 37, .88);
+  border: 1px solid rgba(85, 234, 255, .4);
+  border-radius: 20px;
+  box-shadow:
+    0 0 25px rgba(85, 234, 255, .09),
+    inset 0 0 25px rgba(83, 120, 255, .05);
+  backdrop-filter: blur(12px);
+  transition: .3s ease;
+}
+
+.language-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--cyan, #55eaff);
+  box-shadow: 0 0 30px rgba(85, 234, 255, .2);
+}
+
+.language-icon {
+  width: 75px;
+  height: 75px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 35px;
+  border-radius: 50%;
+  color: var(--cyan, #55eaff);
+  background: rgba(85, 234, 255, .08);
+  border: 1px solid rgba(85, 234, 255, .4);
+  box-shadow: 0 0 20px rgba(85, 234, 255, .15);
+}
+
+.language-card h3 {
+  color: #fff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+.language-card p {
+  color: var(--muted, #c3cada);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.language-select-wrapper {
+  width: 100%;
+  position: relative;
+}
+
+#xinLanguageSelect {
+  width: 100%;
+  padding: 15px 16px;
+  color: #fff;
+  background: #0b1830;
+  border: 1px solid rgba(85, 234, 255, .55);
+  border-radius: 10px;
+  outline: none;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 17px;
+  cursor: pointer;
+  transition: .3s ease;
+}
+
+#xinLanguageSelect:hover,
+#xinLanguageSelect:focus {
+  border-color: #55eaff;
+  box-shadow: 0 0 15px rgba(85, 234, 255, .2);
+}
+
+#xinLanguageSelect option {
+  color: #fff;
+  background: #0b1830;
+}
+
+.language-status {
+  margin-top: 22px;
+  color: var(--cyan, #55eaff);
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  opacity: .8;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 600px) {
+  .language-section {
+    padding: 65px 16px;
+  }
+
+  .language-card {
+    padding: 28px 20px;
+  }
+
+  .language-heading h2 {
+    font-size: 29px;
+  }
+
+  #xinLanguageSelect {
+    font-size: 15px;
+  }
+}
