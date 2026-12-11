@@ -249,3 +249,115 @@ if (chat && !chat.children.length) {
     "ai"
   );
 }
+
+
+/* =================================
+   XIN CALCULATOR ENGINE
+================================= */
+
+(() => {
+  const display = document.getElementById("calcDisplay");
+  const history = document.getElementById("calcHistory");
+  const buttons = document.querySelectorAll(".calc-buttons button");
+
+  if (!display || !history || !buttons.length) return;
+
+  let expression = "";
+  let finished = false;
+
+  function update() {
+    display.value = expression || "0";
+  }
+
+  function calculate() {
+    if (!expression) return;
+
+    try {
+      if (!/^[0-9+\-*/().%\s]+$/.test(expression)) {
+        throw new Error("Invalid");
+      }
+
+      const result = Function(
+        '"use strict"; return (' + expression + ')'
+      )();
+
+      if (!Number.isFinite(result)) {
+        throw new Error("Invalid");
+      }
+
+      history.textContent = expression + " =";
+      expression = String(
+        Number.parseFloat(result.toPrecision(12))
+      );
+
+      finished = true;
+      update();
+
+    } catch {
+      history.textContent = "Invalid calculation";
+      expression = "";
+      display.value = "Error";
+    }
+  }
+
+  buttons.forEach(button => {
+    button.addEventListener("click", () => {
+      const action = button.dataset.action;
+      const value = button.dataset.value;
+
+      if (action === "clear") {
+        expression = "";
+        history.textContent = "";
+        finished = false;
+        update();
+        return;
+      }
+
+      if (action === "delete") {
+        expression = expression.slice(0, -1);
+        finished = false;
+        update();
+        return;
+      }
+
+      if (action === "calculate") {
+        calculate();
+        return;
+      }
+
+      if (action === "percent") {
+        const match = expression.match(/(\d+\.?\d*)$/);
+
+        if (match) {
+          expression = expression.slice(0, -match[0].length)
+            + String(Number(match[0]) / 100);
+          update();
+        }
+
+        return;
+      }
+
+      if (!value) return;
+
+      if (finished && /[0-9.]/.test(value)) {
+        expression = "";
+        history.textContent = "";
+      }
+
+      finished = false;
+
+      if (value === ".") {
+        const current = expression.split(/[+\-*/]/).pop();
+
+        if (current.includes(".")) return;
+
+        if (!current) expression += "0";
+      }
+
+      expression += value;
+      update();
+    });
+  });
+
+  update();
+})();
