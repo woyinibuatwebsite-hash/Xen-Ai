@@ -1399,3 +1399,95 @@ footer p {
     padding: 12px 6px;
   }
 }
+
+
+/* =====================================
+   XIN MINI MUSIC PLAYER
+===================================== */
+
+.music-player {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  z-index: 9999;
+  width: 245px;
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(5, 12, 27, 0.92);
+  border: 1px solid rgba(85, 234, 255, 0.55);
+  border-radius: 13px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 0 22px rgba(85, 234, 255, 0.13);
+}
+
+.music-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.music-label {
+  color: #55eaff;
+  font: 600 8px Orbitron, sans-serif;
+  letter-spacing: 2px;
+}
+
+.music-info strong {
+  color: white;
+  font: 700 13px Orbitron, sans-serif;
+  margin-top: 4px;
+}
+
+.music-info small {
+  color: #aab8cc;
+  font-size: 12px;
+}
+
+#musicToggle {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1px solid #55eaff;
+  border-radius: 50%;
+  background: rgba(85, 234, 255, 0.12);
+  color: #55eaff;
+  cursor: pointer;
+  transition: .25s;
+}
+
+#musicToggle:hover {
+  background: #55eaff;
+  color: #07101b;
+  box-shadow: 0 0 15px #55eaff66;
+}
+
+.music-volume {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #55eaff;
+}
+
+#musicVolume {
+  width: 48px;
+  accent-color: #55eaff;
+  cursor: pointer;
+}
+
+@media (max-width: 650px) {
+  .music-player {
+    top: 85px;
+    right: 12px;
+    width: 205px;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  #musicVolume {
+    width: 38px;
+  }
+}
