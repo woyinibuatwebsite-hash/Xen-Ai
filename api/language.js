@@ -1,177 +1,197 @@
 
+/* ==========================================
+   XIN GLOBAL LANGUAGE SYSTEM
+   100 LANGUAGES - FIXED VERSION
+========================================== */
+
 (() => {
-  const LANGUAGES = [
-    ["id", "🇮🇩 Indonesia"], ["en", "🇺🇸 English"],
-    ["es", "🇪🇸 Spanish"], ["fr", "🇫🇷 French"],
-    ["de", "🇩🇪 German"], ["it", "🇮🇹 Italian"],
-    ["pt", "🇵🇹 Portuguese"], ["nl", "🇳🇱 Dutch"],
-    ["ru", "🇷🇺 Russian"], ["ja", "🇯🇵 Japanese"],
-    ["ko", "🇰🇷 Korean"], ["zh", "🇨🇳 Chinese"],
-    ["ar", "🇸🇦 Arabic"], ["hi", "🇮🇳 Hindi"],
-    ["bn", "🇧🇩 Bengali"], ["th", "🇹🇭 Thai"],
-    ["vi", "🇻🇳 Vietnamese"], ["tr", "🇹🇷 Turkish"],
-    ["pl", "🇵🇱 Polish"], ["uk", "🇺🇦 Ukrainian"],
-    ["sv", "🇸🇪 Swedish"], ["no", "🇳🇴 Norwegian"],
-    ["da", "🇩🇰 Danish"], ["fi", "🇫🇮 Finnish"],
-    ["el", "🇬🇷 Greek"], ["he", "🇮🇱 Hebrew"],
-    ["fa", "🇮🇷 Persian"], ["ur", "🇵🇰 Urdu"],
-    ["ms", "🇲🇾 Malay"], ["tl", "🇵🇭 Filipino"],
-    ["sw", "Swahili"], ["af", "Afrikaans"],
-    ["sq", "Albanian"], ["am", "Amharic"],
-    ["hy", "Armenian"], ["az", "Azerbaijani"],
-    ["eu", "Basque"], ["be", "Belarusian"],
-    ["bs", "Bosnian"], ["bg", "Bulgarian"],
-    ["my", "Burmese"], ["ca", "Catalan"],
-    ["ceb", "Cebuano"], ["ny", "Chichewa"],
-    ["co", "Corsican"], ["hr", "Croatian"],
-    ["cs", "Czech"], ["et", "Estonian"],
-    ["gl", "Galician"], ["ka", "Georgian"],
-    ["gu", "Gujarati"], ["ht", "Haitian Creole"],
-    ["ha", "Hausa"], ["haw", "Hawaiian"],
-    ["hu", "Hungarian"], ["is", "Icelandic"],
-    ["ig", "Igbo"], ["ga", "Irish"],
-    ["jw", "Javanese"], ["kn", "Kannada"],
-    ["kk", "Kazakh"], ["km", "Khmer"],
-    ["rw", "Kinyarwanda"], ["ku", "Kurdish"],
-    ["ky", "Kyrgyz"], ["lo", "Lao"],
-    ["la", "Latin"], ["lv", "Latvian"],
-    ["lt", "Lithuanian"], ["lb", "Luxembourgish"],
-    ["mk", "Macedonian"], ["mg", "Malagasy"],
-    ["ml", "Malayalam"], ["mt", "Maltese"],
-    ["mi", "Maori"], ["mr", "Marathi"],
-    ["mn", "Mongolian"], ["ne", "Nepali"],
-    ["ps", "Pashto"], ["pa", "Punjabi"],
-    ["ro", "Romanian"], ["sm", "Samoan"],
-    ["gd", "Scottish Gaelic"], ["sr", "Serbian"],
-    ["st", "Sesotho"], ["sn", "Shona"],
-    ["sd", "Sindhi"], ["si", "Sinhala"],
-    ["sk", "Slovak"], ["sl", "Slovenian"],
-    ["so", "Somali"], ["su", "Sundanese"],
-    ["tg", "Tajik"], ["ta", "Tamil"],
-    ["te", "Telugu"], ["uz", "Uzbek"],
-    ["cy", "Welsh"], ["xh", "Xhosa"],
-    ["yi", "Yiddish"], ["yo", "Yoruba"],
-    ["zu", "Zulu"]
-  ];
+  "use strict";
 
-  const STORAGE_KEY = "xin-language";
+  const select = document.getElementById("xinLanguageSelect");
+  const status = document.getElementById("languageStatus");
+
+  if (!select) {
+    console.error("XIN GLOBAL: xinLanguageSelect tidak ditemukan.");
+    return;
+  }
+
+  const LANGUAGES = {
+    id: "Indonesian",
+    en: "English",
+    es: "Spanish",
+    fr: "French",
+    de: "German",
+    it: "Italian",
+    pt: "Portuguese",
+    nl: "Dutch",
+    ru: "Russian",
+    ja: "Japanese",
+    ko: "Korean",
+    zh: "Chinese",
+    ar: "Arabic",
+    hi: "Hindi",
+    bn: "Bengali",
+    th: "Thai",
+    vi: "Vietnamese",
+    tr: "Turkish",
+    pl: "Polish",
+    uk: "Ukrainian",
+    sv: "Swedish",
+    no: "Norwegian",
+    da: "Danish",
+    fi: "Finnish",
+    el: "Greek",
+    he: "Hebrew",
+    fa: "Persian",
+    ur: "Urdu",
+    ms: "Malay",
+    tl: "Filipino",
+    sw: "Swahili",
+    af: "Afrikaans",
+    sq: "Albanian",
+    am: "Amharic",
+    hy: "Armenian",
+    az: "Azerbaijani",
+    eu: "Basque",
+    be: "Belarusian",
+    bs: "Bosnian",
+    bg: "Bulgarian",
+    my: "Burmese",
+    ca: "Catalan",
+    ceb: "Cebuano",
+    ny: "Chichewa",
+    co: "Corsican",
+    hr: "Croatian",
+    cs: "Czech",
+    et: "Estonian",
+    gl: "Galician",
+    ka: "Georgian",
+    gu: "Gujarati",
+    ht: "Haitian Creole",
+    ha: "Hausa",
+    haw: "Hawaiian",
+    hu: "Hungarian",
+    is: "Icelandic",
+    ig: "Igbo",
+    ga: "Irish",
+    jw: "Javanese",
+    kn: "Kannada",
+    kk: "Kazakh",
+    km: "Khmer",
+    rw: "Kinyarwanda",
+    ku: "Kurdish",
+    ky: "Kyrgyz",
+    lo: "Lao",
+    la: "Latin",
+    lv: "Latvian",
+    lt: "Lithuanian",
+    lb: "Luxembourgish",
+    mk: "Macedonian",
+    mg: "Malagasy",
+    ml: "Malayalam",
+    mt: "Maltese",
+    mi: "Maori",
+    mr: "Marathi",
+    mn: "Mongolian",
+    ne: "Nepali",
+    ps: "Pashto",
+    pa: "Punjabi",
+    ro: "Romanian",
+    sm: "Samoan",
+    gd: "Scottish Gaelic",
+    sr: "Serbian",
+    st: "Sesotho",
+    sn: "Shona",
+    sd: "Sindhi",
+    si: "Sinhala",
+    sk: "Slovak",
+    sl: "Slovenian",
+    so: "Somali",
+    su: "Sundanese",
+    tg: "Tajik",
+    ta: "Tamil",
+    te: "Telugu",
+    uz: "Uzbek",
+    cy: "Welsh",
+    xh: "Xhosa",
+    yi: "Yiddish",
+    yo: "Yoruba",
+    zu: "Zulu"
+  };
+
+  const STORAGE_KEY = "xin-global-language";
+
+  // Simpan fetch asli agar permintaan terjemahan
+  // tidak ikut menerima instruksi bahasa Xen AI.
   const originalFetch = window.fetch.bind(window);
-  const originalTexts = new Map();
 
-  let currentLanguage = localStorage.getItem(STORAGE_KEY) || "id";
+  let currentLanguage =
+    localStorage.getItem(STORAGE_KEY) || "en";
+
   let translating = false;
 
-  const style = document.createElement("style");
-  style.textContent = `
-    #xin-language {
-      position: fixed;
-      top: 18px;
-      right: 18px;
-      z-index: 99999;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 12px;
-      background: rgba(5, 12, 28, .92);
-      border: 1px solid #55eaff;
-      border-radius: 12px;
-      box-shadow: 0 0 18px rgba(85,234,255,.18);
-      backdrop-filter: blur(12px);
-      font-family: Arial, sans-serif;
-    }
+  // Simpan teks asli setiap elemen.
+  const originalTexts = new Map();
 
-    #xin-language span {
-      color: #55eaff;
-      font-size: 12px;
-      font-weight: bold;
-    }
-
-    #xin-language select {
-      max-width: 155px;
-      padding: 7px;
-      color: white;
-      background: #101c35;
-      border: 1px solid #5378ff;
-      border-radius: 7px;
-      outline: none;
-      font-size: 12px;
-    }
-
-    #xin-language-status {
-      position: fixed;
-      right: 18px;
-      top: 68px;
-      z-index: 99999;
-      color: #55eaff;
-      background: rgba(5,12,28,.9);
-      padding: 7px 11px;
-      border-radius: 8px;
-      font: 12px Arial, sans-serif;
-      display: none;
-    }
-
-    @media(max-width:600px) {
-      #xin-language {
-        top: 12px;
-        right: 12px;
-      }
-    }
-  `;
-  document.head.appendChild(style);
-
-  const panel = document.createElement("div");
-  panel.id = "xin-language";
-  panel.innerHTML = `
-    <span>XIN GLOBAL</span>
-    <select id="xin-language-select">
-      <option value="original">Original Website</option>
-    </select>
-  `;
-  document.body.appendChild(panel);
-
-  const status = document.createElement("div");
-  status.id = "xin-language-status";
-  document.body.appendChild(status);
-
-  const select = document.getElementById("xin-language-select");
-
-  LANGUAGES.forEach(([code, name]) => {
+  // Tambahkan pilihan untuk mengembalikan bahasa asli.
+  if (!select.querySelector('option[value="original"]')) {
     const option = document.createElement("option");
-    option.value = code;
-    option.textContent = name;
-    select.appendChild(option);
-  });
+    option.value = "original";
+    option.textContent = "🌐 Original Website";
+    select.insertBefore(option, select.firstChild);
+  }
+
+  if (
+    currentLanguage !== "original" &&
+    !LANGUAGES[currentLanguage]
+  ) {
+    currentLanguage = "en";
+  }
 
   select.value = currentLanguage;
 
-  function showStatus(message) {
-    status.textContent = message;
-    status.style.display = "block";
+  // Status sistem.
+  function setStatus(message) {
+    if (status) {
+      status.textContent = message;
+    }
   }
 
-  function hideStatus() {
-    status.style.display = "none";
+  // Ambil bahasa aktif.
+  function getLanguageName(code) {
+    return LANGUAGES[code] || "English";
   }
 
+  // Ambil semua teks website yang bisa diterjemahkan.
   function getTextNodes() {
     const walker = document.createTreeWalker(
       document.body,
       NodeFilter.SHOW_TEXT,
       {
         acceptNode(node) {
-          const text = node.nodeValue.trim();
-          if (!text) return NodeFilter.FILTER_REJECT;
+          const value = node.nodeValue.trim();
+
+          if (!value) {
+            return NodeFilter.FILTER_REJECT;
+          }
 
           const parent = node.parentElement;
-          if (!parent) return NodeFilter.FILTER_REJECT;
 
-          if (parent.closest(`
-            script, style, noscript, textarea, input,
-            select, option, code, pre, #xin-language,
-            #xin-language-status, #calculator, .calculator,
-            .calc-buttons, .calc-display, #chatMessages,
-            .chat-messages, .chat-history, [contenteditable="true"]
-          `)) {
+          if (!parent) {
+            return NodeFilter.FILTER_REJECT;
+          }
+
+          if (
+            parent.closest(
+              "script, style, noscript, textarea, input, " +
+              "select, option, code, pre, button, " +
+              "#xinLanguageSelect, #languageStatus, " +
+              "#calculator, .calculator, .calc-buttons, " +
+              ".calc-display, #chatMessages, .chat-messages, " +
+              ".chat-history, [contenteditable='true'], " +
+              "[data-no-translate]"
+            )
+          ) {
             return NodeFilter.FILTER_REJECT;
           }
 
@@ -181,25 +201,71 @@
     );
 
     const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
+
+    while (walker.nextNode()) {
+      nodes.push(walker.currentNode);
+    }
+
     return nodes;
   }
 
+  // Kembalikan semua teks ke versi awal.
   function restoreOriginal() {
-    for (const [node, text] of originalTexts.entries()) {
-      if (node.isConnected) node.nodeValue = text;
+    for (const [node, original] of originalTexts) {
+      if (node.isConnected) {
+        node.nodeValue = original;
+      }
     }
   }
 
-  function getResponseText(data) {
-    return data?.choices?.[0]?.message?.content ||
+  // Ambil jawaban dari API Xen.
+  function extractResponse(data) {
+    return (
+      data?.choices?.[0]?.message?.content ||
       data?.reply ||
-      "";
+      ""
+    );
   }
 
+  // Bersihkan hasil JSON dari AI.
+  function parseTranslation(content, expectedLength) {
+    let cleaned = content.trim();
+
+    cleaned = cleaned
+      .replace(/^```json\s*/i, "")
+      .replace(/^```\s*/i, "")
+      .replace(/\s*```$/, "");
+
+    let result;
+
+    try {
+      result = JSON.parse(cleaned);
+    } catch {
+      const start = cleaned.indexOf("[");
+      const end = cleaned.lastIndexOf("]");
+
+      if (start === -1 || end === -1) {
+        throw new Error("Format terjemahan tidak valid.");
+      }
+
+      result = JSON.parse(
+        cleaned.substring(start, end + 1)
+      );
+    }
+
+    if (
+      !Array.isArray(result) ||
+      result.length !== expectedLength
+    ) {
+      throw new Error("Jumlah hasil terjemahan tidak sesuai.");
+    }
+
+    return result;
+  }
+
+  // Proses satu kelompok terjemahan.
   async function translateBatch(texts, language) {
-    const languageName =
-      LANGUAGES.find(item => item[0] === language)?.[1] || language;
+    const languageName = getLanguageName(language);
 
     const response = await originalFetch("/api/chat", {
       method: "POST",
@@ -211,9 +277,12 @@
           {
             role: "system",
             content:
-              `You are a professional translator. Translate every text into ${languageName}. ` +
-              `Return ONLY a valid JSON array of translated strings. ` +
-              `Keep the same order and number of items. Do not add explanations.`
+              "You are a professional website translator. " +
+              "Translate every string into " + languageName + ". " +
+              "Return ONLY a valid JSON array of strings. " +
+              "Keep the exact order and number of items. " +
+              "Do not add explanations, markdown, or comments. " +
+              "Preserve names, URLs, and technical terms."
           },
           {
             role: "user",
@@ -226,39 +295,67 @@
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "Translation API error");
+      throw new Error(
+        data.error || "API error " + response.status
+      );
     }
 
-    let result = getResponseText(data).trim();
-    result = result.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    const content = extractResponse(data);
 
-    const parsed = JSON.parse(result);
-
-    if (!Array.isArray(parsed) || parsed.length !== texts.length) {
-      throw new Error("Format hasil terjemahan tidak sesuai.");
+    if (!content) {
+      throw new Error("API tidak memberikan hasil terjemahan.");
     }
 
-    return parsed;
+    return parseTranslation(content, texts.length);
   }
 
+  // Terjemahkan seluruh website.
   async function translateWebsite(language) {
     if (translating) return;
+
+    if (
+      language !== "original" &&
+      !LANGUAGES[language]
+    ) {
+      return;
+    }
 
     translating = true;
     select.disabled = true;
 
     try {
-      if (language === "original" || language === "id") {
+      // Simpan pilihan bahasa.
+      currentLanguage = language;
+
+      localStorage.setItem(STORAGE_KEY, language);
+
+      window.XIN_LANGUAGE = language;
+      window.XIN_LANGUAGE_NAME =
+        language === "original"
+          ? "Original"
+          : getLanguageName(language);
+
+      document.documentElement.lang =
+        language === "original" ? "en" : language;
+
+      // Bahasa asli website.
+      if (language === "original") {
         restoreOriginal();
-        currentLanguage = "id";
-        localStorage.setItem(STORAGE_KEY, "id");
-        showStatus("Original language restored");
-        setTimeout(hideStatus, 1800);
+        setStatus("ORIGINAL WEBSITE RESTORED");
         return;
       }
 
-      showStatus("Translating website...");
+      // English adalah bahasa asli website.
+      if (language === "en") {
+        restoreOriginal();
+        setStatus("ENGLISH SELECTED");
+        return;
+      }
 
+      setStatus("PREPARING TRANSLATION...");
+
+      // Kembalikan dulu ke teks asli agar
+      // terjemahan tidak bertumpuk.
       restoreOriginal();
 
       const nodes = getTextNodes();
@@ -269,37 +366,69 @@
         }
       });
 
-      const sourceTexts = nodes.map(node => originalTexts.get(node));
+      const texts = nodes.map(
+        node => originalTexts.get(node)
+      );
 
-      // Terjemahkan dalam kelompok kecil agar respons lebih stabil.
-      const batchSize = 25;
+      const batchSize = 15;
+      let completed = 0;
 
-      for (let i = 0; i < nodes.length; i += batchSize) {
-        const batchNodes = nodes.slice(i, i + batchSize);
-        const batchTexts = sourceTexts.slice(i, i + batchSize);
+      if (texts.length === 0) {
+        setStatus("NO TEXT FOUND");
+        return;
+      }
 
-        const translated = await translateBatch(batchTexts, language);
+      for (
+        let i = 0;
+        i < texts.length;
+        i += batchSize
+      ) {
+        const batchNodes = nodes.slice(
+          i,
+          i + batchSize
+        );
+
+        const batchTexts = texts.slice(
+          i,
+          i + batchSize
+        );
+
+        const translated = await translateBatch(
+          batchTexts,
+          language
+        );
 
         batchNodes.forEach((node, index) => {
-          if (node.isConnected && typeof translated[index] === "string") {
+          if (
+            node.isConnected &&
+            typeof translated[index] === "string"
+          ) {
             node.nodeValue = translated[index];
           }
         });
 
-        showStatus(
-          `Translating... ${Math.min(i + batchSize, nodes.length)}/${nodes.length}`
+        completed += batchNodes.length;
+
+        setStatus(
+          "TRANSLATING " +
+          completed +
+          "/" +
+          texts.length
         );
       }
 
-      currentLanguage = language;
-      localStorage.setItem(STORAGE_KEY, language);
-      showStatus("Translation complete!");
-      setTimeout(hideStatus, 2200);
+      setStatus(
+        getLanguageName(language).toUpperCase() +
+        " TRANSLATION COMPLETE"
+      );
 
     } catch (error) {
-      console.error("XIN LANGUAGE ERROR:", error);
-      showStatus("Translation failed: " + error.message);
-      setTimeout(hideStatus, 5000);
+      console.error("XIN GLOBAL ERROR:", error);
+
+      setStatus("ERROR: " + error.message);
+
+      // Jangan biarkan website setengah diterjemahkan.
+      restoreOriginal();
 
     } finally {
       translating = false;
@@ -307,50 +436,85 @@
     }
   }
 
-  select.addEventListener("change", () => {
-    translateWebsite(select.value);
+  // Event pilihan bahasa.
+  select.addEventListener("change", function() {
+    translateWebsite(this.value);
   });
 
-  // Sisipkan instruksi bahasa ke permintaan Xen AI.
-  window.fetch = async function(resource, options = {}) {
-    const url = typeof resource === "string"
-      ? resource
-      : resource?.url || "";
+  // Integrasi bahasa ke Xen AI.
+  window.getXinLanguage = function() {
+    return {
+      code: currentLanguage,
+      name:
+        currentLanguage === "original"
+          ? "English"
+          : getLanguageName(currentLanguage)
+    };
+  };
+
+  window.getXinLanguagePrompt = function() {
+    const language =
+      currentLanguage === "original"
+        ? "English"
+        : getLanguageName(currentLanguage);
+
+    return (
+      "Always answer the user in " +
+      language +
+      ". Keep your answers natural and conversational."
+    );
+  };
+
+  // Sisipkan instruksi bahasa ke request Xen AI.
+  // Permintaan terjemahan di atas tidak melewati wrapper ini.
+  window.fetch = function(resource, options = {}) {
+    const url =
+      typeof resource === "string"
+        ? resource
+        : resource?.url || "";
 
     if (
       url.includes("/api/chat") &&
       options.body &&
-      currentLanguage !== "id"
+      currentLanguage !== "original"
     ) {
       try {
         const body = JSON.parse(options.body);
-        const languageName =
-          LANGUAGES.find(item => item[0] === currentLanguage)?.[1] ||
-          currentLanguage;
+
+        const prompt = window.getXinLanguagePrompt();
 
         body.messages = [
           {
             role: "system",
-            content: `Always respond to the user in ${languageName}.`
+            content: prompt
           },
-          ...(Array.isArray(body.messages) ? body.messages : [])
+          ...(Array.isArray(body.messages)
+            ? body.messages
+            : [])
         ];
 
         options = {
           ...options,
           body: JSON.stringify(body)
         };
+
       } catch (error) {
-        console.warn("XIN language prompt error:", error);
+        console.warn("XIN AI language integration:", error);
       }
     }
 
     return originalFetch(resource, options);
   };
 
-  if (currentLanguage !== "id") {
+  // Terapkan bahasa tersimpan ketika website dibuka.
+  if (currentLanguage !== "en") {
     translateWebsite(currentLanguage);
+  } else {
+    setStatus("SYSTEM READY");
   }
 
-  console.log("XIN GLOBAL LANGUAGE SYSTEM ACTIVE");
+  console.log(
+    "XIN GLOBAL LANGUAGE SYSTEM ACTIVE",
+    currentLanguage
+  );
 })();
