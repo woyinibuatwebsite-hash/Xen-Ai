@@ -563,3 +563,172 @@ if (chat && !chat.children.length) {
     LANGUAGES[currentLanguage]
   );
 })();
+
+
+
+/* =====================================
+   XIN TRANSLATOR JAVASCRIPT
+===================================== */
+
+(() => {
+  const from = document.getElementById("translateFrom");
+  const to = document.getElementById("translateTo");
+  const input = document.getElementById("translateInput");
+  const result = document.getElementById("translateResult");
+  const button = document.getElementById("translateButton");
+  const copy = document.getElementById("copyTranslation");
+  const swap = document.getElementById("swapLanguages");
+  const status = document.getElementById("translatorStatus");
+  const counter = document.getElementById("translateCount");
+
+  if (!from || !to || !input || !button) return;
+
+  const languages = {
+    id:"Indonesian", en:"English", es:"Spanish",
+    fr:"French", de:"German", it:"Italian",
+    pt:"Portuguese", nl:"Dutch", ru:"Russian",
+    ja:"Japanese", ko:"Korean", zh:"Chinese",
+    ar:"Arabic", hi:"Hindi", bn:"Bengali",
+    th:"Thai", vi:"Vietnamese", tr:"Turkish",
+    pl:"Polish", uk:"Ukrainian", sv:"Swedish",
+    no:"Norwegian", da:"Danish", fi:"Finnish",
+    el:"Greek", he:"Hebrew", fa:"Persian",
+    ur:"Urdu", ms:"Malay", tl:"Filipino",
+    sw:"Swahili", af:"Afrikaans", sq:"Albanian",
+    am:"Amharic", hy:"Armenian", az:"Azerbaijani",
+    eu:"Basque", be:"Belarusian", bs:"Bosnian",
+    bg:"Bulgarian", my:"Burmese", ca:"Catalan",
+    ceb:"Cebuano", ny:"Chichewa", co:"Corsican",
+    hr:"Croatian", cs:"Czech", et:"Estonian",
+    gl:"Galician", ka:"Georgian", gu:"Gujarati",
+    ht:"Haitian Creole", ha:"Hausa", haw:"Hawaiian",
+    hu:"Hungarian", is:"Icelandic", ig:"Igbo",
+    ga:"Irish", jw:"Javanese", kn:"Kannada",
+    kk:"Kazakh", km:"Khmer", rw:"Kinyarwanda",
+    ku:"Kurdish", ky:"Kyrgyz", lo:"Lao",
+    la:"Latin", lv:"Latvian", lt:"Lithuanian",
+    lb:"Luxembourgish", mk:"Macedonian", mg:"Malagasy",
+    ml:"Malayalam", mt:"Maltese", mi:"Maori",
+    mr:"Marathi", mn:"Mongolian", ne:"Nepali",
+    ps:"Pashto", pa:"Punjabi", ro:"Romanian",
+    sm:"Samoan", gd:"Scottish Gaelic", sr:"Serbian",
+    st:"Sesotho", sn:"Shona", sd:"Sindhi",
+    si:"Sinhala", sk:"Slovak", sl:"Slovenian",
+    so:"Somali", su:"Sundanese", tg:"Tajik",
+    ta:"Tamil", te:"Telugu", uz:"Uzbek",
+    cy:"Welsh", xh:"Xhosa", yi:"Yiddish",
+    yo:"Yoruba", zu:"Zulu"
+  };
+
+  Object.entries(languages).forEach(([code,name]) => {
+    const option1 = document.createElement("option");
+    option1.value = code;
+    option1.textContent = name;
+    from.appendChild(option1);
+
+    const option2 = document.createElement("option");
+    option2.value = code;
+    option2.textContent = name;
+    to.appendChild(option2);
+  });
+
+  from.value = "auto";
+  to.value = "id";
+
+  input.addEventListener("input", () => {
+    counter.textContent = input.value.length + "/5000";
+  });
+
+  function setStatus(message) {
+    status.textContent = message;
+  }
+
+  button.addEventListener("click", async () => {
+    const text = input.value.trim();
+
+    if (!text) {
+      setStatus("PLEASE ENTER YOUR TEXT");
+      input.focus();
+      return;
+    }
+
+    if (from.value === to.value) {
+      setStatus("SOURCE AND TARGET ARE THE SAME");
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "TRANSLATING...";
+    result.textContent = "Translating your text...";
+    setStatus("CONNECTING TO XIN TRANSLATOR...");
+
+    try {
+      const response = await fetch("/api/translate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          text,
+          source: from.value,
+          target: to.value
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Translation failed");
+      }
+
+      result.textContent = data.translation;
+      setStatus("TRANSLATION COMPLETE");
+
+    } catch (error) {
+      console.error("XIN TRANSLATOR:", error);
+      result.textContent = "Translation failed. Please try again.";
+      setStatus("ERROR: " + error.message);
+
+    } finally {
+      button.disabled = false;
+      button.innerHTML = "<span>✦</span> TRANSLATE NOW";
+    }
+  });
+
+  copy.addEventListener("click", async () => {
+    const text = result.textContent;
+
+    if (
+      !text ||
+      text === "Your translation will appear here..." ||
+      text === "Translating your text..." ||
+      text === "Translation failed. Please try again."
+    ) {
+      setStatus("NO TRANSLATION TO COPY");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("TRANSLATION COPIED!");
+    } catch {
+      setStatus("COPY FAILED");
+    }
+  });
+
+  swap.addEventListener("click", () => {
+    if (from.value === "auto") {
+      setStatus("SELECT A SOURCE LANGUAGE FIRST");
+      return;
+    }
+
+    const oldFrom = from.value;
+    from.value = to.value;
+    to.value = oldFrom;
+
+    setStatus("LANGUAGES SWAPPED");
+  });
+
+  console.log("XIN TRANSLATOR READY");
+})();
+
