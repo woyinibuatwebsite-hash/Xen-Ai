@@ -227,9 +227,12 @@ footer span {
 
 .section {
   padding: 90px 7%;
-  background: linear-gradient(180deg, #070b16dd, #070b16);
+  background: linear-gradient(
+    180deg,
+    rgba(7, 11, 22, 0.35),
+    rgba(7, 11, 22, 0.45)
+  );
 }
-
 .section-label {
   color: var(--cyan);
   font: 600 12px Orbitron;
