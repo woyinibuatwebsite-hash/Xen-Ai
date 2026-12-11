@@ -22,6 +22,37 @@
 
   <div class="overlay"></div>
 
+<!-- XIN MINI MUSIC PLAYER -->
+<div class="music-player" id="musicPlayer">
+  <div class="music-info">
+    <span class="music-label">NOW PLAYING</span>
+    <strong>EEEE A</strong>
+    <small>dia</small>
+  </div>
+
+  <button id="musicToggle" type="button"
+    aria-label="Play music">▶</button>
+
+  <div class="music-volume">
+    <span>♪</span>
+    <input
+      type="range"
+      id="musicVolume"
+      min="0"
+      max="1"
+      step="0.01"
+      value="0.5"
+      aria-label="Volume"
+    >
+  </div>
+
+  <audio id="xinMusic" preload="metadata">
+    <source src="assets/eeea-dia.aac" type="audio/aac">
+  </audio>
+</div>
+<!-- END MUSIC PLAYER -->
+  
+
   <!-- NAVBAR -->
   <header class="navbar">
     <a href="#home" class="logo">XIN<span>.</span></a>
