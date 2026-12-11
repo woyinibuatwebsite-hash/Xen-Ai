@@ -364,3 +364,52 @@ if (chat && !chat.children.length) {
 
   update();
 })();
+
+
+/* =====================================
+   XIN MUSIC PLAYER
+===================================== */
+
+(() => {
+  const music = document.getElementById("xinMusic");
+  const toggle = document.getElementById("musicToggle");
+  const volume = document.getElementById("musicVolume");
+
+  if (!music || !toggle || !volume) return;
+
+  music.volume = Number(volume.value);
+
+  toggle.addEventListener("click", async () => {
+    if (music.paused) {
+      try {
+        await music.play();
+        toggle.textContent = "Ⅱ";
+        toggle.setAttribute("aria-label", "Pause music");
+      } catch (error) {
+        console.error("XIN MUSIC ERROR:", error);
+        toggle.textContent = "▶";
+      }
+    } else {
+      music.pause();
+      toggle.textContent = "▶";
+      toggle.setAttribute("aria-label", "Play music");
+    }
+  });
+
+  volume.addEventListener("input", () => {
+    music.volume = Number(volume.value);
+  });
+
+  music.addEventListener("ended", () => {
+    toggle.textContent = "▶";
+    toggle.setAttribute("aria-label", "Play music");
+  });
+
+  music.addEventListener("pause", () => {
+    toggle.textContent = "▶";
+  });
+
+  music.addEventListener("play", () => {
+    toggle.textContent = "Ⅱ";
+  });
+})();
