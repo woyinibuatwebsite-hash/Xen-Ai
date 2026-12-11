@@ -4,70 +4,75 @@
    FULL SCRIPT JS + XEN AI
 ================================= */
 
-
-/* =================================
-   MOBILE NAVBAR
-================================= */
+// ================================
+// NAVBAR MENU
+// ================================
 
 const menuBtn = document.getElementById("menuBtn");
 const navMenu = document.getElementById("navMenu");
 
 if (menuBtn && navMenu) {
-
   menuBtn.addEventListener("click", () => {
     menuBtn.classList.toggle("active");
     navMenu.classList.toggle("open");
   });
 
-  // Tutup menu setelah memilih halaman
   document.querySelectorAll("#navMenu a").forEach(link => {
     link.addEventListener("click", () => {
       menuBtn.classList.remove("active");
       navMenu.classList.remove("open");
     });
   });
-
 }
 
-
-/* =================================
-   XEN AI CHAT SYSTEM
-================================= */
+// ================================
+// XEN AI CHAT SYSTEM
+// ================================
 
 const chat = document.getElementById("chat");
 const promptInput = document.getElementById("prompt");
-const sendButton = document.getElementById("send");
-const welcome = document.getElementById("welcome");
+const sendBtn = document.getElementById("send");
 
-// Menyimpan percakapan selama halaman terbuka
-const messages = [];
+let conversationHistory = [];
 
+let isTyping = false;
 
-// Membuat bubble chat
-function addMessage(text, type) {
+// ================================
+// ADD MESSAGE
+// ================================
 
-  const div = document.createElement("div");
+function addMessage(text, sender) {
+  if (!chat) return;
 
-  div.className = type;
-  div.textContent = text;
+  const message = document.createElement("div");
 
-  chat.appendChild(div);
+  message.classList.add("chat-message", sender);
+
+  const content = document.createElement("div");
+  content.classList.add("message-content");
+
+  content.textContent = text;
+
+  message.appendChild(content);
+  chat.appendChild(message);
 
   chat.scrollTop = chat.scrollHeight;
 
-  return div;
-
+  return message;
 }
 
+// ================================
+// TYPING INDICATOR
+// ================================
 
-// Membuat animasi loading
-function createTypingIndicator() {
+function showTyping() {
+  if (!chat) return null;
 
-  const indicator = document.createElement("div");
+  const typing = document.createElement("div");
 
-  indicator.className = "ai-message";
+  typing.classList.add("chat-message", "ai");
 
-  indicator.innerHTML = `
+  typing.innerHTML = `
     <div class="typing-indicator">
       <span></span>
       <span></span>
@@ -75,49 +80,43 @@ function createTypingIndicator() {
     </div>
   `;
 
-  chat.appendChild(indicator);
-
+  chat.appendChild(typing);
   chat.scrollTop = chat.scrollHeight;
 
-  return indicator;
-
+  return typing;
 }
 
-
-/* =================================
-   SEND MESSAGE
-================================= */
+// ================================
+// SEND MESSAGE
+// ================================
 
 async function sendMessage() {
+  if (!promptInput || !chat || isTyping) return;
 
-  const text = promptInput.value.trim();
+  const message = promptInput.value.trim();
 
-  if (!text || sendButton.disabled) return;
+  if (!message) return;
 
-  // Hilangkan welcome screen setelah pesan pertama
-  if (welcome) {
-    welcome.remove();
-  }
-
-  // Tampilkan pesan pengguna
-  addMessage(text, "user-message");
+  // Tampilkan pesan user
+  addMessage(message, "user");
 
   promptInput.value = "";
 
-  sendButton.disabled = true;
+  isTyping = true;
 
-  messages.push({
+  if (sendBtn) {
+    sendBtn.disabled = true;
+  }
+
+  conversationHistory.push({
     role: "user",
-    content: text
+    content: message
   });
 
-  // Tampilkan animasi berpikir
-  const loading = createTypingIndicator();
+  const typing = showTyping();
 
   try {
-
     const response = await fetch("/api/chat", {
-
       method: "POST",
 
       headers: {
@@ -125,179 +124,128 @@ async function sendMessage() {
       },
 
       body: JSON.stringify({
-        messages: messages
+        messages: conversationHistory
       })
-
     });
 
     const data = await response.json();
 
     if (!response.ok) {
       throw new Error(
-        data.error || "Gagal menghubungi server AI"
+        data.error || "Server AI sedang bermasalah."
       );
     }
 
-    // Ambil jawaban AI
-    const reply =
-      data.choices?.[0]?.message?.content;
+    const aiReply =
+      data.choices?.[0]?.message?.content ||
+      data.reply ||
+      "Maaf, Xen belum bisa menjawab.";
 
-    if (!reply) {
-      throw new Error(
-        "Jawaban AI tidak ditemukan. Periksa konfigurasi model API."
-      );
-    }
+    if (typing) typing.remove();
 
-    // Tampilkan jawaban
-    loading.remove();
+    addMessage(aiReply, "ai");
 
-    addMessage(reply, "ai-message");
-
-    // Simpan jawaban ke riwayat percakapan
-    messages.push({
+    conversationHistory.push({
       role: "assistant",
-      content: reply
+      content: aiReply
     });
 
   } catch (error) {
-
-    loading.remove();
+    if (typing) typing.remove();
 
     addMessage(
-      "Maaf, terjadi kesalahan: " + error.message,
-      "ai-message"
+      "Koneksi ke Xen AI gagal. Coba beberapa saat lagi ya.",
+      "ai"
     );
 
+    console.error("XEN AI ERROR:", error);
+
   } finally {
+    isTyping = false;
 
-    sendButton.disabled = false;
-
-    promptInput.focus();
-
-    chat.scrollTop = chat.scrollHeight;
-
-  }
-
-}
-
-
-/* =================================
-   BUTTON EVENT
-================================= */
-
-if (sendButton) {
-  sendButton.addEventListener("click", sendMessage);
-}
-
-
-/* =================================
-   ENTER TO SEND
-================================= */
-
-if (promptInput) {
-
-  promptInput.addEventListener("keydown", event => {
-
-    if (event.key === "Enter") {
-
-      event.preventDefault();
-
-      sendMessage();
-
+    if (sendBtn) {
+      sendBtn.disabled = false;
     }
 
+    promptInput.focus();
+  }
+}
+
+// ================================
+// BUTTON EVENT
+// ================================
+
+if (sendBtn) {
+  sendBtn.addEventListener("click", sendMessage);
+}
+
+// ================================
+// ENTER TO SEND
+// ================================
+
+if (promptInput) {
+  promptInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendMessage();
+    }
   });
-
 }
 
+// ================================
+// CLEAR CHAT
+// ================================
 
-/* =================================
-   XEN AI ANIMATED PLACEHOLDER
-================================= */
+function clearChat() {
+  if (!chat) return;
 
-const placeholderTexts = [
+  chat.innerHTML = "";
 
-  "Tanyakan Xen AI apa saja...",
+  conversationHistory = [];
 
-  "Mau ngobrol tentang teknologi?",
-
-  "Ada yang bisa Xen bantu?",
-
-  "Ketik pertanyaanmu di sini..."
-
-];
-
-let textIndex = 0;
-let charIndex = 0;
-let deleting = false;
-
-
-function animatePlaceholder() {
-
-  if (!promptInput) return;
-
-  // Jangan animasikan ketika pengguna sedang mengetik
-  if (
-    document.activeElement === promptInput ||
-    promptInput.value.length > 0
-  ) {
-
-    setTimeout(animatePlaceholder, 500);
-
-    return;
-
-  }
-
-  const currentText = placeholderTexts[textIndex];
-
-  if (!deleting) {
-
-    charIndex++;
-
-  } else {
-
-    charIndex--;
-
-  }
-
-  promptInput.placeholder =
-    currentText.substring(0, charIndex);
-
-  let delay = deleting ? 35 : 75;
-
-  // Tunggu sebelum menghapus tulisan
-  if (charIndex >= currentText.length) {
-
-    deleting = true;
-
-    delay = 1800;
-
-  }
-
-  // Pindah ke kalimat selanjutnya
-  if (charIndex <= 0 && deleting) {
-
-    deleting = false;
-
-    textIndex =
-      (textIndex + 1) % placeholderTexts.length;
-
-    delay = 400;
-
-  }
-
-  setTimeout(animatePlaceholder, delay);
-
+  addMessage(
+    "Halo! Aku Xen AI. Ada yang bisa aku bantu?",
+    "ai"
+  );
 }
 
+// ================================
+// EXPORT CHAT
+// ================================
 
-// Jalankan animasi
-animatePlaceholder();
+function exportChat() {
+  if (!conversationHistory.length) return;
 
+  const content = conversationHistory
+    .map(message => {
+      return `${message.role.toUpperCase()}: ${message.content}`;
+    })
+    .join("\n\n");
 
-/* =================================
-   XEN AI INITIALIZATION
-================================= */
+  const blob = new Blob(
+    [content],
+    { type: "text/plain" }
+  );
 
-console.log("Xin Portfolio initialized.");
-console.log("Xen AI interface initialized.");
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "Xen-AI-Chat.txt";
+
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+
+// ================================
+// INITIAL MESSAGE
+// ================================
+
+if (chat && !chat.children.length) {
+  addMessage(
+    "Halo! Aku Xen AI. Selamat datang di portfolio Xin!",
+    "ai"
+  );
+}
