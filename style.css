@@ -1173,3 +1173,229 @@ footer p {
     font-size: 15px;
   }
 }
+
+
+/* =====================================
+   XIN TRANSLATOR
+===================================== */
+
+.translator-section {
+  padding: 90px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.translator-heading {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.translator-heading span {
+  color: #55eaff;
+  letter-spacing: 4px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.translator-heading h2 {
+  font-family: 'Orbitron', sans-serif;
+  color: white;
+  font-size: clamp(27px, 5vw, 40px);
+  margin: 13px 0;
+  text-shadow: 0 0 18px rgba(85,234,255,.3);
+}
+
+.translator-heading p {
+  color: #c3cada;
+}
+
+.translator-card {
+  width: 100%;
+  max-width: 650px;
+  padding: 28px;
+  background: rgba(7,17,37,.94);
+  border: 1px solid rgba(85,234,255,.5);
+  border-radius: 20px;
+  box-shadow: 0 0 30px rgba(85,234,255,.1);
+  backdrop-filter: blur(12px);
+}
+
+.translator-top,
+.translator-result-heading,
+.translator-counter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.translator-top {
+  color: #55eaff;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  margin-bottom: 25px;
+}
+
+.translator-online {
+  color: #55eaff;
+  font-size: 10px;
+}
+
+.translator-languages {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.translator-field label,
+.translator-input-area label,
+.translator-result-heading label {
+  display: block;
+  color: #55eaff;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.translator-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 13px 10px;
+  background: #0b1830;
+  color: white;
+  border: 1px solid rgba(85,234,255,.5);
+  border-radius: 9px;
+  outline: none;
+  font-size: 13px;
+}
+
+.swap-language {
+  width: 42px;
+  height: 42px;
+  color: #55eaff;
+  background: #102442;
+  border: 1px solid #55eaff;
+  border-radius: 10px;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.swap-language:hover {
+  background: #17375c;
+  box-shadow: 0 0 15px rgba(85,234,255,.3);
+}
+
+.translator-input-area textarea {
+  width: 100%;
+  min-height: 145px;
+  padding: 16px;
+  resize: vertical;
+  background: #0b1830;
+  color: white;
+  border: 1px solid rgba(85,234,255,.4);
+  border-radius: 12px;
+  outline: none;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 17px;
+  box-sizing: border-box;
+}
+
+.translator-input-area textarea:focus {
+  border-color: #55eaff;
+  box-shadow: 0 0 12px rgba(85,234,255,.12);
+}
+
+.translator-counter {
+  color: #8294ad;
+  font-size: 11px;
+  margin-top: 8px;
+}
+
+.translate-button {
+  width: 100%;
+  margin: 25px 0;
+  padding: 16px;
+  border: none;
+  border-radius: 10px;
+  color: #06101d;
+  background: linear-gradient(100deg,#55eaff,#5378ff);
+  font-family: 'Orbitron', sans-serif;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.translate-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 22px rgba(85,234,255,.35);
+}
+
+.translate-button:disabled {
+  opacity: .6;
+  cursor: wait;
+  transform: none;
+}
+
+.translator-result-area {
+  padding: 17px;
+  background: rgba(11,24,48,.9);
+  border: 1px solid rgba(85,234,255,.3);
+  border-radius: 12px;
+}
+
+.translator-result-heading {
+  margin-bottom: 15px;
+}
+
+.translator-result-heading button {
+  color: #55eaff;
+  background: transparent;
+  border: 1px solid #55eaff;
+  padding: 7px 13px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.translator-result {
+  color: white;
+  font-size: 17px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 90px;
+}
+
+.translator-status {
+  color: #55eaff;
+  text-align: center;
+  margin-top: 20px;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+@media(max-width:500px) {
+  .translator-section {
+    padding: 65px 15px;
+  }
+
+  .translator-card {
+    padding: 20px 15px;
+  }
+
+  .translator-languages {
+    gap: 7px;
+  }
+
+  .translator-field select {
+    font-size: 11px;
+    padding: 12px 6px;
+  }
+}
