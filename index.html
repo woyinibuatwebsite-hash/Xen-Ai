@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070b16">
+  <title>Xin | Personal Portfolio</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- BACKGROUND VIDEO -->
+  <video class="bg-video" autoplay muted loop playsinline>
+    <source src="assets/anime-bg.mp4" type="video/mp4">
+  </video>
+
+  <div class="overlay"></div>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <a href="#home" class="logo">XIN<span>.</span></a>
+
+    <button class="menu-btn" id="menuBtn" aria-label="Buka menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <nav id="navMenu">
+      <a href="#home">HOME</a>
+      <a href="#about">ABOUT</a>
+      <a href="#games">GAMES</a>
+      <a href="#ai">XEN AI</a>
+    </nav>
+  </header>
+
+  <!-- HOME -->
+  <main id="home" class="hero">
+    <div class="hero-content">
+
+      <div class="status">
+        <span class="dot"></span>
+        PERSONAL PORTFOLIO
+      </div>
+
+      <p class="hello">HELLO, I'M</p>
+
+      <h1>
+        XIN<span class="outline">.</span>
+      </h1>
+
+      <h2>WELCOME TO MY PORTFOLIO.</h2>
+
+      <p class="description">
+        Halo! Saya Xin. Selamat datang di website personal
+        saya. Di sini kamu bisa mengenal sedikit tentang
+        saya dan beberapa game yang saya sukai.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="#about" class="btn primary">
+          ABOUT ME ↗
+        </a>
+
+        <a href="#games" class="btn secondary">
+          MY GAMES
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ABOUT -->
+  <section id="about" class="section">
+    <div class="section-label">// GET TO KNOW ME</div>
+
+    <h2>ABOUT <span>ME.</span></h2>
+
+    <div class="about-card">
+      <div class="about-icon">X.</div>
+
+      <div>
+        <h3>HELLO, I'M XIN</h3>
+
+        <p>
+          Saya adalah seseorang yang tertarik dengan
+          dunia teknologi, game, dan hal-hal kreatif.
+          Website ini merupakan tempat sederhana
+          untuk memperkenalkan diri saya.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAMES -->
+  <section id="games" class="section">
+    <div class="section-label">// MY FAVORITE GAMES</div>
+
+    <h2>MY <span>GAMES.</span></h2>
+
+    <div class="game-grid">
+
+      <div class="game-card ml">
+        <div class="game-number">01 / GAME</div>
+        <div class="game-icon">⚔</div>
+        <h3>MOBILE LEGENDS</h3>
+        <p>MOBA · 5V5</p>
+      </div>
+
+      <div class="game-card valo">
+        <div class="game-number">02 / GAME</div>
+        <div class="game-icon">◈</div>
+        <h3>VALORANT</h3>
+        <p>TACTICAL FPS</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- XEN AI -->
+  <section id="ai" class="section ai-section">
+
+    <div class="section-label">// ARTIFICIAL INTELLIGENCE</div>
+
+    <h2>CHAT WITH <span>XEN AI.</span></h2>
+
+    <p class="ai-description">
+      Your personal AI assistant. Ask anything, anytime.
+    </p>
+
+    <div class="ai-container">
+
+      <!-- AI HEADER -->
+      <div class="ai-header">
+
+        <div class="ai-avatar">
+          X
+        </div>
+
+        <div class="ai-info">
+          <h3>Xen AI</h3>
+          <p>
+            <span class="online-dot"></span>
+            AI Assistant
+          </p>
+        </div>
+
+        <div class="ai-model">AI ASSISTANT</div>
+
+      </div>
+
+      <!-- CHAT AREA -->
+      <div class="ai-chat" id="chat">
+
+        <div class="welcome-message" id="welcome">
+          <div class="welcome-icon">✦</div>
+
+          <h3>Hello, I'm Xen AI.</h3>
+
+          <p>
+            I'm ready to help you.
+            What would you like to know today?
+          </p>
+        </div>
+
+      </div>
+
+      <!-- INPUT AREA -->
+      <div class="ai-input-wrapper">
+
+        <div class="ai-input-area">
+
+          <input
+            type="text"
+            id="prompt"
+            placeholder="Tanyakan Xen AI apa saja..."
+            autocomplete="off"
+            maxlength="4000"
+          >
+
+          <button id="send" aria-label="Kirim pesan">
+            ➤
+          </button>
+
+        </div>
+
+        <p class="ai-disclaimer">
+          Powered by AI · Xen Personal Assistant
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  
+<section class="calculator-section" id="calculator">
+  <div class="calculator-heading">
+    <span>MY TOOLS</span>
+    <h2>Xin Calculator</h2>
+    <p>Simple futuristic calculator.</p>
+  </div>
+
+  <div class="calculator">
+    <div class="calc-top">
+      <span>XIN CALCULATOR</span>
+      <span class="calc-status">● ONLINE</span>
+    </div>
+
+    <div class="calc-display">
+      <div id="calcHistory"></div>
+      <input id="calcDisplay" value="0" readonly>
+    </div>
+
+    <div class="calc-buttons">
+      <button class="calc-function" data-action="clear">AC</button>
+      <button class="calc-function" data-action="delete">DEL</button>
+      <button class="calc-function" data-action="percent">%</button>
+      <button class="calc-operator" data-value="/">÷</button>
+
+      <button data-value="7">7</button>
+      <button data-value="8">8</button>
+      <button data-value="9">9</button>
+      <button class="calc-operator" data-value="*">×</button>
+
+      <button data-value="4">4</button>
+      <button data-value="5">5</button>
+      <button data-value="6">6</button>
+      <button class="calc-operator" data-value="-">−</button>
+
+      <button data-value="1">1</button>
+      <button data-value="2">2</button>
+      <button data-value="3">3</button>
+      <button class="calc-operator" data-value="+">+</button>
+
+      <button data-value="0" class="calc-zero">0</button>
+      <button data-value=".">.</button>
+      <button class="calc-equal" data-action="calculate">=</button>
+    </div>
+
+    <div class="calc-footer">POWERED BY XIN</div>
+  </div>
+</section>
+
+
+<!-- XIN GLOBAL LANGUAGE SYSTEM -->
+<section class="language-section" id="language">
+  <div class="language-heading">
+    <span>GLOBAL SYSTEM</span>
+    <h2>XIN GLOBAL</h2>
+    <p>Choose your language and explore the world.</p>
+  </div>
+
+  <div class="language-card">
+    <div class="language-icon">🌐</div>
+
+    <h3>Website Language</h3>
+    <p>Select your preferred language</p>
+
+    <div class="language-select-wrapper">
+      <select id="xinLanguageSelect" aria-label="Pilih bahasa respons Xen AI"></select>
+    </div>
+
+    <div class="language-status" id="languageStatus">
+      SYSTEM READY
+    </div>
+  </div>
+</section>
+
+
+<!-- XIN TRANSLATOR -->
+<section class="translator-section" id="translator">
+  <div class="translator-heading">
+    <span>GLOBAL LANGUAGE SYSTEM</span>
+    <h2>XIN TRANSLATOR</h2>
+    <p>Translate your words into 100 languages.</p>
+  </div>
+
+  <div class="translator-card">
+
+    <div class="translator-top">
+      <span>🌐 LANGUAGE TRANSLATOR</span>
+      <span class="translator-online">● ONLINE</span>
+    </div>
+
+    <div class="translator-languages">
+      <div class="translator-field">
+        <label>FROM</label>
+        <select id="translateFrom">
+          <option value="auto">Detect Language</option>
+        </select>
+      </div>
+
+      <button id="swapLanguages" class="swap-language" type="button">⇄</button>
+
+      <div class="translator-field">
+        <label>TO</label>
+        <select id="translateTo"></select>
+      </div>
+    </div>
+
+    <div class="translator-input-area">
+      <label>YOUR TEXT</label>
+      <textarea
+        id="translateInput"
+        placeholder="Enter text to translate..."
+        maxlength="5000"
+      ></textarea>
+      <div class="translator-counter">
+        <span>Maximum 5000 characters</span>
+        <span id="translateCount">0/5000</span>
+      </div>
+    </div>
+
+    <button id="translateButton" class="translate-button" type="button">
+      <span>✦</span> TRANSLATE NOW
+    </button>
+
+    <div class="translator-result-area">
+      <div class="translator-result-heading">
+        <label>TRANSLATED TEXT</label>
+        <button id="copyTranslation" type="button">COPY</button>
+      </div>
+
+      <div id="translateResult" class="translator-result">
+        Your translation will appear here...
+      </div>
+    </div>
+
+    <div id="translatorStatus" class="translator-status">
+      XIN TRANSLATOR READY
+    </div>
+
+  </div>
+</section>
+<!-- END XIN TRANSLATOR -->
+
+<!-- END XIN GLOBAL -->
+
+
+
+  <!-- FOOTER -->
+  <footer>
+    <h3>XIN<span>.</span></h3>
+    <p>PERSONAL PORTFOLIO © 2026</p>
+    <p>MADE WITH PASSION.</p>
+  </footer>
+  <script src="language.js"></script>
+  <script src="translate.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
