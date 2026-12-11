@@ -1,6 +1,5 @@
 
 export default async function handler(req, res) {
-  // Hanya menerima POST
   if (req.method !== "POST") {
     return res.status(405).json({
       error: "Method not allowed"
@@ -12,7 +11,7 @@ export default async function handler(req, res) {
 
     if (!apiKey) {
       return res.status(500).json({
-        error: "API key belum diatur di environment variables."
+        error: "BANSOSAI_API_KEY belum ditemukan di Vercel."
       });
     }
 
@@ -20,13 +19,12 @@ export default async function handler(req, res) {
 
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({
-        error: "Pesan tidak boleh kosong."
+        error: "Pesan kosong atau format tidak valid."
       });
     }
 
-    // Kirim permintaan ke Bansos AI
     const response = await fetch(
-      "https://api.bansos.ai/v1/chat/completions",
+      "https://api.bansosai.app/v1/chat/completions",
       {
         method: "POST",
         headers: {
@@ -34,29 +32,42 @@ export default async function handler(req, res) {
           "Authorization": `Bearer ${apiKey}`
         },
         body: JSON.stringify({
-          model: "bansos-ai",
-          messages: messages
+          model: "deepseek-v4.1-flash",
+          messages,
+          stream: false
         })
       }
     );
 
-    const data = await response.json();
+    const raw = await response.text();
+
+    let data;
+
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      throw new Error("Respons API bukan JSON yang valid.");
+    }
 
     if (!response.ok) {
-      console.error("BANSOS API ERROR:", data);
+      const message =
+        data.error?.message ||
+        data.error ||
+        data.message ||
+        `API Error ${response.status}`;
 
       return res.status(response.status).json({
-        error: data.error?.message || "API AI mengalami masalah."
+        error: message
       });
     }
 
     return res.status(200).json(data);
 
   } catch (error) {
-    console.error("SERVER ERROR:", error);
+    console.error("XEN API ERROR:", error);
 
     return res.status(500).json({
-      error: "Terjadi kesalahan pada server Xen AI."
+      error: error.message || "Server Xen mengalami masalah."
     });
   }
 }
