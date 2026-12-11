@@ -387,4 +387,74 @@
     </div>
   </div>
 </section>
+
+
+<!-- XIN TRANSLATOR -->
+<section class="translator-section" id="translator">
+  <div class="translator-heading">
+    <span>GLOBAL LANGUAGE SYSTEM</span>
+    <h2>XIN TRANSLATOR</h2>
+    <p>Translate your words into 100 languages.</p>
+  </div>
+
+  <div class="translator-card">
+
+    <div class="translator-top">
+      <span>🌐 LANGUAGE TRANSLATOR</span>
+      <span class="translator-online">● ONLINE</span>
+    </div>
+
+    <div class="translator-languages">
+      <div class="translator-field">
+        <label>FROM</label>
+        <select id="translateFrom">
+          <option value="auto">Detect Language</option>
+        </select>
+      </div>
+
+      <button id="swapLanguages" class="swap-language" type="button">⇄</button>
+
+      <div class="translator-field">
+        <label>TO</label>
+        <select id="translateTo"></select>
+      </div>
+    </div>
+
+    <div class="translator-input-area">
+      <label>YOUR TEXT</label>
+      <textarea
+        id="translateInput"
+        placeholder="Enter text to translate..."
+        maxlength="5000"
+      ></textarea>
+      <div class="translator-counter">
+        <span>Maximum 5000 characters</span>
+        <span id="translateCount">0/5000</span>
+      </div>
+    </div>
+
+    <button id="translateButton" class="translate-button" type="button">
+      <span>✦</span> TRANSLATE NOW
+    </button>
+
+    <div class="translator-result-area">
+      <div class="translator-result-heading">
+        <label>TRANSLATED TEXT</label>
+        <button id="copyTranslation" type="button">COPY</button>
+      </div>
+
+      <div id="translateResult" class="translator-result">
+        Your translation will appear here...
+      </div>
+    </div>
+
+    <div id="translatorStatus" class="translator-status">
+      XIN TRANSLATOR READY
+    </div>
+
+  </div>
+</section>
+<!-- END XIN TRANSLATOR -->
+
 <!-- END XIN GLOBAL -->
+
