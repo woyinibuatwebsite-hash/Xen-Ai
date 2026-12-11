@@ -226,11 +226,7 @@ footer span {
 
 .primary {
   color: #07101b;
-  background: linear-gradient(
-    110deg,
-    var(--cyan),
-    var(--blue)
-  );
+  background: linear-gradient(110deg, var(--cyan), var(--blue));
   box-shadow: 0 0 25px #55eaff35;
 }
 
@@ -383,19 +379,14 @@ footer span {
   max-width: 800px;
   height: 580px;
   margin: 0 auto;
-
   display: flex;
   flex-direction: column;
   overflow: hidden;
-
   background: rgba(5, 12, 27, 0.67);
-
   border: 1px solid rgba(85, 234, 255, 0.35);
   border-radius: 20px;
-
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-
   box-shadow:
     0 15px 55px rgba(0, 0, 0, 0.28),
     inset 0 0 35px rgba(85, 234, 255, 0.035);
@@ -410,15 +401,7 @@ footer span {
   left: -100%;
   width: 65%;
   height: 2px;
-
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--cyan),
-    white,
-    transparent
-  );
-
+  background: linear-gradient(90deg, transparent, var(--cyan), white, transparent);
   animation: xenLight 5s linear infinite;
 }
 
@@ -433,13 +416,10 @@ footer span {
 .ai-header {
   position: relative;
   z-index: 2;
-
   display: flex;
   align-items: center;
   gap: 14px;
-
   padding: 18px 22px;
-
   background: rgba(7, 16, 34, 0.66);
   border-bottom: 1px solid rgba(85, 234, 255, 0.2);
 }
@@ -448,21 +428,12 @@ footer span {
   width: 47px;
   height: 47px;
   flex-shrink: 0;
-
   display: grid;
   place-items: center;
-
   border-radius: 14px;
-
-  background: linear-gradient(
-    135deg,
-    #087cf0,
-    #00c6ff
-  );
-
+  background: linear-gradient(135deg, #087cf0, #00c6ff);
   color: white;
   font: 900 21px Orbitron;
-
   box-shadow: 0 0 22px rgba(0, 170, 255, 0.3);
 }
 
@@ -482,7 +453,6 @@ footer span {
   width: 7px;
   height: 7px;
   margin-right: 5px;
-
   border-radius: 50%;
   background: #00e69a;
   box-shadow: 0 0 10px #00e69a;
@@ -491,13 +461,10 @@ footer span {
 .ai-model {
   margin-left: auto;
   padding: 7px 10px;
-
   border: 1px solid #55eaff55;
   border-radius: 7px;
-
   color: var(--cyan);
   background: rgba(85, 234, 255, 0.08);
-
   font: 600 9px Orbitron;
   letter-spacing: 1px;
 }
@@ -507,22 +474,14 @@ footer span {
 .ai-chat {
   position: relative;
   z-index: 1;
-
   flex: 1;
   min-height: 0;
-
   display: flex;
   flex-direction: column;
   gap: 16px;
-
   padding: 22px;
   overflow-y: auto;
-
-  background: radial-gradient(
-    circle at 50% 0%,
-    rgba(0, 140, 255, 0.09),
-    transparent 65%
-  );
+  background: radial-gradient(circle at 50% 0%, rgba(0, 140, 255, 0.09), transparent 65%);
 }
 
 .ai-chat::-webkit-scrollbar {
@@ -546,18 +505,13 @@ footer span {
   width: 62px;
   height: 62px;
   margin: 0 auto 18px;
-
   display: grid;
   place-items: center;
-
   border-radius: 18px;
-
   background: rgba(85, 234, 255, 0.12);
   border: 1px solid rgba(85, 234, 255, 0.35);
-
   color: var(--cyan);
   font-size: 30px;
-
   animation: xenFloat 3s ease-in-out infinite;
 }
 
@@ -589,13 +543,10 @@ footer span {
 .user-message {
   max-width: 85%;
   padding: 13px 16px;
-
   border-radius: 14px;
-
   font-size: 17px;
   font-weight: 600;
   line-height: 1.6;
-
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   animation: messageIn .25s ease;
@@ -603,26 +554,16 @@ footer span {
 
 .ai-message {
   align-self: flex-start;
-
   color: #edf7ff;
-
   background: rgba(17, 39, 64, 0.91);
   border: 1px solid rgba(85, 234, 255, 0.2);
-
   border-bottom-left-radius: 4px;
 }
 
 .user-message {
   align-self: flex-end;
-
   color: white;
-
-  background: linear-gradient(
-    120deg,
-    #087cf0,
-    #315ee9
-  );
-
+  background: linear-gradient(120deg, #087cf0, #315ee9);
   border: 1px solid #55aaff55;
   border-bottom-right-radius: 4px;
 }
@@ -681,9 +622,7 @@ footer span {
 .ai-input-wrapper {
   position: relative;
   z-index: 2;
-
   padding: 16px 18px 12px;
-
   background: rgba(5, 13, 27, 0.76);
   border-top: 1px solid rgba(85, 234, 255, 0.2);
 }
@@ -692,14 +631,10 @@ footer span {
   display: flex;
   align-items: center;
   gap: 10px;
-
   padding: 7px;
-
   background: rgba(17, 32, 54, 0.9);
-
   border: 1px solid rgba(85, 234, 255, 0.3);
   border-radius: 14px;
-
   transition: .3s;
 }
 
@@ -711,15 +646,11 @@ footer span {
 .ai-input-area input {
   flex: 1;
   min-width: 0;
-
   padding: 12px;
-
   background: transparent;
   border: none;
   outline: none;
-
   color: white;
-
   font: 600 18px Rajdhani;
 }
 
@@ -733,19 +664,11 @@ footer span {
   width: 45px;
   height: 45px;
   flex-shrink: 0;
-
   border: none;
   border-radius: 11px;
-
-  background: linear-gradient(
-    135deg,
-    #087cf0,
-    #00baff
-  );
-
+  background: linear-gradient(135deg, #087cf0, #00baff);
   color: white;
   font-size: 21px;
-
   cursor: pointer;
   transition: .25s;
 }
@@ -775,9 +698,7 @@ footer span {
 footer {
   text-align: center;
   padding: 35px 20px;
-
   border-top: 1px solid #ffffff35;
-
   background: rgba(5, 8, 18, 0.45);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -815,7 +736,6 @@ footer p {
 ================================= */
 
 @media (max-width: 650px) {
-
   .navbar {
     height: 75px;
     padding: 0 6%;
@@ -831,17 +751,13 @@ footer p {
 
   .navbar nav {
     display: none;
-
     position: absolute;
     top: 75px;
     left: 0;
     right: 0;
-
     padding: 25px 7%;
-
     flex-direction: column;
     gap: 23px;
-
     background: rgba(8, 13, 27, 0.95);
     border-bottom: 1px solid #55eaff44;
   }
