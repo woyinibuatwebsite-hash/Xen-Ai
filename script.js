@@ -361,3 +361,205 @@ if (chat && !chat.children.length) {
 
   update();
 })();
+
+
+
+/* =========================================
+   XIN GLOBAL LANGUAGE SYSTEM
+   100 LANGUAGES
+========================================= */
+
+(() => {
+  const languageSelect = document.getElementById("xinLanguageSelect");
+  const languageStatus = document.getElementById("languageStatus");
+
+  if (!languageSelect) return;
+
+  const LANGUAGES = {
+    id: "Indonesian",
+    en: "English",
+    es: "Spanish",
+    fr: "French",
+    de: "German",
+    it: "Italian",
+    pt: "Portuguese",
+    nl: "Dutch",
+    ru: "Russian",
+    ja: "Japanese",
+    ko: "Korean",
+    zh: "Chinese",
+    ar: "Arabic",
+    hi: "Hindi",
+    bn: "Bengali",
+    th: "Thai",
+    vi: "Vietnamese",
+    tr: "Turkish",
+    pl: "Polish",
+    uk: "Ukrainian",
+    sv: "Swedish",
+    no: "Norwegian",
+    da: "Danish",
+    fi: "Finnish",
+    el: "Greek",
+    he: "Hebrew",
+    fa: "Persian",
+    ur: "Urdu",
+    ms: "Malay",
+    tl: "Filipino",
+    sw: "Swahili",
+    af: "Afrikaans",
+    sq: "Albanian",
+    am: "Amharic",
+    hy: "Armenian",
+    az: "Azerbaijani",
+    eu: "Basque",
+    be: "Belarusian",
+    bs: "Bosnian",
+    bg: "Bulgarian",
+    my: "Burmese",
+    ca: "Catalan",
+    ceb: "Cebuano",
+    ny: "Chichewa",
+    co: "Corsican",
+    hr: "Croatian",
+    cs: "Czech",
+    et: "Estonian",
+    gl: "Galician",
+    ka: "Georgian",
+    gu: "Gujarati",
+    ht: "Haitian Creole",
+    ha: "Hausa",
+    haw: "Hawaiian",
+    hu: "Hungarian",
+    is: "Icelandic",
+    ig: "Igbo",
+    ga: "Irish",
+    jw: "Javanese",
+    kn: "Kannada",
+    kk: "Kazakh",
+    km: "Khmer",
+    rw: "Kinyarwanda",
+    ku: "Kurdish",
+    ky: "Kyrgyz",
+    lo: "Lao",
+    la: "Latin",
+    lv: "Latvian",
+    lt: "Lithuanian",
+    lb: "Luxembourgish",
+    mk: "Macedonian",
+    mg: "Malagasy",
+    ml: "Malayalam",
+    mt: "Maltese",
+    mi: "Maori",
+    mr: "Marathi",
+    mn: "Mongolian",
+    ne: "Nepali",
+    ps: "Pashto",
+    pa: "Punjabi",
+    ro: "Romanian",
+    sm: "Samoan",
+    gd: "Scottish Gaelic",
+    sr: "Serbian",
+    st: "Sesotho",
+    sn: "Shona",
+    sd: "Sindhi",
+    si: "Sinhala",
+    sk: "Slovak",
+    sl: "Slovenian",
+    so: "Somali",
+    su: "Sundanese",
+    tg: "Tajik",
+    ta: "Tamil",
+    te: "Telugu",
+    uz: "Uzbek",
+    cy: "Welsh",
+    xh: "Xhosa",
+    yi: "Yiddish",
+    yo: "Yoruba",
+    zu: "Zulu"
+  };
+
+  const STORAGE_KEY = "xin-global-language";
+
+  let currentLanguage =
+    localStorage.getItem(STORAGE_KEY) || "id";
+
+  // Pastikan pilihan tersimpan tersedia.
+  if (!LANGUAGES[currentLanguage]) {
+    currentLanguage = "id";
+  }
+
+  languageSelect.value = currentLanguage;
+
+  // Status tampilan.
+  function setStatus(message) {
+    if (languageStatus) {
+      languageStatus.textContent = message;
+    }
+  }
+
+  // Simpan bahasa pilihan.
+  function saveLanguage(language) {
+    currentLanguage = language;
+    localStorage.setItem(STORAGE_KEY, language);
+
+    document.documentElement.setAttribute(
+      "lang",
+      language
+    );
+
+    window.XIN_LANGUAGE = language;
+    window.XIN_LANGUAGE_NAME = LANGUAGES[language];
+
+    setStatus(
+      "LANGUAGE SELECTED: " +
+      LANGUAGES[language].toUpperCase()
+    );
+
+    window.dispatchEvent(
+      new CustomEvent("xin-language-change", {
+        detail: {
+          code: language,
+          name: LANGUAGES[language]
+        }
+      })
+    );
+  }
+
+  // Pilihan bahasa.
+  languageSelect.addEventListener("change", function() {
+    const selected = this.value;
+
+    if (!LANGUAGES[selected]) return;
+
+    saveLanguage(selected);
+  });
+
+  // Atur bahasa awal.
+  saveLanguage(currentLanguage);
+
+  // Fungsi untuk Xen AI membaca bahasa aktif.
+  window.getXinLanguage = function() {
+    return {
+      code: currentLanguage,
+      name: LANGUAGES[currentLanguage]
+    };
+  };
+
+  // Fungsi untuk membuat instruksi bahasa Xen AI.
+  window.getXinLanguagePrompt = function() {
+    return (
+      "Always respond in " +
+      LANGUAGES[currentLanguage] +
+      ". The user's selected website language is " +
+      LANGUAGES[currentLanguage] +
+      "."
+    );
+  };
+
+  console.log(
+    "XIN GLOBAL LANGUAGE SYSTEM ACTIVE",
+    currentLanguage,
+    LANGUAGES[currentLanguage]
+  );
+})();
