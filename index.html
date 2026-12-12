@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,6 +11,154 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    .auth-open-btn {
+      background: #e11d48;
+      color: white;
+      border: 0;
+      padding: 10px 18px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: 12px;
+    }
+
+    .auth-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0,0,0,.82);
+      backdrop-filter: blur(10px);
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .auth-modal.active {
+      display: flex;
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 410px;
+      background: #0b1222;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 16px;
+      padding: 30px;
+      color: white;
+      position: relative;
+      box-shadow: 0 0 40px rgba(225,29,72,.12);
+    }
+
+    .auth-box h2 {
+      font-family: Orbitron, sans-serif;
+      font-size: 23px;
+      margin-bottom: 8px;
+    }
+
+    .auth-box h2 span {
+      color: #e11d48;
+    }
+
+    .auth-subtitle {
+      color: #94a3b8;
+      margin-bottom: 25px;
+      font-size: 14px;
+    }
+
+    .auth-box input {
+      width: 100%;
+      padding: 13px;
+      margin-bottom: 13px;
+      background: #111c30;
+      border: 1px solid #26344d;
+      border-radius: 8px;
+      color: white;
+      outline: none;
+      font: inherit;
+    }
+
+    .auth-box input:focus {
+      border-color: #e11d48;
+    }
+
+    .auth-submit {
+      width: 100%;
+      padding: 13px;
+      border: 0;
+      border-radius: 8px;
+      background: #e11d48;
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+
+    .auth-switch {
+      text-align: center;
+      color: #94a3b8;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    .auth-switch button {
+      background: none;
+      border: 0;
+      color: #fb7185;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .auth-close {
+      position: absolute;
+      top: 12px;
+      right: 15px;
+      border: 0;
+      background: none;
+      color: white;
+      font-size: 25px;
+      cursor: pointer;
+    }
+
+    #authMessage {
+      font-size: 13px;
+      margin-top: 13px;
+      color: #fda4af;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .auth-account {
+      display: none;
+      color: #cbd5e1;
+      font-size: 12px;
+      margin-left: 10px;
+    }
+
+    .auth-logout {
+      display: none;
+      background: transparent;
+      border: 1px solid #e11d48;
+      color: #fb7185;
+      padding: 8px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    @media(max-width: 600px) {
+      .auth-account {
+        display: none !important;
+      }
+
+      .auth-open-btn {
+        margin: 10px 0;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -36,8 +185,57 @@
       <a href="#about">ABOUT</a>
       <a href="#games">GAMES</a>
       <a href="#ai">XEN AI</a>
+
+      <button class="auth-open-btn" id="authOpenBtn">LOGIN</button>
+      <span class="auth-account" id="authAccount"></span>
+      <button class="auth-logout" id="authLogoutBtn">LOGOUT</button>
     </nav>
   </header>
+
+  <!-- AUTH MODAL -->
+  <div class="auth-modal" id="authModal">
+    <div class="auth-box">
+
+      <button class="auth-close" id="authCloseBtn">&times;</button>
+
+      <h2 id="authTitle">WELCOME <span>BACK.</span></h2>
+
+      <p class="auth-subtitle" id="authSubtitle">
+        Login to your Xin account.
+      </p>
+
+      <form id="authForm">
+        <input
+          type="email"
+          id="authEmail"
+          placeholder="Email address"
+          autocomplete="email"
+          required
+        >
+
+        <input
+          type="password"
+          id="authPassword"
+          placeholder="Password"
+          autocomplete="current-password"
+          minlength="6"
+          required
+        >
+
+        <button type="submit" class="auth-submit" id="authSubmit">
+          LOGIN
+        </button>
+      </form>
+
+      <div id="authMessage"></div>
+
+      <div class="auth-switch">
+        <span id="authSwitchText">Don't have an account?</span>
+        <button id="authSwitchBtn" type="button">Register</button>
+      </div>
+
+    </div>
+  </div>
 
   <!-- HOME -->
   <main id="home" class="hero">
@@ -50,9 +248,7 @@
 
       <p class="hello">HELLO, I'M</p>
 
-      <h1>
-        XIN<span class="outline">.</span>
-      </h1>
+      <h1>XIN<span class="outline">.</span></h1>
 
       <h2>WELCOME TO MY PORTFOLIO.</h2>
 
@@ -63,13 +259,8 @@
       </p>
 
       <div class="hero-buttons">
-        <a href="#about" class="btn primary">
-          ABOUT ME ↗
-        </a>
-
-        <a href="#games" class="btn secondary">
-          MY GAMES
-        </a>
+        <a href="#about" class="btn primary">ABOUT ME ↗</a>
+        <a href="#games" class="btn secondary">MY GAMES</a>
       </div>
 
     </div>
@@ -135,12 +326,9 @@
 
     <div class="ai-container">
 
-      <!-- AI HEADER -->
       <div class="ai-header">
 
-        <div class="ai-avatar">
-          X
-        </div>
+        <div class="ai-avatar">X</div>
 
         <div class="ai-info">
           <h3>Xen AI</h3>
@@ -154,7 +342,6 @@
 
       </div>
 
-      <!-- CHAT AREA -->
       <div class="ai-chat" id="chat">
 
         <div class="welcome-message" id="welcome">
@@ -170,7 +357,6 @@
 
       </div>
 
-      <!-- INPUT AREA -->
       <div class="ai-input-wrapper">
 
         <div class="ai-input-area">
@@ -183,9 +369,7 @@
             maxlength="4000"
           >
 
-          <button id="send" aria-label="Kirim pesan">
-            ➤
-          </button>
+          <button id="send" aria-label="Kirim pesan">➤</button>
 
         </div>
 
@@ -201,6 +385,7 @@
 
   <!-- CALCULATOR -->
   <section class="calculator-section" id="calculator">
+
     <div class="calculator-heading">
       <span>MY TOOLS</span>
       <h2>Xin Calculator</h2>
@@ -208,6 +393,7 @@
     </div>
 
     <div class="calculator">
+
       <div class="calc-top">
         <span>XIN CALCULATOR</span>
         <span class="calc-status">● ONLINE</span>
@@ -245,11 +431,13 @@
       </div>
 
       <div class="calc-footer">POWERED BY XIN</div>
+
     </div>
   </section>
 
   <!-- XIN GLOBAL LANGUAGE SYSTEM -->
   <section class="language-section" id="language">
+
     <div class="language-heading">
       <span>GLOBAL SYSTEM</span>
       <h2>XIN GLOBAL</h2>
@@ -376,6 +564,7 @@
 
   <!-- XIN TRANSLATOR -->
   <section class="translator-section" id="translator">
+
     <div class="translator-heading">
       <span>GLOBAL LANGUAGE SYSTEM</span>
       <h2>XIN TRANSLATOR</h2>
@@ -448,12 +637,176 @@
     <p>MADE WITH PASSION.</p>
   </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script src="script.js"></script>
-<script src="language.js"></script>
-<script src="translate.js"></script>
-  
+  <script>
+    const SUPABASE_URL = "https://pzhexeuukfrighqclwgx.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_t_7yyQIsxcmeM8UH71pAKg_mNA5naaB";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+
+    window.supabaseClient = supabaseClient;
+
+    const authModal = document.getElementById("authModal");
+    const authForm = document.getElementById("authForm");
+    const authOpenBtn = document.getElementById("authOpenBtn");
+    const authCloseBtn = document.getElementById("authCloseBtn");
+    const authLogoutBtn = document.getElementById("authLogoutBtn");
+    const authEmail = document.getElementById("authEmail");
+    const authPassword = document.getElementById("authPassword");
+    const authTitle = document.getElementById("authTitle");
+    const authSubtitle = document.getElementById("authSubtitle");
+    const authSubmit = document.getElementById("authSubmit");
+    const authMessage = document.getElementById("authMessage");
+    const authSwitchBtn = document.getElementById("authSwitchBtn");
+    const authSwitchText = document.getElementById("authSwitchText");
+    const authAccount = document.getElementById("authAccount");
+
+    let authMode = "login";
+
+    function openAuthModal() {
+      authModal.classList.add("active");
+      authMessage.textContent = "";
+    }
+
+    function closeAuthModal() {
+      authModal.classList.remove("active");
+      authMessage.textContent = "";
+      authForm.reset();
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      authMessage.textContent = "";
+
+      if (mode === "register") {
+        authTitle.innerHTML = 'CREATE <span>ACCOUNT.</span>';
+        authSubtitle.textContent = "Register your new Xin account.";
+        authSubmit.textContent = "REGISTER";
+        authSwitchText.textContent = "Already have an account?";
+        authSwitchBtn.textContent = "Login";
+        authPassword.autocomplete = "new-password";
+      } else {
+        authTitle.innerHTML = 'WELCOME <span>BACK.</span>';
+        authSubtitle.textContent = "Login to your Xin account.";
+        authSubmit.textContent = "LOGIN";
+        authSwitchText.textContent = "Don't have an account?";
+        authSwitchBtn.textContent = "Register";
+        authPassword.autocomplete = "current-password";
+      }
+    }
+
+    authOpenBtn.addEventListener("click", openAuthModal);
+    authCloseBtn.addEventListener("click", closeAuthModal);
+
+    authModal.addEventListener("click", function(event) {
+      if (event.target === authModal) {
+        closeAuthModal();
+      }
+    });
+
+    authSwitchBtn.addEventListener("click", function() {
+      setAuthMode(authMode === "login" ? "register" : "login");
+    });
+
+    authForm.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const email = authEmail.value.trim();
+      const password = authPassword.value;
+
+      authSubmit.disabled = true;
+      authSubmit.textContent = "PLEASE WAIT...";
+      authMessage.textContent = "";
+
+      try {
+        if (authMode === "register") {
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password
+          });
+
+          if (error) throw error;
+
+          if (data.session) {
+            authMessage.textContent = "Registration successful!";
+            await updateAuthUI(data.user);
+            setTimeout(closeAuthModal, 1000);
+          } else {
+            authMessage.textContent =
+              "Account created. Check your email to confirm registration.";
+          }
+
+        } else {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+          });
+
+          if (error) throw error;
+
+          authMessage.textContent = "Login successful!";
+          await updateAuthUI(data.user);
+          setTimeout(closeAuthModal, 700);
+        }
+
+      } catch (error) {
+        authMessage.textContent = error.message || "Authentication failed.";
+      } finally {
+        authSubmit.disabled = false;
+        authSubmit.textContent = authMode === "login" ? "LOGIN" : "REGISTER";
+      }
+    });
+
+    async function updateAuthUI(user) {
+      if (user) {
+        authOpenBtn.style.display = "none";
+        authAccount.style.display = "inline";
+        authAccount.textContent = user.email;
+        authLogoutBtn.style.display = "inline-block";
+      } else {
+        authOpenBtn.style.display = "inline-block";
+        authAccount.style.display = "none";
+        authLogoutBtn.style.display = "none";
+        authAccount.textContent = "";
+      }
+    }
+
+    authLogoutBtn.addEventListener("click", async function() {
+      authLogoutBtn.disabled = true;
+
+      const { error } = await supabaseClient.auth.signOut();
+
+      authLogoutBtn.disabled = false;
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      await updateAuthUI(null);
+    });
+
+    supabaseClient.auth.onAuthStateChange(function(event, session) {
+      updateAuthUI(session?.user || null);
+    });
+
+    async function checkCurrentUser() {
+      const { data, error } = await supabaseClient.auth.getUser();
+
+      if (!error) {
+        await updateAuthUI(data.user);
+      }
+    }
+
+    checkCurrentUser();
+  </script>
+
+  <!-- WEBSITE SCRIPTS: LOAD EACH FILE ONCE -->
   <script src="script.js"></script>
   <script src="language.js"></script>
   <script src="translate.js"></script>
