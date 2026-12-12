@@ -1491,3 +1491,40 @@ footer p {
     width: 38px;
   }
 }
+
+/* XEN AI HISTORY BUTTONS */
+.ai-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.ai-header-actions button {
+  padding: 9px 13px;
+  border: 1px solid #55eaff55;
+  border-radius: 9px;
+  background: #10243a;
+  color: #55eaff;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.ai-header-actions button:hover {
+  background: #087cff;
+  color: white;
+  border-color: #087cff;
+}
+
+@media (max-width: 650px) {
+  .ai-header-actions {
+    gap: 5px;
+  }
+
+  .ai-header-actions button {
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+}
