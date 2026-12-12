@@ -43,14 +43,7 @@
     .history-item-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
     .history-item button{background:transparent;border:0;color:#55eaff;cursor:pointer}
 
-    /* MUSIC PLAYER */
-    .music-player{
-      position:fixed!important;
-      top:18px!important;
-      right:20px!important;
-      z-index:9999!important;
-    }
-
+    /* RESPONSIVE */
     @media(max-width:650px){
       .ai-header{flex-wrap:wrap}
       .ai-header-actions{width:100%;margin-left:0}
@@ -58,10 +51,6 @@
       .ai-model{display:none}
       .auth-actions{margin:10px 0;flex-wrap:wrap}
       #authUserEmail{max-width:100px}
-      .music-player{
-        top:10px!important;
-        right:10px!important;
-      }
     }
   </style>
 </head>
@@ -72,6 +61,43 @@
     <source src="assets/anime-bg.mp4" type="video/mp4">
   </video>
   <div class="overlay"></div>
+
+  <!-- BACKGROUND MUSIC: TANPA PLAYER / TOMBOL -->
+  <audio id="xinMusic" autoplay loop preload="auto">
+    <source src="assets/eeea-dia.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    (() => {
+      const music = document.getElementById("xinMusic");
+      if (!music) return;
+
+      music.volume = 0.5;
+
+      const startMusic = async () => {
+        try {
+          await music.play();
+        } catch (error) {
+          // Autoplay bersuara mungkin diblokir browser.
+        }
+      };
+
+      startMusic();
+
+      window.addEventListener("load", startMusic, { once: true });
+
+      const unlockMusic = () => {
+        startMusic();
+        document.removeEventListener("pointerdown", unlockMusic);
+        document.removeEventListener("keydown", unlockMusic);
+        document.removeEventListener("touchstart", unlockMusic);
+      };
+
+      document.addEventListener("pointerdown", unlockMusic, { passive: true });
+      document.addEventListener("keydown", unlockMusic);
+      document.addEventListener("touchstart", unlockMusic, { passive: true });
+    })();
+  </script>
 
   <!-- NAVBAR -->
   <header class="navbar">
@@ -436,41 +462,6 @@
       <div id="translatorStatus" class="translator-status">XIN TRANSLATOR READY</div>
     </div>
   </section>
-
-  <!-- MUSIC PLAYER: FIXED TOP RIGHT, TANPA TOMBOL -->
-  <div class="music-player" id="musicPlayer">
-    <audio id="xinMusic" src="assets/eeea-dia.mp3" autoplay loop preload="auto"></audio>
-
-    <div class="music-info">
-      <span class="music-label">NOW PLAYING</span>
-      <strong>Xin Music</strong>
-      <small>eeea-dia.mp3</small>
-    </div>
-  </div>
-
-  <!-- MUSIC AUTOPLAY -->
-  <script>
-    (() => {
-      const music = document.getElementById("xinMusic");
-      if (!music) return;
-
-      music.volume = 0.5;
-
-      const startMusic = () => {
-        music.play().catch(() => {});
-      };
-
-      startMusic();
-      window.addEventListener("load", startMusic, { once: true });
-
-      ["pointerdown", "keydown", "touchstart"].forEach(eventName => {
-        document.addEventListener(eventName, startMusic, {
-          once: true,
-          passive: true
-        });
-      });
-    })();
-  </script>
 
   <!-- FOOTER -->
   <footer>
