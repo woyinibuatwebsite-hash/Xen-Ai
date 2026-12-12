@@ -8,11 +8,142 @@
   <title>Xin | Personal Portfolio</title>
 
   <link rel="stylesheet" href="style.css">
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
+    /* AUTHENTICATION */
+    .auth-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 12px;
+    }
+
+    .auth-actions button {
+      padding: 9px 14px;
+      border: 1px solid #55eaff66;
+      border-radius: 8px;
+      background: #10243a;
+      color: #55eaff;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .auth-actions button:hover {
+      background: #087cff;
+      color: white;
+    }
+
+    #authUserEmail {
+      color: #55eaff;
+      font-size: 12px;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .auth-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: rgba(0,0,0,.82);
+      backdrop-filter: blur(10px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-modal.active {
+      display: flex;
+    }
+
+    .auth-box {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      padding: 28px;
+      border: 1px solid #55eaff66;
+      border-radius: 16px;
+      background: #0b1526;
+      box-shadow: 0 0 35px #00bfff22;
+    }
+
+    .auth-box h2 {
+      color: #55eaff;
+      font-family: Orbitron, sans-serif;
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .auth-box p {
+      color: #a9b9cc;
+      margin-bottom: 20px;
+    }
+
+    .auth-close {
+      position: absolute;
+      top: 12px;
+      right: 15px;
+      border: 0;
+      background: transparent;
+      color: white;
+      font-size: 25px;
+      cursor: pointer;
+    }
+
+    .auth-box input {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      margin: 12px 0;
+      border: 1px solid #55eaff44;
+      border-radius: 8px;
+      outline: none;
+      background: #101f34;
+      color: white;
+      font-family: inherit;
+      font-size: 15px;
+    }
+
+    .auth-submit {
+      width: 100%;
+      padding: 13px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #087cff;
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .auth-switch {
+      margin-top: 18px;
+      text-align: center;
+      color: #a9b9cc;
+      font-size: 13px;
+    }
+
+    .auth-switch button {
+      border: none;
+      background: none;
+      color: #55eaff;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #authMessage {
+      min-height: 20px;
+      margin-top: 12px;
+      color: #55eaff;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
     /* XEN AI HISTORY */
     .ai-header {
       position: relative;
@@ -124,6 +255,15 @@
       .ai-model {
         display: none;
       }
+
+      .auth-actions {
+        margin: 10px 0;
+        flex-wrap: wrap;
+      }
+
+      #authUserEmail {
+        max-width: 100px;
+      }
     }
   </style>
 </head>
@@ -154,7 +294,56 @@
       <a href="#ai">XEN AI</a>
       <a href="#calculator">TOOLS</a>
     </nav>
+
+    <!-- AUTH BUTTONS -->
+    <div class="auth-actions">
+      <span id="authUserEmail" hidden></span>
+      <button id="authLoginBtn" type="button">LOGIN</button>
+      <button id="authLogoutBtn" type="button" hidden>LOGOUT</button>
+    </div>
   </header>
+
+  <!-- AUTH MODAL -->
+  <div class="auth-modal" id="authModal">
+    <div class="auth-box">
+
+      <button class="auth-close" id="authClose" type="button">×</button>
+
+      <h2 id="authTitle">WELCOME BACK</h2>
+      <p id="authSubtitle">Login to your Xin account.</p>
+
+      <form id="authForm">
+        <input
+          type="email"
+          id="authEmail"
+          placeholder="Email address"
+          autocomplete="email"
+          required
+        >
+
+        <input
+          type="password"
+          id="authPassword"
+          placeholder="Password"
+          autocomplete="current-password"
+          minlength="6"
+          required
+        >
+
+        <button class="auth-submit" id="authSubmit" type="submit">
+          LOGIN
+        </button>
+      </form>
+
+      <div class="auth-switch">
+        <span id="authSwitchText">Don't have an account?</span>
+        <button id="authSwitchBtn" type="button">REGISTER</button>
+      </div>
+
+      <div id="authMessage" role="status" aria-live="polite"></div>
+
+    </div>
+  </div>
 
   <!-- HOME -->
   <main id="home" class="hero">
@@ -167,9 +356,7 @@
 
       <p class="hello">HELLO, I'M</p>
 
-      <h1>
-        XIN<span class="outline">.</span>
-      </h1>
+      <h1>XIN<span class="outline">.</span></h1>
 
       <h2>WELCOME TO MY PORTFOLIO.</h2>
 
@@ -198,7 +385,6 @@
 
       <div>
         <h3>HELLO, I'M XIN</h3>
-
         <p>
           Saya adalah seseorang yang tertarik dengan
           dunia teknologi, game, dan hal-hal kreatif.
@@ -216,7 +402,6 @@
     <h2>MY <span>GAMES.</span></h2>
 
     <div class="game-grid">
-
       <div class="game-card ml">
         <div class="game-number">01 / GAME</div>
         <div class="game-icon">⚔</div>
@@ -230,7 +415,6 @@
         <h3>VALORANT</h3>
         <p>TACTICAL FPS</p>
       </div>
-
     </div>
   </section>
 
@@ -247,9 +431,7 @@
 
     <div class="ai-container">
 
-      <!-- AI HEADER -->
       <div class="ai-header">
-
         <div class="ai-avatar">X</div>
 
         <div class="ai-info">
@@ -261,20 +443,13 @@
         </div>
 
         <div class="ai-header-actions">
-          <button id="historyToggle" type="button">
-            ☰ Riwayat
-          </button>
-
-          <button id="newConversation" type="button">
-            + Chat Baru
-          </button>
+          <button id="historyToggle" type="button">☰ Riwayat</button>
+          <button id="newConversation" type="button">+ Chat Baru</button>
         </div>
 
         <div class="ai-model">AI ASSISTANT</div>
-
       </div>
 
-      <!-- HISTORY PANEL -->
       <div class="history-panel" id="historyPanel">
         <h3>Riwayat Percakapan</h3>
 
@@ -285,27 +460,19 @@
         </div>
       </div>
 
-      <!-- CHAT AREA -->
       <div class="ai-chat" id="chat">
-
         <div class="welcome-message" id="welcome">
           <div class="welcome-icon">✦</div>
-
           <h3>Hello, I'm Xen AI.</h3>
-
           <p>
             I'm ready to help you.
             What would you like to know today?
           </p>
         </div>
-
       </div>
 
-      <!-- INPUT AREA -->
       <div class="ai-input-wrapper">
-
         <div class="ai-input-area">
-
           <input
             type="text"
             id="prompt"
@@ -314,20 +481,15 @@
             maxlength="4000"
           >
 
-          <button id="send" aria-label="Kirim pesan">
-            ➤
-          </button>
-
+          <button id="send" aria-label="Kirim pesan">➤</button>
         </div>
 
         <p class="ai-disclaimer">
           Powered by AI · Xen Personal Assistant
         </p>
-
       </div>
 
     </div>
-
   </section>
 
   <!-- CALCULATOR -->
@@ -340,7 +502,6 @@
     </div>
 
     <div class="calculator">
-
       <div class="calc-top">
         <span>XIN CALCULATOR</span>
         <span class="calc-status">● ONLINE</span>
@@ -352,7 +513,6 @@
       </div>
 
       <div class="calc-buttons">
-
         <button class="calc-function" data-action="clear">AC</button>
         <button class="calc-function" data-action="delete">DEL</button>
         <button class="calc-function" data-action="percent">%</button>
@@ -376,17 +536,14 @@
         <button data-value="0" class="calc-zero">0</button>
         <button data-value=".">.</button>
         <button class="calc-equal" data-action="calculate">=</button>
-
       </div>
 
       <div class="calc-footer">POWERED BY XIN</div>
-
     </div>
   </section>
 
-  <!-- XIN GLOBAL LANGUAGE SYSTEM -->
+  <!-- GLOBAL LANGUAGE -->
   <section class="language-section" id="language">
-
     <div class="language-heading">
       <span>GLOBAL SYSTEM</span>
       <h2>XIN GLOBAL</h2>
@@ -394,9 +551,7 @@
     </div>
 
     <div class="language-card">
-
       <div class="language-icon">🌐</div>
-
       <h3>Website Language</h3>
       <p>Select your preferred language</p>
 
@@ -509,13 +664,11 @@
       <div class="language-status" id="languageStatus">
         SYSTEM READY
       </div>
-
     </div>
   </section>
 
-  <!-- XIN TRANSLATOR -->
+  <!-- TRANSLATOR -->
   <section class="translator-section" id="translator">
-
     <div class="translator-heading">
       <span>GLOBAL LANGUAGE SYSTEM</span>
       <h2>XIN TRANSLATOR</h2>
@@ -523,14 +676,12 @@
     </div>
 
     <div class="translator-card">
-
       <div class="translator-top">
         <span>🌐 LANGUAGE TRANSLATOR</span>
         <span class="translator-online">● ONLINE</span>
       </div>
 
       <div class="translator-languages">
-
         <div class="translator-field">
           <label>FROM</label>
           <select id="translateFrom">
@@ -544,12 +695,10 @@
           <label>TO</label>
           <select id="translateTo"></select>
         </div>
-
       </div>
 
       <div class="translator-input-area">
         <label>YOUR TEXT</label>
-
         <textarea
           id="translateInput"
           placeholder="Enter text to translate..."
@@ -567,7 +716,6 @@
       </button>
 
       <div class="translator-result-area">
-
         <div class="translator-result-heading">
           <label>TRANSLATED TEXT</label>
           <button id="copyTranslation" type="button">COPY</button>
@@ -576,13 +724,11 @@
         <div id="translateResult" class="translator-result">
           Your translation will appear here...
         </div>
-
       </div>
 
       <div id="translatorStatus" class="translator-status">
         XIN TRANSLATOR READY
       </div>
-
     </div>
   </section>
 
@@ -604,6 +750,184 @@
       SUPABASE_URL,
       SUPABASE_ANON_KEY
     );
+  </script>
+
+  <!-- AUTH SYSTEM -->
+  <script>
+  (() => {
+    const client = window.supabaseClient;
+
+    const modal = document.getElementById("authModal");
+    const form = document.getElementById("authForm");
+    const loginButton = document.getElementById("authLoginBtn");
+    const logoutButton = document.getElementById("authLogoutBtn");
+    const closeButton = document.getElementById("authClose");
+    const switchButton = document.getElementById("authSwitchBtn");
+
+    const title = document.getElementById("authTitle");
+    const subtitle = document.getElementById("authSubtitle");
+    const submitButton = document.getElementById("authSubmit");
+    const switchText = document.getElementById("authSwitchText");
+    const message = document.getElementById("authMessage");
+    const emailInput = document.getElementById("authEmail");
+    const passwordInput = document.getElementById("authPassword");
+    const userEmail = document.getElementById("authUserEmail");
+
+    let authMode = "login";
+
+    function showMessage(text) {
+      message.textContent = text;
+    }
+
+    function setMode(mode) {
+      authMode = mode;
+      showMessage("");
+
+      if (mode === "login") {
+        title.textContent = "WELCOME BACK";
+        subtitle.textContent = "Login to your Xin account.";
+        submitButton.textContent = "LOGIN";
+        switchText.textContent = "Don't have an account?";
+        switchButton.textContent = "REGISTER";
+        passwordInput.autocomplete = "current-password";
+      } else {
+        title.textContent = "CREATE ACCOUNT";
+        subtitle.textContent = "Register your Xin account.";
+        submitButton.textContent = "REGISTER";
+        switchText.textContent = "Already have an account?";
+        switchButton.textContent = "LOGIN";
+        passwordInput.autocomplete = "new-password";
+      }
+    }
+
+    function openModal(mode = "login") {
+      setMode(mode);
+      modal.classList.add("active");
+    }
+
+    function closeModal() {
+      modal.classList.remove("active");
+      form.reset();
+      showMessage("");
+    }
+
+    function updateAuthUI(session) {
+      const user = session?.user;
+
+      if (user) {
+        loginButton.hidden = true;
+        logoutButton.hidden = false;
+        userEmail.hidden = false;
+        userEmail.textContent = user.email || "Logged in";
+        userEmail.title = user.email || "";
+      } else {
+        loginButton.hidden = false;
+        logoutButton.hidden = true;
+        userEmail.hidden = true;
+        userEmail.textContent = "";
+      }
+    }
+
+    loginButton.addEventListener("click", () => openModal("login"));
+    closeButton.addEventListener("click", closeModal);
+
+    switchButton.addEventListener("click", () => {
+      setMode(authMode === "login" ? "register" : "login");
+    });
+
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeModal();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeModal();
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email || !password) {
+        showMessage("Isi email dan password terlebih dahulu.");
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitButton.textContent = "PLEASE WAIT...";
+      showMessage("Menghubungkan ke Supabase...");
+
+      try {
+        let result;
+
+        if (authMode === "login") {
+          result = await client.auth.signInWithPassword({
+            email,
+            password
+          });
+        } else {
+          result = await client.auth.signUp({
+            email,
+            password
+          });
+        }
+
+        if (result.error) throw result.error;
+
+        if (authMode === "register" && !result.data.session) {
+          showMessage("Registrasi berhasil. Cek email untuk konfirmasi akun sebelum login.");
+          return;
+        }
+
+        showMessage(authMode === "login"
+          ? "Login berhasil!"
+          : "Registrasi berhasil!"
+        );
+
+        updateAuthUI(result.data.session);
+
+        setTimeout(() => {
+          closeModal();
+        }, 700);
+
+      } catch (error) {
+        showMessage(error.message || "Terjadi kesalahan autentikasi.");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = authMode === "login"
+          ? "LOGIN"
+          : "REGISTER";
+      }
+    });
+
+    logoutButton.addEventListener("click", async () => {
+      logoutButton.disabled = true;
+
+      try {
+        const { error } = await client.auth.signOut();
+        if (error) throw error;
+        updateAuthUI(null);
+      } catch (error) {
+        alert("Logout gagal: " + error.message);
+      } finally {
+        logoutButton.disabled = false;
+      }
+    });
+
+    client.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        console.error("Session error:", error);
+        return;
+      }
+      updateAuthUI(data.session);
+    });
+
+    client.auth.onAuthStateChange((_event, session) => {
+      updateAuthUI(session);
+    });
+
+  })();
   </script>
 
   <!-- MAIN SCRIPTS -->
