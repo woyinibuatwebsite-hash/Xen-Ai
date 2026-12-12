@@ -1,12 +1,12 @@
 
-/* =================================
+/* =========================================
    XIN PERSONAL PORTFOLIO
-   FULL SCRIPT JS + XEN AI
-================================= */
+   XEN AI + SUPABASE AUTH + MEMORY
+========================================= */
 
-// ================================
+// =========================================
 // NAVBAR MENU
-// ================================
+// =========================================
 
 const menuBtn = document.getElementById("menuBtn");
 const navMenu = document.getElementById("navMenu");
@@ -25,28 +25,74 @@ if (menuBtn && navMenu) {
   });
 }
 
-// ================================
+// =========================================
+// SUPABASE SESSION
+// =========================================
+
+const supabaseClient = window.supabaseClient || null;
+
+let currentUserId = null;
+
+async function getCurrentSession() {
+  if (!supabaseClient) {
+    throw new Error("Supabase belum berhasil dimuat.");
+  }
+
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) throw error;
+
+  return data.session;
+}
+
+// Pantau pergantian akun
+if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    const newUserId = session?.user?.id || null;
+
+    if (
+      currentUserId !== null &&
+      currentUserId !== newUserId
+    ) {
+      conversationHistory = [];
+      resetChatDisplay();
+    }
+
+    currentUserId = newUserId;
+  });
+
+  getCurrentSession()
+    .then(session => {
+      currentUserId = session?.user?.id || null;
+    })
+    .catch(error => {
+      console.error("SUPABASE SESSION ERROR:", error);
+    });
+}
+
+// =========================================
 // XEN AI CHAT SYSTEM
-// ================================
+// =========================================
 
 const chat = document.getElementById("chat");
 const promptInput = document.getElementById("prompt");
 const sendBtn = document.getElementById("send");
 
 let conversationHistory = [];
-
 let isTyping = false;
 
-// ================================
+// =========================================
 // ADD MESSAGE
-// ================================
+// =========================================
 
 function addMessage(text, sender) {
   if (!chat) return;
 
   const message = document.createElement("div");
 
-  message.classList.add(sender === "user" ? "user-message" : "ai-message");
+  message.classList.add(
+    sender === "user" ? "user-message" : "ai-message"
+  );
 
   const content = document.createElement("div");
   content.classList.add("message-content");
@@ -61,9 +107,9 @@ function addMessage(text, sender) {
   return message;
 }
 
-// ================================
+// =========================================
 // TYPING INDICATOR
-// ================================
+// =========================================
 
 function showTyping() {
   if (!chat) return null;
@@ -72,23 +118,39 @@ function showTyping() {
 
   typing.classList.add("ai-message", "typing-message");
 
-  typing.innerHTML = `
-    <div class="typing-indicator">
-      <span></span>
-      <span></span>
-      <span></span>
-    </div>
-  `;
+  const indicator = document.createElement("div");
+  indicator.classList.add("typing-indicator");
 
+  for (let i = 0; i < 3; i++) {
+    indicator.appendChild(document.createElement("span"));
+  }
+
+  typing.appendChild(indicator);
   chat.appendChild(typing);
+
   chat.scrollTop = chat.scrollHeight;
 
   return typing;
 }
 
-// ================================
+// =========================================
+// RESET CHAT DISPLAY
+// =========================================
+
+function resetChatDisplay() {
+  if (!chat) return;
+
+  chat.innerHTML = "";
+
+  addMessage(
+    "Halo! Aku Xen AI. Ada yang bisa aku bantu?",
+    "ai"
+  );
+}
+
+// =========================================
 // SEND MESSAGE
-// ================================
+// =========================================
 
 async function sendMessage() {
   if (!promptInput || !chat || isTyping) return;
@@ -97,37 +159,74 @@ async function sendMessage() {
 
   if (!message) return;
 
-  // Tampilkan pesan user
-  addMessage(message, "user");
-
-  promptInput.value = "";
+  if (!supabaseClient) {
+    addMessage(
+      "Supabase belum terhubung. Coba muat ulang halaman.",
+      "ai"
+    );
+    return;
+  }
 
   isTyping = true;
 
-  if (sendBtn) {
-    sendBtn.disabled = true;
-  }
+  if (sendBtn) sendBtn.disabled = true;
 
-  conversationHistory.push({
-    role: "user",
-    content: message
-  });
-
-  const typing = showTyping();
+  let typing = null;
 
   try {
+    // Ambil sesi login terbaru
+    const session = await getCurrentSession();
+
+    if (!session?.access_token) {
+      addMessage(
+        "Login dulu ke akun Xin untuk menggunakan Xen AI dan Memory.",
+        "ai"
+      );
+
+      document.getElementById("authOpenBtn")?.click();
+
+      return;
+    }
+
+    // Tampilkan pesan pengguna
+    addMessage(message, "user");
+
+    promptInput.value = "";
+
+    conversationHistory.push({
+      role: "user",
+      content: message
+    });
+
+    // Batasi riwayat percakapan yang dikirim
+    const recentHistory = conversationHistory.slice(-30);
+
+    typing = showTyping();
+
+    // Prompt bahasa dari sistem Xin Global
+    const messages = [
+      ...(window.getXinLanguagePrompt
+        ? [{
+            role: "system",
+            content: window.getXinLanguagePrompt()
+          }]
+        : []),
+
+      ...recentHistory
+    ];
+
+    // Kirim pesan dan token akun ke backend
     const response = await fetch("/api/chat", {
       method: "POST",
 
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${session.access_token}`
       },
 
       body: JSON.stringify({
-        messages: [
-          ...(window.getXinLanguagePrompt ? [{ role: "system", content: window.getXinLanguagePrompt() }] : []),
-          ...conversationHistory
-        ]
+        messages,
+        accessToken: session.access_token
       })
     });
 
@@ -135,7 +234,7 @@ async function sendMessage() {
 
     if (!response.ok) {
       throw new Error(
-        data.error || "Server AI sedang bermasalah."
+        data.error || `Server AI error (${response.status})`
       );
     }
 
@@ -144,7 +243,8 @@ async function sendMessage() {
       data.reply ||
       "Maaf, Xen belum bisa menjawab.";
 
-    if (typing) typing.remove();
+    typing?.remove();
+    typing = null;
 
     addMessage(aiReply, "ai");
 
@@ -154,10 +254,10 @@ async function sendMessage() {
     });
 
   } catch (error) {
-    if (typing) typing.remove();
+    typing?.remove();
 
     addMessage(
-      `Xen AI error: ${error.message || "Koneksi gagal. Coba beberapa saat lagi ya."}`,
+      `Xen AI error: ${error.message || "Koneksi gagal."}`,
       "ai"
     );
 
@@ -166,25 +266,19 @@ async function sendMessage() {
   } finally {
     isTyping = false;
 
-    if (sendBtn) {
-      sendBtn.disabled = false;
-    }
+    if (sendBtn) sendBtn.disabled = false;
 
-    promptInput.focus();
+    promptInput?.focus();
   }
 }
 
-// ================================
-// BUTTON EVENT
-// ================================
+// =========================================
+// CHAT EVENTS
+// =========================================
 
 if (sendBtn) {
   sendBtn.addEventListener("click", sendMessage);
 }
-
-// ================================
-// ENTER TO SEND
-// ================================
 
 if (promptInput) {
   promptInput.addEventListener("keydown", event => {
@@ -195,29 +289,27 @@ if (promptInput) {
   });
 }
 
-// ================================
+// =========================================
 // CLEAR CHAT
-// ================================
+// =========================================
 
 function clearChat() {
   if (!chat) return;
 
-  chat.innerHTML = "";
-
   conversationHistory = [];
 
-  addMessage(
-    "Halo! Aku Xen AI. Ada yang bisa aku bantu?",
-    "ai"
-  );
+  resetChatDisplay();
 }
 
-// ================================
+// =========================================
 // EXPORT CHAT
-// ================================
+// =========================================
 
 function exportChat() {
-  if (!conversationHistory.length) return;
+  if (!conversationHistory.length) {
+    alert("Belum ada percakapan untuk diekspor.");
+    return;
+  }
 
   const content = conversationHistory
     .map(message => {
@@ -227,24 +319,30 @@ function exportChat() {
 
   const blob = new Blob(
     [content],
-    { type: "text/plain" }
+    { type: "text/plain;charset=utf-8" }
   );
 
   const url = URL.createObjectURL(blob);
-
   const link = document.createElement("a");
 
   link.href = url;
   link.download = "Xen-AI-Chat.txt";
 
+  document.body.appendChild(link);
   link.click();
+  link.remove();
 
   URL.revokeObjectURL(url);
 }
 
-// ================================
+// Supaya bisa dipanggil dari HTML
+window.clearChat = clearChat;
+window.exportChat = exportChat;
+window.sendMessage = sendMessage;
+
+// =========================================
 // INITIAL MESSAGE
-// ================================
+// =========================================
 
 if (chat && !chat.children.length) {
   addMessage(
@@ -253,10 +351,9 @@ if (chat && !chat.children.length) {
   );
 }
 
-
-/* =================================
-   XIN CALCULATOR ENGINE
-================================= */
+// =========================================
+// XIN CALCULATOR ENGINE
+// =========================================
 
 (() => {
   const display = document.getElementById("calcDisplay");
@@ -289,6 +386,7 @@ if (chat && !chat.children.length) {
       }
 
       history.textContent = expression + " =";
+
       expression = String(
         Number.parseFloat(result.toPrecision(12))
       );
@@ -332,8 +430,10 @@ if (chat && !chat.children.length) {
         const match = expression.match(/(\d+\.?\d*)$/);
 
         if (match) {
-          expression = expression.slice(0, -match[0].length)
-            + String(Number(match[0]) / 100);
+          expression =
+            expression.slice(0, -match[0].length) +
+            String(Number(match[0]) / 100);
+
           update();
         }
 
@@ -365,10 +465,9 @@ if (chat && !chat.children.length) {
   update();
 })();
 
-
-/* =====================================
-   XIN MUSIC PLAYER
-===================================== */
+// =========================================
+// XIN MUSIC PLAYER
+// =========================================
 
 (() => {
   const music = document.getElementById("xinMusic");
@@ -383,14 +482,18 @@ if (chat && !chat.children.length) {
     if (music.paused) {
       try {
         await music.play();
+
         toggle.textContent = "Ⅱ";
         toggle.setAttribute("aria-label", "Pause music");
+
       } catch (error) {
         console.error("XIN MUSIC ERROR:", error);
         toggle.textContent = "▶";
       }
+
     } else {
       music.pause();
+
       toggle.textContent = "▶";
       toggle.setAttribute("aria-label", "Play music");
     }
