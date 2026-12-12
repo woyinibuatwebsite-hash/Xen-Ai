@@ -1,9 +1,7 @@
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({
-      error: "Method not allowed"
-    });
+    return res.status(405).json({ error: "Method not allowed" });
   }
 
   try {
@@ -11,13 +9,13 @@ export default async function handler(req, res) {
 
     if (!apiKey) {
       return res.status(500).json({
-        error: "BANGUNWEB_API_KEY belum ditemukan di Vercel."
+        error: "BANGUNWEB_API_KEY belum disetel di Vercel."
       });
     }
 
     const { messages } = req.body || {};
 
-    if (!Array.isArray(messages) || messages.length === 0) {
+    if (!Array.isArray(messages) || !messages.length) {
       return res.status(400).json({
         error: "Pesan kosong atau format tidak valid."
       });
@@ -34,7 +32,8 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           model: "bw-swift",
           messages,
-          stream: false
+          stream: false,
+          max_tokens: 1024
         })
       }
     );
@@ -45,18 +44,20 @@ export default async function handler(req, res) {
     try {
       data = JSON.parse(raw);
     } catch {
-      throw new Error("Respons API bukan JSON yang valid.");
+      console.error("Invalid API response:", raw);
+      return res.status(502).json({
+        error: "Respons BangunWeb bukan JSON valid."
+      });
     }
 
     if (!response.ok) {
-      const message =
-        data.error?.message ||
-        data.error ||
-        data.message ||
-        `API Error ${response.status}`;
+      console.error("BangunWeb error:", response.status, data);
 
       return res.status(response.status).json({
-        error: message
+        error: data.error?.message ||
+          data.error ||
+          data.message ||
+          `API Error ${response.status}`
       });
     }
 
