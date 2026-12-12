@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -5,285 +6,78 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#070b16">
   <title>Xin | Personal Portfolio</title>
-
   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
     /* AUTHENTICATION */
-    .auth-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-left: 12px;
-    }
-
-    .auth-actions button {
-      padding: 9px 14px;
-      border: 1px solid #55eaff66;
-      border-radius: 8px;
-      background: #10243a;
-      color: #55eaff;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .auth-actions button:hover {
-      background: #087cff;
-      color: white;
-    }
-
-    #authUserEmail {
-      color: #55eaff;
-      font-size: 12px;
-      max-width: 140px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .auth-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      background: rgba(0,0,0,.82);
-      backdrop-filter: blur(10px);
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .auth-modal.active {
-      display: flex;
-    }
-
-    .auth-box {
-      position: relative;
-      width: 100%;
-      max-width: 400px;
-      padding: 28px;
-      border: 1px solid #55eaff66;
-      border-radius: 16px;
-      background: #0b1526;
-      box-shadow: 0 0 35px #00bfff22;
-    }
-
-    .auth-box h2 {
-      color: #55eaff;
-      font-family: Orbitron, sans-serif;
-      font-size: 22px;
-      margin-bottom: 8px;
-    }
-
-    .auth-box p {
-      color: #a9b9cc;
-      margin-bottom: 20px;
-    }
-
-    .auth-close {
-      position: absolute;
-      top: 12px;
-      right: 15px;
-      border: 0;
-      background: transparent;
-      color: white;
-      font-size: 25px;
-      cursor: pointer;
-    }
-
-    .auth-box input {
-      display: block;
-      width: 100%;
-      padding: 13px;
-      margin: 12px 0;
-      border: 1px solid #55eaff44;
-      border-radius: 8px;
-      outline: none;
-      background: #101f34;
-      color: white;
-      font-family: inherit;
-      font-size: 15px;
-    }
-
-    .auth-submit {
-      width: 100%;
-      padding: 13px;
-      margin-top: 10px;
-      border: none;
-      border-radius: 8px;
-      background: #087cff;
-      color: white;
-      font-weight: 800;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .auth-switch {
-      margin-top: 18px;
-      text-align: center;
-      color: #a9b9cc;
-      font-size: 13px;
-    }
-
-    .auth-switch button {
-      border: none;
-      background: none;
-      color: #55eaff;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    #authMessage {
-      min-height: 20px;
-      margin-top: 12px;
-      color: #55eaff;
-      font-size: 13px;
-      overflow-wrap: anywhere;
-    }
+    .auth-actions{display:flex;align-items:center;gap:8px;margin-left:12px}
+    .auth-actions button{padding:9px 14px;border:1px solid #55eaff66;border-radius:8px;background:#10243a;color:#55eaff;font-weight:700;cursor:pointer;font-family:inherit}
+    .auth-actions button:hover{background:#087cff;color:white}
+    #authUserEmail{color:#55eaff;font-size:12px;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+    .auth-modal{display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px}
+    .auth-modal.active{display:flex}
+    .auth-box{position:relative;width:100%;max-width:400px;padding:28px;border:1px solid #55eaff66;border-radius:16px;background:#0b1526;box-shadow:0 0 35px #00bfff22}
+    .auth-box h2{color:#55eaff;font-family:Orbitron,sans-serif;font-size:22px;margin-bottom:8px}
+    .auth-box p{color:#a9b9cc;margin-bottom:20px}
+    .auth-close{position:absolute;top:12px;right:15px;border:0;background:transparent;color:white;font-size:25px;cursor:pointer}
+    .auth-box input{display:block;width:100%;padding:13px;margin:12px 0;border:1px solid #55eaff44;border-radius:8px;outline:none;background:#101f34;color:white;font-family:inherit;font-size:15px}
+    .auth-submit{width:100%;padding:13px;margin-top:10px;border:none;border-radius:8px;background:#087cff;color:white;font-weight:800;cursor:pointer;font-family:inherit}
+    .auth-switch{margin-top:18px;text-align:center;color:#a9b9cc;font-size:13px}
+    .auth-switch button{border:none;background:none;color:#55eaff;cursor:pointer;font-weight:bold}
+    #authMessage{min-height:20px;margin-top:12px;color:#55eaff;font-size:13px;overflow-wrap:anywhere}
 
     /* XEN AI HISTORY */
-    .ai-header {
-      position: relative;
+    .ai-header{position:relative}
+    .ai-header-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
+    .ai-header-actions button{padding:9px 13px;border:1px solid #55eaff55;border-radius:9px;background:#10243a;color:#55eaff;font-family:inherit;font-weight:700;cursor:pointer;transition:.2s}
+    .ai-header-actions button:hover{background:#087cff;color:white;border-color:#087cff}
+    .history-panel{display:none;background:#101d30;border:1px solid #55eaff55;padding:15px;max-height:300px;overflow-y:auto}
+    .history-panel.active{display:block}
+    .history-panel h3{color:#55eaff;margin:0 0 12px;font-size:16px}
+    .history-list{display:flex;flex-direction:column;gap:8px}
+    .history-empty{color:#9baec2;font-size:13px;padding:12px 0}
+    .history-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid #ffffff18;border-radius:8px;background:#172940;color:white;cursor:pointer}
+    .history-item:hover{border-color:#55eaff}
+    .history-item-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+    .history-item button{background:transparent;border:0;color:#55eaff;cursor:pointer}
+
+    /* MUSIC PLAYER */
+    .music-player{
+      position:fixed!important;
+      top:18px!important;
+      right:20px!important;
+      z-index:9999!important;
     }
 
-    .ai-header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-left: auto;
-      flex-wrap: wrap;
-    }
-
-    .ai-header-actions button {
-      padding: 9px 13px;
-      border: 1px solid #55eaff55;
-      border-radius: 9px;
-      background: #10243a;
-      color: #55eaff;
-      font-family: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      transition: .2s;
-    }
-
-    .ai-header-actions button:hover {
-      background: #087cff;
-      color: white;
-      border-color: #087cff;
-    }
-
-    .history-panel {
-      display: none;
-      background: #101d30;
-      border: 1px solid #55eaff55;
-      padding: 15px;
-      max-height: 300px;
-      overflow-y: auto;
-    }
-
-    .history-panel.active {
-      display: block;
-    }
-
-    .history-panel h3 {
-      color: #55eaff;
-      margin: 0 0 12px;
-      font-size: 16px;
-    }
-
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .history-empty {
-      color: #9baec2;
-      font-size: 13px;
-      padding: 12px 0;
-    }
-
-    .history-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px;
-      border: 1px solid #ffffff18;
-      border-radius: 8px;
-      background: #172940;
-      color: white;
-      cursor: pointer;
-    }
-
-    .history-item:hover {
-      border-color: #55eaff;
-    }
-
-    .history-item-title {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-    }
-
-    .history-item button {
-      background: transparent;
-      border: 0;
-      color: #55eaff;
-      cursor: pointer;
-    }
-
-    @media(max-width:650px) {
-      .ai-header {
-        flex-wrap: wrap;
-      }
-
-      .ai-header-actions {
-        width: 100%;
-        margin-left: 0;
-      }
-
-      .ai-header-actions button {
-        flex: 1;
-        font-size: 11px;
-      }
-
-      .ai-model {
-        display: none;
-      }
-
-      .auth-actions {
-        margin: 10px 0;
-        flex-wrap: wrap;
-      }
-
-      #authUserEmail {
-        max-width: 100px;
+    @media(max-width:650px){
+      .ai-header{flex-wrap:wrap}
+      .ai-header-actions{width:100%;margin-left:0}
+      .ai-header-actions button{flex:1;font-size:11px}
+      .ai-model{display:none}
+      .auth-actions{margin:10px 0;flex-wrap:wrap}
+      #authUserEmail{max-width:100px}
+      .music-player{
+        top:10px!important;
+        right:10px!important;
       }
     }
   </style>
 </head>
 
 <body>
-
   <!-- BACKGROUND VIDEO -->
   <video class="bg-video" autoplay muted loop playsinline>
     <source src="assets/anime-bg.mp4" type="video/mp4">
   </video>
-
   <div class="overlay"></div>
 
   <!-- NAVBAR -->
   <header class="navbar">
     <a href="#home" class="logo">XIN<span>.</span></a>
-
     <button class="menu-btn" id="menuBtn" aria-label="Buka menu">
-      <span></span>
-      <span></span>
-      <span></span>
+      <span></span><span></span><span></span>
     </button>
 
     <nav id="navMenu">
@@ -294,7 +88,6 @@
       <a href="#calculator">TOOLS</a>
     </nav>
 
-    <!-- AUTH BUTTONS -->
     <div class="auth-actions">
       <span id="authUserEmail" hidden></span>
       <button id="authLoginBtn" type="button">LOGIN</button>
@@ -305,91 +98,48 @@
   <!-- AUTH MODAL -->
   <div class="auth-modal" id="authModal">
     <div class="auth-box">
-
       <button class="auth-close" id="authClose" type="button">×</button>
-
       <h2 id="authTitle">WELCOME BACK</h2>
       <p id="authSubtitle">Login to your Xin account.</p>
 
       <form id="authForm">
-        <input
-          type="email"
-          id="authEmail"
-          placeholder="Email address"
-          autocomplete="email"
-          required
-        >
-
-        <input
-          type="password"
-          id="authPassword"
-          placeholder="Password"
-          autocomplete="current-password"
-          minlength="6"
-          required
-        >
-
-        <button class="auth-submit" id="authSubmit" type="submit">
-          LOGIN
-        </button>
+        <input type="email" id="authEmail" placeholder="Email address" autocomplete="email" required>
+        <input type="password" id="authPassword" placeholder="Password" autocomplete="current-password" minlength="6" required>
+        <button class="auth-submit" id="authSubmit" type="submit">LOGIN</button>
       </form>
 
       <div class="auth-switch">
         <span id="authSwitchText">Don't have an account?</span>
         <button id="authSwitchBtn" type="button">REGISTER</button>
       </div>
-
       <div id="authMessage" role="status" aria-live="polite"></div>
-
     </div>
   </div>
 
   <!-- HOME -->
   <main id="home" class="hero">
     <div class="hero-content">
-
-      <div class="status">
-        <span class="dot"></span>
-        PERSONAL PORTFOLIO
-      </div>
-
+      <div class="status"><span class="dot"></span>PERSONAL PORTFOLIO</div>
       <p class="hello">HELLO, I'M</p>
-
       <h1>XIN<span class="outline">.</span></h1>
-
       <h2>WELCOME TO MY PORTFOLIO.</h2>
-
-      <p class="description">
-        Halo! Saya Xin. Selamat datang di website personal
-        saya. Di sini kamu bisa mengenal sedikit tentang
-        saya dan beberapa game yang saya sukai.
-      </p>
-
+      <p class="description">Halo! Saya Xin. Selamat datang di website personal saya. Di sini kamu bisa mengenal sedikit tentang saya dan beberapa game yang saya sukai.</p>
       <div class="hero-buttons">
         <a href="#about" class="btn primary">ABOUT ME ↗</a>
         <a href="#games" class="btn secondary">MY GAMES</a>
       </div>
-
     </div>
   </main>
 
   <!-- ABOUT -->
   <section id="about" class="section">
     <div class="section-label">// GET TO KNOW ME</div>
-
     <h2>ABOUT <span>ME.</span></h2>
-
     <div class="about-card">
       <div class="about-icon">X.</div>
-
       <div>
         <h3>HELLO, I'M XIN</h3>
-        <p>
-          Saya adalah seseorang yang tertarik dengan
-          dunia teknologi, game, dan hal-hal kreatif.
-          Website ini merupakan tempat sederhana
-          untuk memperkenalkan diri saya.
-        </p>
+        <p>Saya adalah seseorang yang tertarik dengan dunia teknologi, game, dan hal-hal kreatif. Website ini merupakan tempat sederhana untuk memperkenalkan diri saya.</p>
       </div>
     </div>
   </section>
@@ -397,9 +147,7 @@
   <!-- GAMES -->
   <section id="games" class="section">
     <div class="section-label">// MY FAVORITE GAMES</div>
-
     <h2>MY <span>GAMES.</span></h2>
-
     <div class="game-grid">
       <div class="game-card ml">
         <div class="game-number">01 / GAME</div>
@@ -407,7 +155,6 @@
         <h3>MOBILE LEGENDS</h3>
         <p>MOBA · 5V5</p>
       </div>
-
       <div class="game-card valo">
         <div class="game-number">02 / GAME</div>
         <div class="game-icon">◈</div>
@@ -419,43 +166,29 @@
 
   <!-- XEN AI -->
   <section id="ai" class="section ai-section">
-
     <div class="section-label">// ARTIFICIAL INTELLIGENCE</div>
-
     <h2>CHAT WITH <span>XEN AI.</span></h2>
-
-    <p class="ai-description">
-      Your personal AI assistant. Ask anything, anytime.
-    </p>
+    <p class="ai-description">Your personal AI assistant. Ask anything, anytime.</p>
 
     <div class="ai-container">
-
       <div class="ai-header">
         <div class="ai-avatar">X</div>
-
         <div class="ai-info">
           <h3>Xen AI</h3>
-          <p>
-            <span class="online-dot"></span>
-            AI Assistant
-          </p>
+          <p><span class="online-dot"></span>AI Assistant</p>
         </div>
 
         <div class="ai-header-actions">
           <button id="historyToggle" type="button">☰ Riwayat</button>
           <button id="newConversation" type="button">+ Chat Baru</button>
         </div>
-
         <div class="ai-model">AI ASSISTANT</div>
       </div>
 
       <div class="history-panel" id="historyPanel">
         <h3>Riwayat Percakapan</h3>
-
         <div class="history-list" id="historyList">
-          <div class="history-empty">
-            Belum ada percakapan tersimpan.
-          </div>
+          <div class="history-empty">Belum ada percakapan tersimpan.</div>
         </div>
       </div>
 
@@ -463,37 +196,22 @@
         <div class="welcome-message" id="welcome">
           <div class="welcome-icon">✦</div>
           <h3>Hello, I'm Xen AI.</h3>
-          <p>
-            I'm ready to help you.
-            What would you like to know today?
-          </p>
+          <p>I'm ready to help you. What would you like to know today?</p>
         </div>
       </div>
 
       <div class="ai-input-wrapper">
         <div class="ai-input-area">
-          <input
-            type="text"
-            id="prompt"
-            placeholder="Tanyakan Xen AI apa saja..."
-            autocomplete="off"
-            maxlength="4000"
-          >
-
+          <input type="text" id="prompt" placeholder="Tanyakan Xen AI apa saja..." autocomplete="off" maxlength="4000">
           <button id="send" aria-label="Kirim pesan">➤</button>
         </div>
-
-        <p class="ai-disclaimer">
-          Powered by AI · Xen Personal Assistant
-        </p>
+        <p class="ai-disclaimer">Powered by AI · Xen Personal Assistant</p>
       </div>
-
     </div>
   </section>
 
   <!-- CALCULATOR -->
   <section class="calculator-section" id="calculator">
-
     <div class="calculator-heading">
       <span>MY TOOLS</span>
       <h2>Xin Calculator</h2>
@@ -660,9 +378,7 @@
         </select>
       </div>
 
-      <div class="language-status" id="languageStatus">
-        SYSTEM READY
-      </div>
+      <div class="language-status" id="languageStatus">SYSTEM READY</div>
     </div>
   </section>
 
@@ -698,12 +414,7 @@
 
       <div class="translator-input-area">
         <label>YOUR TEXT</label>
-        <textarea
-          id="translateInput"
-          placeholder="Enter text to translate..."
-          maxlength="5000"
-        ></textarea>
-
+        <textarea id="translateInput" placeholder="Enter text to translate..." maxlength="5000"></textarea>
         <div class="translator-counter">
           <span>Maximum 5000 characters</span>
           <span id="translateCount">0/5000</span>
@@ -719,48 +430,47 @@
           <label>TRANSLATED TEXT</label>
           <button id="copyTranslation" type="button">COPY</button>
         </div>
-
-        <div id="translateResult" class="translator-result">
-          Your translation will appear here...
-        </div>
+        <div id="translateResult" class="translator-result">Your translation will appear here...</div>
       </div>
 
-      <div id="translatorStatus" class="translator-status">
-        XIN TRANSLATOR READY
-      </div>
+      <div id="translatorStatus" class="translator-status">XIN TRANSLATOR READY</div>
     </div>
   </section>
 
-  <!-- XIN MUSIC PLAYER -->
-  <div class="music-player">
-    <audio
-      id="xinMusic"
-      src="assets/eeea-dia.mp3"
-      preload="metadata"
-    ></audio>
+  <!-- MUSIC PLAYER: FIXED TOP RIGHT, TANPA TOMBOL -->
+  <div class="music-player" id="musicPlayer">
+    <audio id="xinMusic" src="assets/eeea-dia.mp3" autoplay loop preload="auto"></audio>
 
     <div class="music-info">
       <span class="music-label">NOW PLAYING</span>
       <strong>Xin Music</strong>
       <small>eeea-dia.mp3</small>
     </div>
-
-    <button id="musicToggle" type="button" aria-label="Play music">
-      ▶
-    </button>
-
-    <div class="music-volume">
-      <label for="musicVolume">VOL</label>
-      <input
-        id="musicVolume"
-        type="range"
-        min="0"
-        max="1"
-        step="0.01"
-        value="0.5"
-      >
-    </div>
   </div>
+
+  <!-- MUSIC AUTOPLAY -->
+  <script>
+    (() => {
+      const music = document.getElementById("xinMusic");
+      if (!music) return;
+
+      music.volume = 0.5;
+
+      const startMusic = () => {
+        music.play().catch(() => {});
+      };
+
+      startMusic();
+      window.addEventListener("load", startMusic, { once: true });
+
+      ["pointerdown", "keydown", "touchstart"].forEach(eventName => {
+        document.addEventListener(eventName, startMusic, {
+          once: true,
+          passive: true
+        });
+      });
+    })();
+  </script>
 
   <!-- FOOTER -->
   <footer>
@@ -771,11 +481,9 @@
 
   <!-- SUPABASE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <script>
     const SUPABASE_URL = "https://pzhexeuukfrighqclwgx.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_t_7yyQIsxcmeM8UH71pAKg_mNA5naaB";
-
     window.supabaseClient = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_ANON_KEY
@@ -786,14 +494,12 @@
   <script>
   (() => {
     const client = window.supabaseClient;
-
     const modal = document.getElementById("authModal");
     const form = document.getElementById("authForm");
     const loginButton = document.getElementById("authLoginBtn");
     const logoutButton = document.getElementById("authLogoutBtn");
     const closeButton = document.getElementById("authClose");
     const switchButton = document.getElementById("authSwitchBtn");
-
     const title = document.getElementById("authTitle");
     const subtitle = document.getElementById("authSubtitle");
     const submitButton = document.getElementById("authSubmit");
@@ -865,15 +571,15 @@
       setMode(authMode === "login" ? "register" : "login");
     });
 
-    modal.addEventListener("click", (event) => {
+    modal.addEventListener("click", event => {
       if (event.target === modal) closeModal();
     });
 
-    document.addEventListener("keydown", (event) => {
+    document.addEventListener("keydown", event => {
       if (event.key === "Escape") closeModal();
     });
 
-    form.addEventListener("submit", async (event) => {
+    form.addEventListener("submit", async event => {
       event.preventDefault();
 
       const email = emailInput.value.trim();
@@ -892,15 +598,9 @@
         let result;
 
         if (authMode === "login") {
-          result = await client.auth.signInWithPassword({
-            email,
-            password
-          });
+          result = await client.auth.signInWithPassword({ email, password });
         } else {
-          result = await client.auth.signUp({
-            email,
-            password
-          });
+          result = await client.auth.signUp({ email, password });
         }
 
         if (result.error) throw result.error;
@@ -910,24 +610,15 @@
           return;
         }
 
-        showMessage(authMode === "login"
-          ? "Login berhasil!"
-          : "Registrasi berhasil!"
-        );
-
+        showMessage(authMode === "login" ? "Login berhasil!" : "Registrasi berhasil!");
         updateAuthUI(result.data.session);
-
-        setTimeout(() => {
-          closeModal();
-        }, 700);
+        setTimeout(closeModal, 700);
 
       } catch (error) {
         showMessage(error.message || "Terjadi kesalahan autentikasi.");
       } finally {
         submitButton.disabled = false;
-        submitButton.textContent = authMode === "login"
-          ? "LOGIN"
-          : "REGISTER";
+        submitButton.textContent = authMode === "login" ? "LOGIN" : "REGISTER";
       }
     });
 
@@ -956,7 +647,6 @@
     client.auth.onAuthStateChange((_event, session) => {
       updateAuthUI(session);
     });
-
   })();
   </script>
 
@@ -964,6 +654,5 @@
   <script src="script.js"></script>
   <script src="language.js"></script>
   <script src="translate.js"></script>
-
 </body>
 </html>
