@@ -6,11 +6,11 @@ export default async function handler(req, res) {
     });
   }
 
-  const API_KEY = process.env.DEEPSEEK_API_KEY;
+  const API_KEY = process.env.GROQ_API_KEY;
 
   if (!API_KEY) {
     return res.status(500).json({
-      error: "DEEPSEEK_API_KEY belum dipasang di Vercel"
+      error: "GROQ_API_KEY belum dipasang di Vercel"
     });
   }
 
@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     }
 
     const response = await fetch(
-      "https://api.deepseek.com/chat/completions",
+      "https://api.groq.com/openai/v1/chat/completions",
       {
         method: "POST",
         headers: {
@@ -32,7 +32,7 @@ export default async function handler(req, res) {
           "Authorization": `Bearer ${API_KEY}`
         },
         body: JSON.stringify({
-          model: "deepseek-chat",
+          model: "openai/gpt-oss-20b",
           messages,
           stream: false
         })
@@ -43,7 +43,7 @@ export default async function handler(req, res) {
 
     if (!response.ok) {
       return res.status(response.status).json({
-        error: data.error?.message || "DeepSeek API error"
+        error: data.error?.message || "Groq API error"
       });
     }
 
