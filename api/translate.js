@@ -1,90 +1,119 @@
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+    return res.status(405).json({
+      error: "Method not allowed"
+    });
+  }
+
+  const API_KEY = process.env.GROQ_API_KEY;
+
+  if (!API_KEY) {
+    return res.status(500).json({
+      error: "GROQ_API_KEY belum dipasang di Vercel"
+    });
   }
 
   try {
-    const apiKey = process.env.BANSOSAI_API_KEY;
+    const { text, source, target } = req.body || {};
 
-    if (!apiKey) {
-      return res.status(500).json({
-        error: "BANSOSAI_API_KEY belum ditemukan di Vercel."
+    if (!text || !String(text).trim()) {
+      return res.status(400).json({
+        error: "Masukkan teks yang ingin diterjemahkan."
       });
     }
 
-    const { text, source = "auto", target = "id" } = req.body || {};
-
-    if (typeof text !== "string" || !text.trim()) {
-      return res.status(400).json({ error: "Teks yang akan diterjemahkan masih kosong." });
+    if (!source || !target) {
+      return res.status(400).json({
+        error: "Bahasa sumber dan tujuan harus dipilih."
+      });
     }
 
-    if (text.length > 5000) {
-      return res.status(400).json({ error: "Teks terlalu panjang. Maksimal 5000 karakter." });
+    if (source === target) {
+      return res.status(200).json({
+        translation: String(text)
+      });
     }
 
-    if (typeof source !== "string" || typeof target !== "string" || !target.trim()) {
-      return res.status(400).json({ error: "Bahasa sumber atau tujuan tidak valid." });
-    }
+    const prompt = `
+Kamu adalah Xen Translator, mesin penerjemah multibahasa.
 
-    const sourceInstruction = source === "auto"
-      ? "Detect the source language automatically."
-      : `The source language code is: ${source}.`;
+Tugas:
+Terjemahkan teks berikut secara akurat dan natural.
 
-    const messages = [
+Bahasa sumber: ${
+  source === "auto" ? "Deteksi otomatis" : source
+}
+
+Bahasa tujuan: ${target}
+
+Aturan:
+- Pertahankan makna asli.
+- Gunakan tata bahasa yang benar.
+- Jangan menjelaskan hasil terjemahan.
+- Jangan menambahkan komentar.
+- Pertahankan format paragraf.
+- Jangan mengubah nama orang, merek, atau istilah khusus tanpa alasan.
+
+Teks:
+${String(text)}
+`;
+
+    const response = await fetch(
+      "https://api.groq.com/openai/v1/chat/completions",
       {
-        role: "system",
-        content: [
-          "You are a professional translation engine.",
-          sourceInstruction,
-          `Translate the text into the language identified by this target language code: ${target}.`,
-          "Preserve the original meaning, tone, formatting, and names.",
-          "Return only the translated text. Do not add explanations, quotation marks, or labels."
-        ].join(" ")
-      },
-      { role: "user", content: text.trim() }
-    ];
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${API_KEY}`
+        },
+        body: JSON.stringify({
+          model: "openai/gpt-oss-20b",
+          messages: [
+            {
+              role: "system",
+              content: "Kamu adalah Xen Translator. Berikan hanya hasil terjemahan."
+            },
+            {
+              role: "user",
+              content: prompt
+            }
+          ],
+          temperature: 0.2,
+          max_tokens: 2048,
+          stream: false
+        })
+      }
+    );
 
-    const response = await fetch("https://api.bansosai.app/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model: "deepseek-v4.1-flash",
-        messages,
-        stream: false
-      })
-    });
-
-    const raw = await response.text();
-    let data;
-
-    try {
-      data = JSON.parse(raw);
-    } catch {
-      console.error("Translator API returned invalid JSON:", raw);
-      return res.status(502).json({ error: "Respons layanan translator bukan JSON yang valid." });
-    }
+    const data = await response.json();
 
     if (!response.ok) {
-      const message = data.error?.message || data.error || data.message || `API Error ${response.status}`;
-      console.error("Translator API error:", response.status, data);
-      return res.status(response.status).json({ error: message });
+      console.error("Groq Translator Error:", data);
+
+      return res.status(response.status).json({
+        error: data.error?.message || "Groq translation error"
+      });
     }
 
-    const translation = data.choices?.[0]?.message?.content?.trim();
+    const translation =
+      data.choices?.[0]?.message?.content?.trim();
 
     if (!translation) {
-      console.error("Translator API response missing translated content:", data);
-      return res.status(502).json({ error: "Layanan translator tidak mengirim hasil terjemahan." });
+      return res.status(502).json({
+        error: "Groq tidak memberikan hasil terjemahan."
+      });
     }
 
-    return res.status(200).json({ translation });
+    return res.status(200).json({
+      translation
+    });
+
   } catch (error) {
-    console.error("XIN TRANSLATOR ERROR:", error);
+    console.error("Xen Translator Error:", error);
+
     return res.status(500).json({
-      error: error.message || "Server translator Xen mengalami masalah."
+      error: "Terjadi kesalahan pada Xen Translator."
     });
   }
 }
