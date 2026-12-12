@@ -2,13 +2,10 @@
 /* =========================================
    XIN PERSONAL PORTFOLIO
    XEN AI + SUPABASE + CHAT HISTORY
-   SESSION RESTORE FIX
+   REQUEST / SESSION LOOP FIX
 ========================================= */
 
-// =========================================
 // NAVBAR
-// =========================================
-
 const menuBtn = document.getElementById("menuBtn");
 const navMenu = document.getElementById("navMenu");
 
@@ -26,67 +23,40 @@ if (menuBtn && navMenu) {
   });
 }
 
-// =========================================
 // XEN AI ELEMENTS
-// =========================================
-
 const chat = document.getElementById("chat");
 const promptInput = document.getElementById("prompt");
 const sendBtn = document.getElementById("send");
-
 const xenSupabase = window.supabaseClient || null;
 
 let conversationHistory = [];
 let currentConversationId = null;
 let currentUserId = null;
-
 let isTyping = false;
 let isSaving = false;
 let saveQueue = Promise.resolve();
 let authSyncVersion = 0;
+let lastAuthEventUserId = undefined;
 
-// =========================================
-// SUPABASE SESSION FIX
-// =========================================
-
+// SESSION
+// Supabase handles token refresh automatically.
+// Avoid manually refreshing on every request.
 async function getCurrentSession() {
   if (!xenSupabase) {
     throw new Error("Supabase belum berhasil dimuat.");
   }
 
-  const { data, error } =
-    await xenSupabase.auth.getSession();
+  const { data, error } = await xenSupabase.auth.getSession();
 
   if (error) {
     console.warn("GET SESSION ERROR:", error);
+    throw error;
   }
 
-  let session = data?.session || null;
-
-  const expiresSoon =
-    session?.expires_at &&
-    session.expires_at * 1000 < Date.now() + 60000;
-
-  if (!session?.access_token || expiresSoon) {
-    try {
-      const refreshed =
-        await xenSupabase.auth.refreshSession();
-
-      if (!refreshed.error && refreshed.data?.session) {
-        session = refreshed.data.session;
-      }
-    } catch (refreshError) {
-      console.warn("SESSION REFRESH ERROR:", refreshError);
-    }
-  }
-
-  return session;
+  return data?.session || null;
 }
 
-// =========================================
 // HISTORY STYLE
-// =========================================
-
 const historyStyle = document.createElement("style");
 
 historyStyle.textContent = `
@@ -122,7 +92,9 @@ historyStyle.textContent = `
   max-height:320px;
   overflow-y:auto;
 }
-.ai-history-panel.active { display:block; }
+.ai-history-panel.active {
+  display:block;
+}
 .ai-history-heading {
   color:#94a3b8;
   font-size:11px;
@@ -141,7 +113,9 @@ historyStyle.textContent = `
   background:#111c30;
   border:1px solid transparent;
 }
-.ai-history-item.active { border-color:#55eaff; }
+.ai-history-item.active {
+  border-color:#55eaff;
+}
 .ai-history-open {
   flex:1;
   min-width:0;
@@ -160,7 +134,9 @@ historyStyle.textContent = `
   display:flex;
   gap:5px;
 }
-.ai-history-actions button { padding:5px 7px; }
+.ai-history-actions button {
+  padding:5px 7px;
+}
 .ai-history-empty {
   color:#94a3b8;
   font-size:13px;
@@ -175,10 +151,7 @@ historyStyle.textContent = `
 
 document.head.appendChild(historyStyle);
 
-// =========================================
 // HISTORY ELEMENTS
-// =========================================
-
 let historyPanel = document.getElementById("historyPanel");
 let historyList = document.getElementById("historyList");
 let historyStatus = null;
@@ -188,11 +161,8 @@ const container = chat?.closest(".ai-container");
 if (container) {
   const header = container.querySelector(".ai-header");
 
-  let historyToggle =
-    document.getElementById("historyToggle");
-
-  let newChatButton =
-    document.getElementById("newConversation");
+  let historyToggle = document.getElementById("historyToggle");
+  let newChatButton = document.getElementById("newConversation");
 
   if (!historyToggle || !newChatButton) {
     const toolbar = document.createElement("div");
@@ -212,11 +182,8 @@ if (container) {
       header.insertAdjacentElement("afterend", toolbar);
     }
 
-    historyToggle =
-      toolbar.querySelector("#historyToggle");
-
-    newChatButton =
-      toolbar.querySelector("#newConversation");
+    historyToggle = toolbar.querySelector("#historyToggle");
+    newChatButton = toolbar.querySelector("#newConversation");
   }
 
   if (!historyPanel) {
@@ -232,14 +199,10 @@ if (container) {
       <div id="historyList"></div>
     `;
 
-    const toolbar = historyToggle?.parentElement;
-
-    if (toolbar) {
-      toolbar.insertAdjacentElement(
-        "afterend",
-        historyPanel
-      );
-    }
+    historyToggle?.parentElement?.insertAdjacentElement(
+      "afterend",
+      historyPanel
+    );
   }
 
   historyPanel?.classList.add("ai-history-panel");
@@ -250,8 +213,7 @@ if (container) {
     historyPanel.appendChild(historyList);
   }
 
-  historyStatus =
-    document.querySelector(".ai-history-status");
+  historyStatus = document.querySelector(".ai-history-status");
 
   if (!historyStatus) {
     historyStatus = document.createElement("div");
@@ -263,19 +225,20 @@ if (container) {
     );
   }
 
-  historyToggle?.addEventListener("click", () => {
+  historyToggle?.addEventListener("click", async () => {
+    const opening = !historyPanel?.classList.contains("active");
+
     historyPanel?.classList.toggle("active");
+
+    if (opening && currentUserId) {
+      await loadHistoryList();
+    }
   });
 
-  newChatButton?.addEventListener("click", () => {
-    newConversation();
-  });
+  newChatButton?.addEventListener("click", newConversation);
 }
 
-// =========================================
 // HISTORY API
-// =========================================
-
 async function historyRequest(method, body = {}, id = "") {
   const session = await getCurrentSession();
 
@@ -298,7 +261,7 @@ async function historyRequest(method, body = {}, id = "") {
       : { body: JSON.stringify(body) })
   });
 
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
     throw new Error(
@@ -309,10 +272,7 @@ async function historyRequest(method, body = {}, id = "") {
   return data;
 }
 
-// =========================================
 // LOAD HISTORY
-// =========================================
-
 async function loadHistoryList() {
   if (!historyList || !currentUserId) return [];
 
@@ -339,9 +299,7 @@ async function loadHistoryList() {
         row.classList.add("active");
       }
 
-      const openButton =
-        document.createElement("button");
-
+      const openButton = document.createElement("button");
       openButton.className = "ai-history-open";
       openButton.textContent = item.title || "Chat Baru";
       openButton.title = item.title || "Chat Baru";
@@ -353,9 +311,7 @@ async function loadHistoryList() {
       const actions = document.createElement("div");
       actions.className = "ai-history-actions";
 
-      const renameButton =
-        document.createElement("button");
-
+      const renameButton = document.createElement("button");
       renameButton.textContent = "✎";
       renameButton.title = "Ganti nama";
 
@@ -375,21 +331,18 @@ async function loadHistoryList() {
           );
 
           await loadHistoryList();
-
         } catch (error) {
           alert(error.message);
         }
       });
 
-      const deleteButton =
-        document.createElement("button");
-
+      const deleteButton = document.createElement("button");
       deleteButton.textContent = "×";
       deleteButton.title = "Hapus percakapan";
 
       deleteButton.addEventListener("click", async () => {
         if (!confirm(
-          `Hapus percakapan "${item.title}"?`
+          `Hapus percakapan "${item.title || "Chat Baru"}"?`
         )) return;
 
         try {
@@ -402,7 +355,6 @@ async function loadHistoryList() {
           }
 
           await loadHistoryList();
-
         } catch (error) {
           alert(error.message);
         }
@@ -420,9 +372,7 @@ async function loadHistoryList() {
 
     historyList.innerHTML = "";
 
-    const errorMessage =
-      document.createElement("div");
-
+    const errorMessage = document.createElement("div");
     errorMessage.className = "ai-history-empty";
     errorMessage.textContent = error.message;
 
@@ -432,20 +382,15 @@ async function loadHistoryList() {
   }
 }
 
-// =========================================
 // SAVE CONVERSATION
-// =========================================
-
+// One save after AI response. No automatic history GET after every save.
 async function saveConversation() {
-  if (!currentUserId || !conversationHistory.length) {
-    return;
-  }
+  if (!currentUserId || !conversationHistory.length) return;
 
-  const messagesToSave =
-    conversationHistory.map(message => ({
-      role: message.role,
-      content: message.content
-    }));
+  const messagesToSave = conversationHistory.map(message => ({
+    role: message.role,
+    content: message.content
+  }));
 
   const userIdAtSave = currentUserId;
 
@@ -455,10 +400,9 @@ async function saveConversation() {
     isSaving = true;
 
     try {
-      const firstUserMessage =
-        messagesToSave.find(
-          message => message.role === "user"
-        );
+      const firstUserMessage = messagesToSave.find(
+        message => message.role === "user"
+      );
 
       const title = firstUserMessage
         ? firstUserMessage.content.slice(0, 55)
@@ -477,11 +421,12 @@ async function saveConversation() {
       }
 
       if (historyStatus) {
-        historyStatus.textContent =
-          "✓ Percakapan tersimpan";
+        historyStatus.textContent = "✓ Percakapan tersimpan";
       }
 
-      await loadHistoryList();
+      if (historyPanel?.classList.contains("active")) {
+        await loadHistoryList();
+      }
 
     } catch (error) {
       console.error("SAVE CONVERSATION ERROR:", error);
@@ -499,17 +444,13 @@ async function saveConversation() {
   return saveQueue;
 }
 
-// =========================================
 // OPEN CONVERSATION
-// =========================================
-
 async function openConversation(id) {
   if (isTyping || isSaving) return;
 
   try {
     if (historyStatus) {
-      historyStatus.textContent =
-        "Membuka percakapan...";
+      historyStatus.textContent = "Membuka percakapan...";
     }
 
     const data = await historyRequest("GET", {}, id);
@@ -520,16 +461,14 @@ async function openConversation(id) {
 
     currentConversationId = data.id;
 
-    conversationHistory =
-      Array.isArray(data.messages)
-        ? data.messages
-        : [];
+    conversationHistory = Array.isArray(data.messages)
+      ? data.messages
+      : [];
 
     renderConversation();
 
     if (historyStatus) {
-      historyStatus.textContent =
-        "Percakapan berhasil dibuka.";
+      historyStatus.textContent = "Percakapan berhasil dibuka.";
     }
 
     await loadHistoryList();
@@ -542,10 +481,7 @@ async function openConversation(id) {
   }
 }
 
-// =========================================
 // RENDER CONVERSATION
-// =========================================
-
 function renderConversation() {
   if (!chat) return;
 
@@ -571,10 +507,7 @@ function renderConversation() {
   });
 }
 
-// =========================================
 // NEW CHAT
-// =========================================
-
 function newConversation() {
   if (isTyping || isSaving) return;
 
@@ -584,20 +517,14 @@ function newConversation() {
   renderConversation();
 
   if (historyStatus) {
-    historyStatus.textContent =
-      "Chat baru siap dimulai.";
+    historyStatus.textContent = "Chat baru siap dimulai.";
   }
 
   historyPanel?.classList.remove("active");
-
-  loadHistoryList();
   promptInput?.focus();
 }
 
-// =========================================
 // ADD MESSAGE
-// =========================================
-
 function addMessage(text, sender) {
   if (!chat) return null;
 
@@ -619,10 +546,7 @@ function addMessage(text, sender) {
   return message;
 }
 
-// =========================================
 // TYPING INDICATOR
-// =========================================
-
 function showTyping() {
   if (!chat) return null;
 
@@ -637,9 +561,7 @@ function showTyping() {
   indicator.className = "typing-indicator";
 
   for (let i = 0; i < 3; i++) {
-    indicator.appendChild(
-      document.createElement("span")
-    );
+    indicator.appendChild(document.createElement("span"));
   }
 
   typing.appendChild(indicator);
@@ -650,10 +572,7 @@ function showTyping() {
   return typing;
 }
 
-// =========================================
 // SEND MESSAGE
-// =========================================
-
 async function sendMessage() {
   if (!promptInput || !chat || isTyping) return;
 
@@ -675,17 +594,15 @@ async function sendMessage() {
   let typing = null;
 
   try {
-    let session = await getCurrentSession();
+    const session = await getCurrentSession();
 
-    if (!session?.access_token) {
+    if (!session?.access_token || !session.user?.id) {
       addMessage(
         "Sesi login belum terbaca. Silakan login kembali.",
         "ai"
       );
 
-      // Buka modal login satu kali saja.
       document.getElementById("authLoginBtn")?.click();
-
       return;
     }
 
@@ -705,8 +622,6 @@ async function sendMessage() {
       content: message
     });
 
-    await saveConversation();
-
     typing = showTyping();
 
     const messages = [
@@ -720,15 +635,6 @@ async function sendMessage() {
       ...conversationHistory.slice(-30)
     ];
 
-    // Refresh dan ambil token terbaru sebelum request.
-    session = await getCurrentSession();
-
-    if (!session?.access_token) {
-      throw new Error(
-        "Sesi login terputus. Silakan login kembali."
-      );
-    }
-
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: {
@@ -741,7 +647,7 @@ async function sendMessage() {
       })
     });
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
       throw new Error(
@@ -789,10 +695,7 @@ async function sendMessage() {
   }
 }
 
-// =========================================
 // CHAT EVENTS
-// =========================================
-
 sendBtn?.addEventListener("click", sendMessage);
 
 promptInput?.addEventListener("keydown", event => {
@@ -802,10 +705,7 @@ promptInput?.addEventListener("keydown", event => {
   }
 });
 
-// =========================================
 // CLEAR / EXPORT
-// =========================================
-
 function clearChat() {
   newConversation();
 }
@@ -844,14 +744,8 @@ window.clearChat = clearChat;
 window.exportChat = exportChat;
 window.sendMessage = sendMessage;
 
-// =========================================
 // AUTH STATE + AUTO RESTORE
-// =========================================
-
-async function syncXenSession(
-  session,
-  restoreLatest = false
-) {
+async function syncXenSession(session, restoreLatest = false) {
   const version = ++authSyncVersion;
   const newUserId = session?.user?.id || null;
 
@@ -900,48 +794,37 @@ async function syncXenSession(
   }
 }
 
-// =========================================
 // SUPABASE AUTH LISTENER
-// =========================================
-
+// INITIAL_SESSION is the only startup sync.
+// No second getSession() startup request.
 if (xenSupabase) {
-  xenSupabase.auth.onAuthStateChange(
-    (event, session) => {
-      const supportedEvents = [
-        "INITIAL_SESSION",
-        "SIGNED_IN",
-        "SIGNED_OUT",
-        "TOKEN_REFRESHED",
-        "USER_UPDATED"
-      ];
-
-      if (!supportedEvents.includes(event)) return;
-
-      const shouldRestore =
-        event === "INITIAL_SESSION" ||
-        event === "SIGNED_IN";
-
-      // Jalankan setelah callback auth selesai.
-      setTimeout(() => {
-        syncXenSession(
-          session,
-          shouldRestore
-        ).catch(error => {
-          console.error("XEN AUTH SYNC ERROR:", error);
-        });
-      }, 0);
+  xenSupabase.auth.onAuthStateChange((event, session) => {
+    if (!["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT"].includes(event)) {
+      return;
     }
-  );
 
-  getCurrentSession()
-    .then(session => {
-      syncXenSession(session, true).catch(error => {
-        console.error("XEN INITIAL LOAD ERROR:", error);
+    const userId = session?.user?.id || null;
+
+    if (event === "INITIAL_SESSION") {
+      if (lastAuthEventUserId !== undefined) return;
+    } else if (
+      event === "SIGNED_IN" &&
+      lastAuthEventUserId === userId
+    ) {
+      return;
+    }
+
+    lastAuthEventUserId = userId;
+
+    Promise.resolve().then(() => {
+      syncXenSession(
+        session,
+        event === "INITIAL_SESSION" || event === "SIGNED_IN"
+      ).catch(error => {
+        console.error("XEN AUTH SYNC ERROR:", error);
       });
-    })
-    .catch(error => {
-      console.error("SUPABASE SESSION ERROR:", error);
     });
+  });
 
 } else if (historyList) {
   historyList.innerHTML = `
@@ -951,27 +834,16 @@ if (xenSupabase) {
   `;
 }
 
-// =========================================
 // INITIAL MESSAGE
-// =========================================
-
 if (chat && !chat.children.length) {
   renderConversation();
 }
 
-// =========================================
 // XIN CALCULATOR
-// =========================================
-
 (() => {
-  const display =
-    document.getElementById("calcDisplay");
-
-  const history =
-    document.getElementById("calcHistory");
-
-  const buttons =
-    document.querySelectorAll(".calc-buttons button");
+  const display = document.getElementById("calcDisplay");
+  const history = document.getElementById("calcHistory");
+  const buttons = document.querySelectorAll(".calc-buttons button");
 
   if (!display || !history || !buttons.length) return;
 
@@ -1063,8 +935,7 @@ if (chat && !chat.children.length) {
       finished = false;
 
       if (value === ".") {
-        const current =
-          expression.split(/[+\-*/]/).pop();
+        const current = expression.split(/[+\-*/]/).pop();
 
         if (current.includes(".")) return;
         if (!current) expression += "0";
@@ -1078,19 +949,11 @@ if (chat && !chat.children.length) {
   update();
 })();
 
-// =========================================
 // XIN MUSIC PLAYER
-// =========================================
-
 (() => {
-  const music =
-    document.getElementById("xinMusic");
-
-  const toggle =
-    document.getElementById("musicToggle");
-
-  const volume =
-    document.getElementById("musicVolume");
+  const music = document.getElementById("xinMusic");
+  const toggle = document.getElementById("musicToggle");
+  const volume = document.getElementById("musicVolume");
 
   if (!music || !toggle || !volume) return;
 
@@ -1102,10 +965,7 @@ if (chat && !chat.children.length) {
         await music.play();
 
         toggle.textContent = "Ⅱ";
-        toggle.setAttribute(
-          "aria-label",
-          "Pause music"
-        );
+        toggle.setAttribute("aria-label", "Pause music");
 
       } catch (error) {
         console.error("XIN MUSIC ERROR:", error);
@@ -1116,10 +976,7 @@ if (chat && !chat.children.length) {
       music.pause();
 
       toggle.textContent = "▶";
-      toggle.setAttribute(
-        "aria-label",
-        "Play music"
-      );
+      toggle.setAttribute("aria-label", "Play music");
     }
   });
 
@@ -1129,10 +986,7 @@ if (chat && !chat.children.length) {
 
   music.addEventListener("ended", () => {
     toggle.textContent = "▶";
-    toggle.setAttribute(
-      "aria-label",
-      "Play music"
-    );
+    toggle.setAttribute("aria-label", "Play music");
   });
 
   music.addEventListener("pause", () => {
