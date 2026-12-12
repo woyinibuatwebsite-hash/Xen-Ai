@@ -7,24 +7,24 @@ export default async function handler(req, res) {
   }
 
   try {
-    const apiKey = process.env.BANSOSAI_API_KEY;
+    const apiKey = process.env.BANGUNWEB_API_KEY;
 
     if (!apiKey) {
       return res.status(500).json({
-        error: "BANSOSAI_API_KEY belum ditemukan di Vercel."
+        error: "BANGUNWEB_API_KEY belum disetel di Vercel."
       });
     }
 
     const { messages } = req.body || {};
 
-    if (!Array.isArray(messages) || messages.length === 0) {
+    if (!Array.isArray(messages) || !messages.length) {
       return res.status(400).json({
         error: "Pesan kosong atau format tidak valid."
       });
     }
 
     const response = await fetch(
-      "https://api.bansosai.app/v1/chat/completions",
+      "https://router.bangunweb.com/v1/chat/completions",
       {
         method: "POST",
         headers: {
@@ -32,9 +32,10 @@ export default async function handler(req, res) {
           "Authorization": `Bearer ${apiKey}`
         },
         body: JSON.stringify({
-          model: "deepseek-v4.1-flash",
+          model: "bw-swift",
           messages,
-          stream: false
+          stream: false,
+          max_tokens: 1024
         })
       }
     );
@@ -46,18 +47,21 @@ export default async function handler(req, res) {
     try {
       data = JSON.parse(raw);
     } catch {
-      throw new Error("Respons API bukan JSON yang valid.");
+      console.error("Invalid BangunWeb response:", raw);
+
+      return res.status(502).json({
+        error: "Respons BangunWeb bukan JSON valid."
+      });
     }
 
     if (!response.ok) {
-      const message =
-        data.error?.message ||
-        data.error ||
-        data.message ||
-        `API Error ${response.status}`;
+      console.error("BangunWeb API error:", response.status, data);
 
       return res.status(response.status).json({
-        error: message
+        error: data.error?.message ||
+          data.error ||
+          data.message ||
+          `API Error ${response.status}`
       });
     }
 
