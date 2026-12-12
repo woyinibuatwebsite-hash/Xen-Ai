@@ -958,3 +958,112 @@ if (chat && !chat.children.length) {
     toggle.textContent = "Ⅱ";
   });
 })();
+
+
+
+/* =================================
+   XEN AI - LARGER INTERFACE
+================================= */
+
+.ai-section {
+  width: 100%;
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 90px 25px;
+}
+
+.ai-container {
+  width: 100%;
+  max-width: 1100px;
+  min-height: 700px;
+  margin: 35px auto;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.ai-header {
+  min-height: 85px;
+  padding: 18px 24px;
+}
+
+.ai-avatar {
+  width: 48px;
+  height: 48px;
+  font-size: 24px;
+}
+
+.ai-info h3 {
+  font-size: 21px;
+}
+
+.ai-info p {
+  font-size: 14px;
+}
+
+.ai-chat {
+  height: 520px;
+  min-height: 520px;
+  padding: 25px;
+  overflow-y: auto;
+}
+
+.ai-input-wrapper {
+  padding: 20px 24px;
+}
+
+.ai-input-area {
+  min-height: 60px;
+  padding: 8px 12px;
+}
+
+.ai-input-area input {
+  font-size: 17px;
+  padding: 12px;
+}
+
+.ai-input-area button {
+  min-width: 48px;
+  min-height: 45px;
+  font-size: 20px;
+}
+
+.ai-disclaimer {
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.history-panel {
+  max-height: 350px;
+  padding: 20px;
+}
+
+.history-item {
+  padding: 14px;
+  font-size: 15px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 650px) {
+  .ai-section {
+    padding: 60px 12px;
+  }
+
+  .ai-container {
+    min-height: 600px;
+  }
+
+  .ai-chat {
+    height: 430px;
+    min-height: 430px;
+    padding: 15px;
+  }
+
+  .ai-header {
+    padding: 14px;
+  }
+
+  .ai-input-wrapper {
+    padding: 12px;
+  }
+}
+
