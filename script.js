@@ -26,51 +26,6 @@ if (menuBtn && navMenu) {
 }
 
 // =========================================
-// SUPABASE SESSION
-// =========================================
-
-const supabaseClient = window.supabaseClient || null;
-
-let currentUserId = null;
-
-async function getCurrentSession() {
-  if (!supabaseClient) {
-    throw new Error("Supabase belum berhasil dimuat.");
-  }
-
-  const { data, error } = await supabaseClient.auth.getSession();
-
-  if (error) throw error;
-
-  return data.session;
-}
-
-// Pantau pergantian akun
-if (supabaseClient) {
-  supabaseClient.auth.onAuthStateChange((event, session) => {
-    const newUserId = session?.user?.id || null;
-
-    if (
-      currentUserId !== null &&
-      currentUserId !== newUserId
-    ) {
-      conversationHistory = [];
-      resetChatDisplay();
-    }
-
-    currentUserId = newUserId;
-  });
-
-  getCurrentSession()
-    .then(session => {
-      currentUserId = session?.user?.id || null;
-    })
-    .catch(error => {
-      console.error("SUPABASE SESSION ERROR:", error);
-    });
-}
-
-// =========================================
 // XEN AI CHAT SYSTEM
 // =========================================
 
@@ -80,13 +35,35 @@ const sendBtn = document.getElementById("send");
 
 let conversationHistory = [];
 let isTyping = false;
+let currentUserId = null;
+
+// =========================================
+// SUPABASE CONNECTION
+// =========================================
+
+// Menggunakan client dari index.html.
+// Jangan deklarasikan ulang dengan nama supabaseClient.
+
+const xenSupabase = window.supabaseClient || null;
+
+async function getCurrentSession() {
+  if (!xenSupabase) {
+    throw new Error("Supabase belum berhasil dimuat.");
+  }
+
+  const { data, error } = await xenSupabase.auth.getSession();
+
+  if (error) throw error;
+
+  return data.session;
+}
 
 // =========================================
 // ADD MESSAGE
 // =========================================
 
 function addMessage(text, sender) {
-  if (!chat) return;
+  if (!chat) return null;
 
   const message = document.createElement("div");
 
@@ -96,7 +73,6 @@ function addMessage(text, sender) {
 
   const content = document.createElement("div");
   content.classList.add("message-content");
-
   content.textContent = text;
 
   message.appendChild(content);
@@ -134,7 +110,7 @@ function showTyping() {
 }
 
 // =========================================
-// RESET CHAT DISPLAY
+// RESET CHAT
 // =========================================
 
 function resetChatDisplay() {
@@ -143,7 +119,7 @@ function resetChatDisplay() {
   chat.innerHTML = "";
 
   addMessage(
-    "Halo! Aku Xen AI. Ada yang bisa aku bantu?",
+    "Halo! Aku Xen AI. Selamat datang di portfolio Xin!",
     "ai"
   );
 }
@@ -159,9 +135,9 @@ async function sendMessage() {
 
   if (!message) return;
 
-  if (!supabaseClient) {
+  if (!xenSupabase) {
     addMessage(
-      "Supabase belum terhubung. Coba muat ulang halaman.",
+      "Supabase belum terhubung. Silakan refresh halaman.",
       "ai"
     );
     return;
@@ -174,23 +150,21 @@ async function sendMessage() {
   let typing = null;
 
   try {
-    // Ambil sesi login terbaru
+    // Ambil sesi terbaru
     const session = await getCurrentSession();
 
-    if (!session?.access_token) {
+    if (!session || !session.access_token) {
       addMessage(
-        "Login dulu ke akun Xin untuk menggunakan Xen AI dan Memory.",
+        "Silakan login terlebih dahulu untuk menggunakan Xen AI.",
         "ai"
       );
 
       document.getElementById("authOpenBtn")?.click();
-
       return;
     }
 
-    // Tampilkan pesan pengguna
+    // Tampilkan pesan
     addMessage(message, "user");
-
     promptInput.value = "";
 
     conversationHistory.push({
@@ -198,12 +172,12 @@ async function sendMessage() {
       content: message
     });
 
-    // Batasi riwayat percakapan yang dikirim
+    // Batasi riwayat percakapan
     const recentHistory = conversationHistory.slice(-30);
 
     typing = showTyping();
 
-    // Prompt bahasa dari sistem Xin Global
+    // Prompt bahasa
     const messages = [
       ...(window.getXinLanguagePrompt
         ? [{
@@ -215,7 +189,7 @@ async function sendMessage() {
       ...recentHistory
     ];
 
-    // Kirim pesan dan token akun ke backend
+    // Kirim ke backend Xen AI
     const response = await fetch("/api/chat", {
       method: "POST",
 
@@ -225,7 +199,7 @@ async function sendMessage() {
       },
 
       body: JSON.stringify({
-        messages,
+        messages: messages,
         accessToken: session.access_token
       })
     });
@@ -234,7 +208,7 @@ async function sendMessage() {
 
     if (!response.ok) {
       throw new Error(
-        data.error || `Server AI error (${response.status})`
+        data.error || `Server error: ${response.status}`
       );
     }
 
@@ -268,7 +242,7 @@ async function sendMessage() {
 
     if (sendBtn) sendBtn.disabled = false;
 
-    promptInput?.focus();
+    promptInput.focus();
   }
 }
 
@@ -297,7 +271,6 @@ function clearChat() {
   if (!chat) return;
 
   conversationHistory = [];
-
   resetChatDisplay();
 }
 
@@ -335,10 +308,35 @@ function exportChat() {
   URL.revokeObjectURL(url);
 }
 
-// Supaya bisa dipanggil dari HTML
+// Akses fungsi dari HTML
 window.clearChat = clearChat;
 window.exportChat = exportChat;
 window.sendMessage = sendMessage;
+
+// =========================================
+// SUPABASE AUTH STATE
+// =========================================
+
+if (xenSupabase) {
+  xenSupabase.auth.onAuthStateChange((event, session) => {
+    const newUserId = session?.user?.id || null;
+
+    if (currentUserId !== newUserId) {
+      currentUserId = newUserId;
+      conversationHistory = [];
+
+      resetChatDisplay();
+    }
+  });
+
+  getCurrentSession()
+    .then(session => {
+      currentUserId = session?.user?.id || null;
+    })
+    .catch(error => {
+      console.error("SUPABASE SESSION ERROR:", error);
+    });
+}
 
 // =========================================
 // INITIAL MESSAGE
