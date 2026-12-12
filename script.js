@@ -1,11 +1,11 @@
 
 /* =========================================
    XIN PERSONAL PORTFOLIO
-   XEN AI + SUPABASE AUTH + MEMORY
+   XEN AI + SUPABASE + CHAT HISTORY
 ========================================= */
 
 // =========================================
-// NAVBAR MENU
+// NAVBAR
 // =========================================
 
 const menuBtn = document.getElementById("menuBtn");
@@ -26,25 +26,25 @@ if (menuBtn && navMenu) {
 }
 
 // =========================================
-// XEN AI CHAT SYSTEM
+// XEN AI ELEMENTS
 // =========================================
 
 const chat = document.getElementById("chat");
 const promptInput = document.getElementById("prompt");
 const sendBtn = document.getElementById("send");
 
-let conversationHistory = [];
-let isTyping = false;
-let currentUserId = null;
-
-// =========================================
-// SUPABASE CONNECTION
-// =========================================
-
-// Menggunakan client dari index.html.
-// Jangan deklarasikan ulang dengan nama supabaseClient.
-
 const xenSupabase = window.supabaseClient || null;
+
+let conversationHistory = [];
+let currentConversationId = null;
+let currentUserId = null;
+let isTyping = false;
+let isSaving = false;
+let saveQueue = Promise.resolve();
+
+// =========================================
+// SUPABASE SESSION
+// =========================================
 
 async function getCurrentSession() {
   if (!xenSupabase) {
@@ -56,6 +56,463 @@ async function getCurrentSession() {
   if (error) throw error;
 
   return data.session;
+}
+
+// =========================================
+// HISTORY STYLE
+// =========================================
+
+const historyStyle = document.createElement("style");
+
+historyStyle.textContent = `
+.ai-history-toolbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:12px 16px;
+  border-bottom:1px solid rgba(255,255,255,.09);
+}
+
+.ai-history-toolbar button,
+.ai-history-actions button {
+  background:#172033;
+  border:1px solid rgba(255,255,255,.1);
+  color:#e2e8f0;
+  padding:8px 12px;
+  border-radius:7px;
+  cursor:pointer;
+  font:inherit;
+  font-size:12px;
+}
+
+.ai-history-toolbar button:hover,
+.ai-history-actions button:hover {
+  border-color:#e11d48;
+  color:#fb7185;
+}
+
+.ai-history-panel {
+  display:none;
+  padding:14px;
+  background:#0b1222;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  max-height:320px;
+  overflow-y:auto;
+}
+
+.ai-history-panel.active {
+  display:block;
+}
+
+.ai-history-heading {
+  color:#94a3b8;
+  font-size:11px;
+  letter-spacing:1px;
+  margin-bottom:10px;
+  font-weight:700;
+}
+
+.ai-history-item {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:10px;
+  margin-bottom:7px;
+  border-radius:8px;
+  background:#111c30;
+  border:1px solid transparent;
+}
+
+.ai-history-item.active {
+  border-color:#e11d48;
+}
+
+.ai-history-open {
+  flex:1;
+  min-width:0;
+  color:#e2e8f0;
+  background:none;
+  border:0;
+  text-align:left;
+  cursor:pointer;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font:inherit;
+  font-size:13px;
+}
+
+.ai-history-actions {
+  display:flex;
+  gap:5px;
+}
+
+.ai-history-actions button {
+  padding:5px 7px;
+}
+
+.ai-history-empty {
+  color:#64748b;
+  font-size:13px;
+  padding:12px 0;
+}
+
+.ai-history-status {
+  color:#94a3b8;
+  font-size:11px;
+  padding:5px 16px 10px;
+}
+
+@media(max-width:600px) {
+  .ai-history-panel {
+    max-height:250px;
+  }
+}
+`;
+
+document.head.appendChild(historyStyle);
+
+// =========================================
+// HISTORY UI
+// =========================================
+
+let historyPanel = null;
+let historyList = null;
+let historyStatus = null;
+
+if (chat) {
+  const container = chat.closest(".ai-container");
+
+  if (container) {
+    const toolbar = document.createElement("div");
+    toolbar.className = "ai-history-toolbar";
+
+    toolbar.innerHTML = `
+      <button type="button" id="historyToggle">☰ Riwayat</button>
+      <button type="button" id="newConversation">＋ Chat Baru</button>
+    `;
+
+    historyPanel = document.createElement("div");
+    historyPanel.className = "ai-history-panel";
+
+    historyPanel.innerHTML = `
+      <div class="ai-history-heading">RIWAYAT PERCAKAPAN</div>
+      <div id="historyList"></div>
+    `;
+
+    historyList = historyPanel.querySelector("#historyList");
+
+    historyStatus = document.createElement("div");
+    historyStatus.className = "ai-history-status";
+    historyStatus.textContent = "Xen AI siap.";
+
+    const header = container.querySelector(".ai-header");
+
+    if (header) {
+      header.insertAdjacentElement("afterend", toolbar);
+      toolbar.insertAdjacentElement("afterend", historyPanel);
+      historyPanel.insertAdjacentElement("afterend", historyStatus);
+    }
+
+    toolbar.querySelector("#historyToggle").addEventListener("click", () => {
+      historyPanel.classList.toggle("active");
+    });
+
+    toolbar.querySelector("#newConversation").addEventListener("click", () => {
+      newConversation();
+    });
+  }
+}
+
+// =========================================
+// HISTORY API
+// =========================================
+
+async function historyRequest(method, body = {}, id = "") {
+  const session = await getCurrentSession();
+
+  if (!session?.access_token) {
+    throw new Error("Silakan login terlebih dahulu.");
+  }
+
+  const url = id
+    ? `/api/conversations?id=${encodeURIComponent(id)}`
+    : "/api/conversations";
+
+  const response = await fetch(url, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${session.access_token}`
+    },
+    ...(method === "GET" || method === "DELETE"
+      ? {}
+      : { body: JSON.stringify(body) })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || "Gagal mengakses riwayat percakapan."
+    );
+  }
+
+  return data;
+}
+
+// =========================================
+// LOAD HISTORY
+// =========================================
+
+async function loadHistoryList() {
+  if (!historyList || !currentUserId) return;
+
+  try {
+    const data = await historyRequest("GET");
+
+    historyList.innerHTML = "";
+
+    if (!Array.isArray(data) || data.length === 0) {
+      historyList.innerHTML =
+        '<div class="ai-history-empty">Belum ada riwayat percakapan.</div>';
+      return;
+    }
+
+    data.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "ai-history-item";
+
+      if (item.id === currentConversationId) {
+        row.classList.add("active");
+      }
+
+      const openButton = document.createElement("button");
+      openButton.className = "ai-history-open";
+      openButton.textContent = item.title || "Chat Baru";
+      openButton.title = item.title || "Chat Baru";
+
+      openButton.addEventListener("click", () => {
+        openConversation(item.id);
+      });
+
+      const actions = document.createElement("div");
+      actions.className = "ai-history-actions";
+
+      const renameButton = document.createElement("button");
+      renameButton.textContent = "✎";
+      renameButton.title = "Ganti nama";
+
+      renameButton.addEventListener("click", async () => {
+        const newTitle = prompt(
+          "Masukkan judul baru:",
+          item.title || "Chat Baru"
+        );
+
+        if (!newTitle?.trim()) return;
+
+        try {
+          await historyRequest(
+            "PATCH",
+            { title: newTitle.trim() },
+            item.id
+          );
+
+          await loadHistoryList();
+        } catch (error) {
+          alert(error.message);
+        }
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "×";
+      deleteButton.title = "Hapus percakapan";
+
+      deleteButton.addEventListener("click", async () => {
+        if (!confirm(`Hapus percakapan "${item.title}"?`)) return;
+
+        try {
+          await historyRequest("DELETE", {}, item.id);
+
+          if (currentConversationId === item.id) {
+            newConversation();
+          }
+
+          await loadHistoryList();
+        } catch (error) {
+          alert(error.message);
+        }
+      });
+
+      actions.append(renameButton, deleteButton);
+      row.append(openButton, actions);
+      historyList.appendChild(row);
+    });
+
+  } catch (error) {
+    console.error("LOAD HISTORY ERROR:", error);
+
+    historyList.innerHTML = "";
+
+    const errorMessage = document.createElement("div");
+    errorMessage.className = "ai-history-empty";
+    errorMessage.textContent = error.message;
+
+    historyList.appendChild(errorMessage);
+  }
+}
+
+// =========================================
+// SAVE CONVERSATION
+// =========================================
+
+async function saveConversation() {
+  if (!currentUserId || !conversationHistory.length) return;
+
+  const messagesToSave = conversationHistory.map(message => ({
+    role: message.role,
+    content: message.content
+  }));
+
+  const conversationId = currentConversationId;
+  const userIdAtSave = currentUserId;
+
+  saveQueue = saveQueue.then(async () => {
+    if (userIdAtSave !== currentUserId) return;
+
+    isSaving = true;
+
+    try {
+      const firstUserMessage = messagesToSave.find(
+        message => message.role === "user"
+      );
+
+      const title = firstUserMessage
+        ? firstUserMessage.content.slice(0, 55)
+        : "Chat Baru";
+
+      const data = await historyRequest("POST", {
+        id: conversationId,
+        title,
+        messages: messagesToSave
+      });
+
+      if (userIdAtSave !== currentUserId) return;
+
+      if (data?.id) {
+        currentConversationId = data.id;
+      }
+
+      if (historyStatus) {
+        historyStatus.textContent = "✓ Percakapan tersimpan";
+      }
+
+      await loadHistoryList();
+
+    } catch (error) {
+      console.error("SAVE CONVERSATION ERROR:", error);
+
+      if (historyStatus) {
+        historyStatus.textContent = "Gagal menyimpan: " + error.message;
+      }
+
+    } finally {
+      isSaving = false;
+    }
+  });
+
+  return saveQueue;
+}
+
+// =========================================
+// OPEN CONVERSATION
+// =========================================
+
+async function openConversation(id) {
+  if (isTyping || isSaving) return;
+
+  try {
+    if (historyStatus) {
+      historyStatus.textContent = "Membuka percakapan...";
+    }
+
+    const data = await historyRequest("GET", {}, id);
+
+    if (!data) {
+      throw new Error("Percakapan tidak ditemukan.");
+    }
+
+    currentConversationId = data.id;
+
+    conversationHistory = Array.isArray(data.messages)
+      ? data.messages
+      : [];
+
+    renderConversation();
+
+    if (historyStatus) {
+      historyStatus.textContent = "Percakapan berhasil dibuka.";
+    }
+
+    await loadHistoryList();
+
+    historyPanel?.classList.remove("active");
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+// =========================================
+// RENDER CONVERSATION
+// =========================================
+
+function renderConversation() {
+  if (!chat) return;
+
+  chat.innerHTML = "";
+
+  if (!conversationHistory.length) {
+    addMessage(
+      "Halo! Aku Xen AI. Selamat datang di portfolio Xin!",
+      "ai"
+    );
+    return;
+  }
+
+  conversationHistory.forEach(message => {
+    addMessage(message.content, message.role);
+  });
+}
+
+// =========================================
+// NEW CHAT
+// =========================================
+
+function newConversation() {
+  if (isTyping) return;
+
+  currentConversationId = null;
+  conversationHistory = [];
+
+  if (chat) {
+    chat.innerHTML = `
+      <div class="welcome-message" id="welcome">
+        <div class="welcome-icon">✦</div>
+        <h3>Hello, I'm Xen AI.</h3>
+        <p>I'm ready to help you. What would you like to know today?</p>
+      </div>
+    `;
+  }
+
+  if (historyStatus) {
+    historyStatus.textContent = "Chat baru siap dimulai.";
+  }
+
+  loadHistoryList();
+  promptInput?.focus();
 }
 
 // =========================================
@@ -72,7 +529,7 @@ function addMessage(text, sender) {
   );
 
   const content = document.createElement("div");
-  content.classList.add("message-content");
+  content.className = "message-content";
   content.textContent = text;
 
   message.appendChild(content);
@@ -91,11 +548,10 @@ function showTyping() {
   if (!chat) return null;
 
   const typing = document.createElement("div");
-
   typing.classList.add("ai-message", "typing-message");
 
   const indicator = document.createElement("div");
-  indicator.classList.add("typing-indicator");
+  indicator.className = "typing-indicator";
 
   for (let i = 0; i < 3; i++) {
     indicator.appendChild(document.createElement("span"));
@@ -110,21 +566,6 @@ function showTyping() {
 }
 
 // =========================================
-// RESET CHAT
-// =========================================
-
-function resetChatDisplay() {
-  if (!chat) return;
-
-  chat.innerHTML = "";
-
-  addMessage(
-    "Halo! Aku Xen AI. Selamat datang di portfolio Xin!",
-    "ai"
-  );
-}
-
-// =========================================
 // SEND MESSAGE
 // =========================================
 
@@ -136,10 +577,7 @@ async function sendMessage() {
   if (!message) return;
 
   if (!xenSupabase) {
-    addMessage(
-      "Supabase belum terhubung. Silakan refresh halaman.",
-      "ai"
-    );
+    addMessage("Supabase belum terhubung.", "ai");
     return;
   }
 
@@ -150,10 +588,9 @@ async function sendMessage() {
   let typing = null;
 
   try {
-    // Ambil sesi terbaru
     const session = await getCurrentSession();
 
-    if (!session || !session.access_token) {
+    if (!session?.access_token) {
       addMessage(
         "Silakan login terlebih dahulu untuk menggunakan Xen AI.",
         "ai"
@@ -163,7 +600,12 @@ async function sendMessage() {
       return;
     }
 
-    // Tampilkan pesan
+    if (currentUserId !== session.user.id) {
+      currentUserId = session.user.id;
+      currentConversationId = null;
+      conversationHistory = [];
+    }
+
     addMessage(message, "user");
     promptInput.value = "";
 
@@ -172,12 +614,10 @@ async function sendMessage() {
       content: message
     });
 
-    // Batasi riwayat percakapan
-    const recentHistory = conversationHistory.slice(-30);
+    await saveConversation();
 
     typing = showTyping();
 
-    // Prompt bahasa
     const messages = [
       ...(window.getXinLanguagePrompt
         ? [{
@@ -186,20 +626,17 @@ async function sendMessage() {
           }]
         : []),
 
-      ...recentHistory
+      ...conversationHistory.slice(-30)
     ];
 
-    // Kirim ke backend Xen AI
     const response = await fetch("/api/chat", {
       method: "POST",
-
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${session.access_token}`
+        Authorization: `Bearer ${session.access_token}`
       },
-
       body: JSON.stringify({
-        messages: messages,
+        messages,
         accessToken: session.access_token
       })
     });
@@ -208,7 +645,9 @@ async function sendMessage() {
 
     if (!response.ok) {
       throw new Error(
-        data.error || `Server error: ${response.status}`
+        data.detail
+          ? `${data.error} (${data.stage || "Server"}): ${data.detail}`
+          : data.error || `Server error: ${response.status}`
       );
     }
 
@@ -227,6 +666,8 @@ async function sendMessage() {
       content: aiReply
     });
 
+    await saveConversation();
+
   } catch (error) {
     typing?.remove();
 
@@ -242,7 +683,7 @@ async function sendMessage() {
 
     if (sendBtn) sendBtn.disabled = false;
 
-    promptInput.focus();
+    promptInput?.focus();
   }
 }
 
@@ -250,33 +691,22 @@ async function sendMessage() {
 // CHAT EVENTS
 // =========================================
 
-if (sendBtn) {
-  sendBtn.addEventListener("click", sendMessage);
-}
+sendBtn?.addEventListener("click", sendMessage);
 
-if (promptInput) {
-  promptInput.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      sendMessage();
-    }
-  });
-}
+promptInput?.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
 
 // =========================================
-// CLEAR CHAT
+// CLEAR / EXPORT
 // =========================================
 
 function clearChat() {
-  if (!chat) return;
-
-  conversationHistory = [];
-  resetChatDisplay();
+  newConversation();
 }
-
-// =========================================
-// EXPORT CHAT
-// =========================================
 
 function exportChat() {
   if (!conversationHistory.length) {
@@ -285,9 +715,9 @@ function exportChat() {
   }
 
   const content = conversationHistory
-    .map(message => {
-      return `${message.role.toUpperCase()}: ${message.content}`;
-    })
+    .map(message =>
+      `${message.role.toUpperCase()}: ${message.content}`
+    )
     .join("\n\n");
 
   const blob = new Blob(
@@ -308,13 +738,12 @@ function exportChat() {
   URL.revokeObjectURL(url);
 }
 
-// Akses fungsi dari HTML
 window.clearChat = clearChat;
 window.exportChat = exportChat;
 window.sendMessage = sendMessage;
 
 // =========================================
-// SUPABASE AUTH STATE
+// AUTH STATE
 // =========================================
 
 if (xenSupabase) {
@@ -323,15 +752,30 @@ if (xenSupabase) {
 
     if (currentUserId !== newUserId) {
       currentUserId = newUserId;
+      currentConversationId = null;
       conversationHistory = [];
 
-      resetChatDisplay();
+      newConversation();
+
+      if (newUserId) {
+        loadHistoryList();
+      } else if (historyList) {
+        historyList.innerHTML =
+          '<div class="ai-history-empty">Login untuk melihat riwayat.</div>';
+      }
     }
   });
 
   getCurrentSession()
-    .then(session => {
+    .then(async session => {
       currentUserId = session?.user?.id || null;
+
+      if (currentUserId) {
+        await loadHistoryList();
+      } else if (historyList) {
+        historyList.innerHTML =
+          '<div class="ai-history-empty">Login untuk melihat riwayat.</div>';
+      }
     })
     .catch(error => {
       console.error("SUPABASE SESSION ERROR:", error);
@@ -350,7 +794,7 @@ if (chat && !chat.children.length) {
 }
 
 // =========================================
-// XIN CALCULATOR ENGINE
+// XIN CALCULATOR
 // =========================================
 
 (() => {
