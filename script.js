@@ -1,8 +1,9 @@
 
-// =========================================
-// XIN PERSONAL PORTFOLIO
-// XEN AI + SUPABASE + CHAT HISTORY
-// =========================================
+/* =========================================
+   XIN PERSONAL PORTFOLIO
+   XEN AI + SUPABASE + CHAT HISTORY
+   SESSION RESTORE FIX
+========================================= */
 
 // =========================================
 // NAVBAR
@@ -38,13 +39,14 @@ const xenSupabase = window.supabaseClient || null;
 let conversationHistory = [];
 let currentConversationId = null;
 let currentUserId = null;
+
 let isTyping = false;
 let isSaving = false;
 let saveQueue = Promise.resolve();
 let authSyncVersion = 0;
 
 // =========================================
-// SUPABASE SESSION
+// SUPABASE SESSION FIX
 // =========================================
 
 async function getCurrentSession() {
@@ -52,15 +54,37 @@ async function getCurrentSession() {
     throw new Error("Supabase belum berhasil dimuat.");
   }
 
-  const { data, error } = await xenSupabase.auth.getSession();
+  const { data, error } =
+    await xenSupabase.auth.getSession();
 
-  if (error) throw error;
+  if (error) {
+    console.warn("GET SESSION ERROR:", error);
+  }
 
-  return data.session;
+  let session = data?.session || null;
+
+  const expiresSoon =
+    session?.expires_at &&
+    session.expires_at * 1000 < Date.now() + 60000;
+
+  if (!session?.access_token || expiresSoon) {
+    try {
+      const refreshed =
+        await xenSupabase.auth.refreshSession();
+
+      if (!refreshed.error && refreshed.data?.session) {
+        session = refreshed.data.session;
+      }
+    } catch (refreshError) {
+      console.warn("SESSION REFRESH ERROR:", refreshError);
+    }
+  }
+
+  return session;
 }
 
 // =========================================
-// HISTORY UI
+// HISTORY STYLE
 // =========================================
 
 const historyStyle = document.createElement("style");
@@ -164,25 +188,35 @@ const container = chat?.closest(".ai-container");
 if (container) {
   const header = container.querySelector(".ai-header");
 
-  let historyToggle = document.getElementById("historyToggle");
-  let newChatButton = document.getElementById("newConversation");
+  let historyToggle =
+    document.getElementById("historyToggle");
 
-  // Buat toolbar hanya jika belum tersedia di HTML
+  let newChatButton =
+    document.getElementById("newConversation");
+
   if (!historyToggle || !newChatButton) {
     const toolbar = document.createElement("div");
     toolbar.className = "ai-history-toolbar";
 
     toolbar.innerHTML = `
-      <button type="button" id="historyToggle">☰ Riwayat</button>
-      <button type="button" id="newConversation">＋ Chat Baru</button>
+      <button type="button" id="historyToggle">
+        ☰ Riwayat
+      </button>
+
+      <button type="button" id="newConversation">
+        ＋ Chat Baru
+      </button>
     `;
 
     if (header) {
       header.insertAdjacentElement("afterend", toolbar);
     }
 
-    historyToggle = toolbar.querySelector("#historyToggle");
-    newChatButton = toolbar.querySelector("#newConversation");
+    historyToggle =
+      toolbar.querySelector("#historyToggle");
+
+    newChatButton =
+      toolbar.querySelector("#newConversation");
   }
 
   if (!historyPanel) {
@@ -191,14 +225,20 @@ if (container) {
     historyPanel.className = "ai-history-panel";
 
     historyPanel.innerHTML = `
-      <div class="ai-history-heading">RIWAYAT PERCAKAPAN</div>
+      <div class="ai-history-heading">
+        RIWAYAT PERCAKAPAN
+      </div>
+
       <div id="historyList"></div>
     `;
 
     const toolbar = historyToggle?.parentElement;
 
     if (toolbar) {
-      toolbar.insertAdjacentElement("afterend", historyPanel);
+      toolbar.insertAdjacentElement(
+        "afterend",
+        historyPanel
+      );
     }
   }
 
@@ -210,15 +250,17 @@ if (container) {
     historyPanel.appendChild(historyList);
   }
 
-  historyStatus = document.querySelector(".ai-history-status");
+  historyStatus =
+    document.querySelector(".ai-history-status");
 
   if (!historyStatus) {
     historyStatus = document.createElement("div");
     historyStatus.className = "ai-history-status";
 
-    if (historyPanel) {
-      historyPanel.insertAdjacentElement("afterend", historyStatus);
-    }
+    historyPanel?.insertAdjacentElement(
+      "afterend",
+      historyStatus
+    );
   }
 
   historyToggle?.addEventListener("click", () => {
@@ -238,7 +280,7 @@ async function historyRequest(method, body = {}, id = "") {
   const session = await getCurrentSession();
 
   if (!session?.access_token) {
-    throw new Error("Silakan login terlebih dahulu.");
+    throw new Error("Sesi login tidak ditemukan.");
   }
 
   const url = id
@@ -268,7 +310,7 @@ async function historyRequest(method, body = {}, id = "") {
 }
 
 // =========================================
-// LOAD HISTORY LIST
+// LOAD HISTORY
 // =========================================
 
 async function loadHistoryList() {
@@ -280,8 +322,11 @@ async function loadHistoryList() {
     historyList.innerHTML = "";
 
     if (!Array.isArray(data) || data.length === 0) {
-      historyList.innerHTML =
-        '<div class="ai-history-empty">Belum ada riwayat percakapan.</div>';
+      historyList.innerHTML = `
+        <div class="ai-history-empty">
+          Belum ada riwayat percakapan.
+        </div>
+      `;
 
       return [];
     }
@@ -294,7 +339,9 @@ async function loadHistoryList() {
         row.classList.add("active");
       }
 
-      const openButton = document.createElement("button");
+      const openButton =
+        document.createElement("button");
+
       openButton.className = "ai-history-open";
       openButton.textContent = item.title || "Chat Baru";
       openButton.title = item.title || "Chat Baru";
@@ -306,7 +353,9 @@ async function loadHistoryList() {
       const actions = document.createElement("div");
       actions.className = "ai-history-actions";
 
-      const renameButton = document.createElement("button");
+      const renameButton =
+        document.createElement("button");
+
       renameButton.textContent = "✎";
       renameButton.title = "Ganti nama";
 
@@ -326,17 +375,22 @@ async function loadHistoryList() {
           );
 
           await loadHistoryList();
+
         } catch (error) {
           alert(error.message);
         }
       });
 
-      const deleteButton = document.createElement("button");
+      const deleteButton =
+        document.createElement("button");
+
       deleteButton.textContent = "×";
       deleteButton.title = "Hapus percakapan";
 
       deleteButton.addEventListener("click", async () => {
-        if (!confirm(`Hapus percakapan "${item.title}"?`)) return;
+        if (!confirm(
+          `Hapus percakapan "${item.title}"?`
+        )) return;
 
         try {
           await historyRequest("DELETE", {}, item.id);
@@ -348,6 +402,7 @@ async function loadHistoryList() {
           }
 
           await loadHistoryList();
+
         } catch (error) {
           alert(error.message);
         }
@@ -365,7 +420,9 @@ async function loadHistoryList() {
 
     historyList.innerHTML = "";
 
-    const errorMessage = document.createElement("div");
+    const errorMessage =
+      document.createElement("div");
+
     errorMessage.className = "ai-history-empty";
     errorMessage.textContent = error.message;
 
@@ -380,12 +437,15 @@ async function loadHistoryList() {
 // =========================================
 
 async function saveConversation() {
-  if (!currentUserId || !conversationHistory.length) return;
+  if (!currentUserId || !conversationHistory.length) {
+    return;
+  }
 
-  const messagesToSave = conversationHistory.map(message => ({
-    role: message.role,
-    content: message.content
-  }));
+  const messagesToSave =
+    conversationHistory.map(message => ({
+      role: message.role,
+      content: message.content
+    }));
 
   const userIdAtSave = currentUserId;
 
@@ -395,9 +455,10 @@ async function saveConversation() {
     isSaving = true;
 
     try {
-      const firstUserMessage = messagesToSave.find(
-        message => message.role === "user"
-      );
+      const firstUserMessage =
+        messagesToSave.find(
+          message => message.role === "user"
+        );
 
       const title = firstUserMessage
         ? firstUserMessage.content.slice(0, 55)
@@ -416,7 +477,8 @@ async function saveConversation() {
       }
 
       if (historyStatus) {
-        historyStatus.textContent = "✓ Percakapan tersimpan";
+        historyStatus.textContent =
+          "✓ Percakapan tersimpan";
       }
 
       await loadHistoryList();
@@ -446,7 +508,8 @@ async function openConversation(id) {
 
   try {
     if (historyStatus) {
-      historyStatus.textContent = "Membuka percakapan...";
+      historyStatus.textContent =
+        "Membuka percakapan...";
     }
 
     const data = await historyRequest("GET", {}, id);
@@ -457,14 +520,16 @@ async function openConversation(id) {
 
     currentConversationId = data.id;
 
-    conversationHistory = Array.isArray(data.messages)
-      ? data.messages
-      : [];
+    conversationHistory =
+      Array.isArray(data.messages)
+        ? data.messages
+        : [];
 
     renderConversation();
 
     if (historyStatus) {
-      historyStatus.textContent = "Percakapan berhasil dibuka.";
+      historyStatus.textContent =
+        "Percakapan berhasil dibuka.";
     }
 
     await loadHistoryList();
@@ -491,9 +556,13 @@ function renderConversation() {
       <div class="welcome-message" id="welcome">
         <div class="welcome-icon">✦</div>
         <h3>Hello, I'm Xen AI.</h3>
-        <p>I'm ready to help you. What would you like to know today?</p>
+        <p>
+          I'm ready to help you.
+          What would you like to know today?
+        </p>
       </div>
     `;
+
     return;
   }
 
@@ -515,7 +584,8 @@ function newConversation() {
   renderConversation();
 
   if (historyStatus) {
-    historyStatus.textContent = "Chat baru siap dimulai.";
+    historyStatus.textContent =
+      "Chat baru siap dimulai.";
   }
 
   historyPanel?.classList.remove("active");
@@ -557,13 +627,19 @@ function showTyping() {
   if (!chat) return null;
 
   const typing = document.createElement("div");
-  typing.classList.add("ai-message", "typing-message");
+
+  typing.classList.add(
+    "ai-message",
+    "typing-message"
+  );
 
   const indicator = document.createElement("div");
   indicator.className = "typing-indicator";
 
   for (let i = 0; i < 3; i++) {
-    indicator.appendChild(document.createElement("span"));
+    indicator.appendChild(
+      document.createElement("span")
+    );
   }
 
   typing.appendChild(indicator);
@@ -592,21 +668,23 @@ async function sendMessage() {
 
   isTyping = true;
 
-  if (sendBtn) sendBtn.disabled = true;
+  if (sendBtn) {
+    sendBtn.disabled = true;
+  }
 
   let typing = null;
 
   try {
-    const session = await getCurrentSession();
+    let session = await getCurrentSession();
 
     if (!session?.access_token) {
       addMessage(
-        "Silakan login terlebih dahulu untuk menggunakan Xen AI.",
+        "Sesi login belum terbaca. Silakan login kembali.",
         "ai"
       );
 
+      // Buka modal login satu kali saja.
       document.getElementById("authLoginBtn")?.click();
-      document.getElementById("authOpenBtn")?.click();
 
       return;
     }
@@ -615,6 +693,7 @@ async function sendMessage() {
       currentUserId = session.user.id;
       currentConversationId = null;
       conversationHistory = [];
+
       await loadHistoryList();
     }
 
@@ -626,7 +705,6 @@ async function sendMessage() {
       content: message
     });
 
-    // Simpan pesan user terlebih dahulu
     await saveConversation();
 
     typing = showTyping();
@@ -641,6 +719,15 @@ async function sendMessage() {
 
       ...conversationHistory.slice(-30)
     ];
+
+    // Refresh dan ambil token terbaru sebelum request.
+    session = await getCurrentSession();
+
+    if (!session?.access_token) {
+      throw new Error(
+        "Sesi login terputus. Silakan login kembali."
+      );
+    }
 
     const response = await fetch("/api/chat", {
       method: "POST",
@@ -679,7 +766,6 @@ async function sendMessage() {
       content: aiReply
     });
 
-    // Simpan jawaban AI
     await saveConversation();
 
   } catch (error) {
@@ -695,7 +781,9 @@ async function sendMessage() {
   } finally {
     isTyping = false;
 
-    if (sendBtn) sendBtn.disabled = false;
+    if (sendBtn) {
+      sendBtn.disabled = false;
+    }
 
     promptInput?.focus();
   }
@@ -760,7 +848,10 @@ window.sendMessage = sendMessage;
 // AUTH STATE + AUTO RESTORE
 // =========================================
 
-async function syncXenSession(session, restoreLatest = false) {
+async function syncXenSession(
+  session,
+  restoreLatest = false
+) {
   const version = ++authSyncVersion;
   const newUserId = session?.user?.id || null;
 
@@ -774,8 +865,11 @@ async function syncXenSession(session, restoreLatest = false) {
 
   if (!newUserId) {
     if (historyList) {
-      historyList.innerHTML =
-        '<div class="ai-history-empty">Login untuk melihat riwayat.</div>';
+      historyList.innerHTML = `
+        <div class="ai-history-empty">
+          Login untuk melihat riwayat.
+        </div>
+      `;
     }
 
     if (historyStatus) {
@@ -791,41 +885,53 @@ async function syncXenSession(session, restoreLatest = false) {
 
   const conversations = await loadHistoryList();
 
-  // Abaikan hasil jika akun berubah saat proses berjalan
   if (version !== authSyncVersion) return;
   if (currentUserId !== newUserId) return;
 
-  // Saat halaman pertama kali dibuka, pulihkan chat terakhir
   if (
     restoreLatest &&
     !currentConversationId &&
     conversations.length > 0
   ) {
     await openConversation(conversations[0].id);
+
   } else if (historyStatus) {
     historyStatus.textContent = "Xen AI siap.";
   }
 }
 
-if (xenSupabase) {
-  xenSupabase.auth.onAuthStateChange((event, session) => {
-    if (
-      event === "INITIAL_SESSION" ||
-      event === "SIGNED_IN" ||
-      event === "SIGNED_OUT" ||
-      event === "TOKEN_REFRESHED" ||
-      event === "USER_UPDATED"
-    ) {
-      const shouldRestore =
-        event === "INITIAL_SESSION" || event === "SIGNED_IN";
+// =========================================
+// SUPABASE AUTH LISTENER
+// =========================================
 
+if (xenSupabase) {
+  xenSupabase.auth.onAuthStateChange(
+    (event, session) => {
+      const supportedEvents = [
+        "INITIAL_SESSION",
+        "SIGNED_IN",
+        "SIGNED_OUT",
+        "TOKEN_REFRESHED",
+        "USER_UPDATED"
+      ];
+
+      if (!supportedEvents.includes(event)) return;
+
+      const shouldRestore =
+        event === "INITIAL_SESSION" ||
+        event === "SIGNED_IN";
+
+      // Jalankan setelah callback auth selesai.
       setTimeout(() => {
-        syncXenSession(session, shouldRestore).catch(error => {
+        syncXenSession(
+          session,
+          shouldRestore
+        ).catch(error => {
           console.error("XEN AUTH SYNC ERROR:", error);
         });
       }, 0);
     }
-  });
+  );
 
   getCurrentSession()
     .then(session => {
@@ -838,8 +944,11 @@ if (xenSupabase) {
     });
 
 } else if (historyList) {
-  historyList.innerHTML =
-    '<div class="ai-history-empty">Supabase belum terhubung.</div>';
+  historyList.innerHTML = `
+    <div class="ai-history-empty">
+      Supabase belum terhubung.
+    </div>
+  `;
 }
 
 // =========================================
@@ -855,9 +964,14 @@ if (chat && !chat.children.length) {
 // =========================================
 
 (() => {
-  const display = document.getElementById("calcDisplay");
-  const history = document.getElementById("calcHistory");
-  const buttons = document.querySelectorAll(".calc-buttons button");
+  const display =
+    document.getElementById("calcDisplay");
+
+  const history =
+    document.getElementById("calcHistory");
+
+  const buttons =
+    document.querySelectorAll(".calc-buttons button");
 
   if (!display || !history || !buttons.length) return;
 
@@ -949,7 +1063,8 @@ if (chat && !chat.children.length) {
       finished = false;
 
       if (value === ".") {
-        const current = expression.split(/[+\-*/]/).pop();
+        const current =
+          expression.split(/[+\-*/]/).pop();
 
         if (current.includes(".")) return;
         if (!current) expression += "0";
@@ -968,9 +1083,14 @@ if (chat && !chat.children.length) {
 // =========================================
 
 (() => {
-  const music = document.getElementById("xinMusic");
-  const toggle = document.getElementById("musicToggle");
-  const volume = document.getElementById("musicVolume");
+  const music =
+    document.getElementById("xinMusic");
+
+  const toggle =
+    document.getElementById("musicToggle");
+
+  const volume =
+    document.getElementById("musicVolume");
 
   if (!music || !toggle || !volume) return;
 
@@ -982,7 +1102,10 @@ if (chat && !chat.children.length) {
         await music.play();
 
         toggle.textContent = "Ⅱ";
-        toggle.setAttribute("aria-label", "Pause music");
+        toggle.setAttribute(
+          "aria-label",
+          "Pause music"
+        );
 
       } catch (error) {
         console.error("XIN MUSIC ERROR:", error);
@@ -993,7 +1116,10 @@ if (chat && !chat.children.length) {
       music.pause();
 
       toggle.textContent = "▶";
-      toggle.setAttribute("aria-label", "Play music");
+      toggle.setAttribute(
+        "aria-label",
+        "Play music"
+      );
     }
   });
 
@@ -1003,7 +1129,10 @@ if (chat && !chat.children.length) {
 
   music.addEventListener("ended", () => {
     toggle.textContent = "▶";
-    toggle.setAttribute("aria-label", "Play music");
+    toggle.setAttribute(
+      "aria-label",
+      "Play music"
+    );
   });
 
   music.addEventListener("pause", () => {
