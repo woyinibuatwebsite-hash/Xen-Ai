@@ -68,37 +68,7 @@
     <source src="assets/eeea-dia.mp3" type="audio/mpeg">
   </audio>
 
-  <script>
-    (() => {
-      const music = document.getElementById("xinMusic");
-      const toggle = document.getElementById("musicToggle");
-      if (!music || !toggle) return;
-      music.volume = 0.5;
 
-      toggle.addEventListener("click", async () => {
-        if (music.paused) {
-          try {
-            await music.play();
-            toggle.textContent = "Ⅱ PAUSE MUSIC";
-            toggle.setAttribute("aria-label", "Pause background music");
-            toggle.classList.add("is-playing");
-          } catch (error) {
-            toggle.textContent = "▶ PLAY MUSIC";
-          }
-        } else {
-          music.pause();
-          toggle.textContent = "▶ PLAY MUSIC";
-          toggle.setAttribute("aria-label", "Play background music");
-          toggle.classList.remove("is-playing");
-        }
-      });
-
-      music.addEventListener("ended", () => {
-        toggle.textContent = "▶ PLAY MUSIC";
-        toggle.classList.remove("is-playing");
-      });
-    })();
-  </script>
 
   <!-- NAVBAR -->
   <header class="navbar">
@@ -119,7 +89,12 @@
       <span id="authUserEmail" hidden></span>
       <button id="authLoginBtn" type="button">LOGIN</button>
       <button id="authLogoutBtn" type="button" hidden>LOGOUT</button>
-      <button id="musicToggle" class="music-toggle" type="button" aria-label="Play background music">▶ PLAY MUSIC</button>
+      <div class="music-controls" aria-label="Music controls">
+        <button id="musicBack" type="button" aria-label="Rewind 10 seconds" title="Rewind 10 seconds">⏪</button>
+        <button id="musicToggle" class="music-toggle" type="button" aria-label="Play background music">▶ PLAY</button>
+        <button id="musicForward" type="button" aria-label="Forward 10 seconds" title="Forward 10 seconds">⏩</button>
+        <button id="musicStop" type="button" aria-label="Stop music" title="Stop music">■</button>
+      </div>
     </div>
   </header>
 
@@ -673,5 +648,57 @@
   <script src="tools.js"></script>
   <script src="language.js"></script>
   <script src="translate.js"></script>
+
+  <script>
+    (() => {
+      const music = document.getElementById("xinMusic");
+      const toggle = document.getElementById("musicToggle");
+      const back = document.getElementById("musicBack");
+      const forward = document.getElementById("musicForward");
+      const stop = document.getElementById("musicStop");
+      if (!music || !toggle || !back || !forward || !stop) return;
+
+      music.volume = 0.5;
+      const setPlaying = (playing) => {
+        toggle.textContent = playing ? "Ⅱ PAUSE" : "▶ PLAY";
+        toggle.setAttribute("aria-label", playing ? "Pause background music" : "Play background music");
+        toggle.classList.toggle("is-playing", playing);
+      };
+
+      toggle.addEventListener("click", async () => {
+        if (music.paused) {
+          try {
+            await music.play();
+            setPlaying(true);
+          } catch (error) {
+            setPlaying(false);
+            console.error("Music playback failed:", error);
+          }
+        } else {
+          music.pause();
+          setPlaying(false);
+        }
+      });
+
+      back.addEventListener("click", () => {
+        music.currentTime = Math.max(0, (music.currentTime || 0) - 10);
+      });
+      forward.addEventListener("click", () => {
+        if (Number.isFinite(music.duration)) {
+          music.currentTime = Math.min(music.duration, music.currentTime + 10);
+        } else {
+          music.currentTime += 10;
+        }
+      });
+      stop.addEventListener("click", () => {
+        music.pause();
+        music.currentTime = 0;
+        setPlaying(false);
+      });
+      music.addEventListener("ended", () => setPlaying(false));
+      music.addEventListener("pause", () => setPlaying(false));
+      music.addEventListener("play", () => setPlaying(true));
+    })();
+  </script>
 </body>
 </html>
