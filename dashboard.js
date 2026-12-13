@@ -109,7 +109,7 @@
       );
     } else loadWeather(-8.65, 115.2167, "Denpasar, Bali");
   });
-  $("xinWeatherRefresh")?.click();
+  loadWeather(-8.65, 115.2167, "Denpasar, Bali");
 
   // Profile: store public profile fields in Supabase user metadata
   const profileForm = $("xinProfileForm");
