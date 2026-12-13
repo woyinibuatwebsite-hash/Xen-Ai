@@ -816,14 +816,17 @@ if (xenSupabase) {
 
     lastAuthEventUserId = userId;
 
-    Promise.resolve().then(() => {
+    // Run Supabase requests only after the auth callback has fully returned.
+    // Calling getSession() from a microtask inside onAuthStateChange can contend
+    // with Supabase's internal auth lock and interrupt session restoration.
+    window.setTimeout(() => {
       syncXenSession(
         session,
         event === "INITIAL_SESSION" || event === "SIGNED_IN"
       ).catch(error => {
         console.error("XEN AUTH SYNC ERROR:", error);
       });
-    });
+    }, 0);
   });
 
 } else if (historyList) {
