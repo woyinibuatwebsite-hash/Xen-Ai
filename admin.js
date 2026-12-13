@@ -11,11 +11,13 @@
   if (!client || !section || !form || !list) return;
 
   let superAdmin = false;
+  let lastKnownSession = null;
 
   async function requestAdmin(method = "GET", body) {
     const { data, error } = await client.auth.getSession();
     if (error) throw error;
     const token = data?.session?.access_token;
+    lastKnownSession = data?.session || null;
     if (!token) throw new Error("Silakan login terlebih dahulu.");
 
     const response = await fetch("/api/admin", {
@@ -98,9 +100,30 @@
         ? "SUPER ADMIN aktif. Lu bisa mengatur admin lain."
         : "Akses admin aktif. Pengaturan role hanya untuk SUPER ADMIN.");
     } catch (error) {
-      section.hidden = true;
-      nav.hidden = true;
-      showStatus(error.message, true);
+      // A failed admin API request must not look like a Supabase logout.
+      // Keep the panel available when the browser still has an authenticated session.
+      let session = lastKnownSession;
+      try {
+        const { data } = await client.auth.getSession();
+        session = data?.session || session;
+      } catch (_) {}
+
+      if (session?.user) {
+        section.hidden = false;
+        nav.hidden = false;
+        const controls = document.getElementById("xinAdminControls");
+        if (controls) controls.hidden = !superAdmin;
+        list.replaceChildren();
+        const note = document.createElement("p");
+        note.className = "xin-admin-empty";
+        note.textContent = "Sesi login masih aktif, tetapi data admin gagal dimuat. Tekan REFRESH untuk mencoba lagi.";
+        list.appendChild(note);
+        showStatus(error.message || "Gagal memuat data admin.", true);
+      } else {
+        section.hidden = true;
+        nav.hidden = true;
+        showStatus("Sesi login tidak ditemukan. Silakan login kembali.", true);
+      }
     }
   }
 
