@@ -1636,3 +1636,50 @@ body::before {
 .xin-back-tools{background:#10243a!important;color:#55eaff!important}
 @media(max-width:850px){.xin-tools-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:580px){.xin-tools-modal{padding:8px}.xin-tools-window{padding:16px;min-height:calc(100vh - 16px)}.xin-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.xin-tool-tile{padding:13px;min-height:108px}.xin-tool-tile strong{font-size:9px}.xin-tools-topbar{margin-bottom:18px}.xin-launch-card{padding:32px 18px}}
+
+
+/* MUSIC CONTROL UNDER LOGIN */
+.navbar .auth-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 7px;
+  margin-left: 12px;
+  min-width: 118px;
+}
+.navbar .auth-actions #authLoginBtn,
+.navbar .auth-actions #authLogoutBtn {
+  width: 100%;
+}
+.navbar .auth-actions #musicToggle {
+  width: 100%;
+  min-height: 30px;
+  padding: 7px 9px;
+  border: 1px solid #55eaff77;
+  border-radius: 7px;
+  background: rgba(7, 25, 42, .92);
+  color: #55eaff;
+  font: 700 9px Orbitron, sans-serif;
+  letter-spacing: .5px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+.navbar .auth-actions #musicToggle:hover,
+.navbar .auth-actions #musicToggle.is-playing {
+  background: #55eaff;
+  color: #07101b;
+  box-shadow: 0 0 14px #55eaff55;
+}
+@media (max-width: 650px) {
+  .navbar { height: auto; min-height: 90px; }
+  .navbar .auth-actions {
+    min-width: 96px;
+    margin: 8px 0 8px 8px;
+    gap: 5px;
+  }
+  .navbar .auth-actions #musicToggle {
+    font-size: 8px;
+    padding: 7px 5px;
+  }
+}
