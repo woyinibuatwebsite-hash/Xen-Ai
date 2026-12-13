@@ -85,6 +85,7 @@
       <a href="#xin-dashboard">DASHBOARD</a>
 <a href="#xin-community">COMMUNITY</a>
       <a href="#xin-admin" id="xinAdminNav" hidden>ADMIN</a>
+      <a href="#xin-code-studio">CODE STUDIO</a>
       <a href="#xin-tools-launch">XIN TOOLS</a>
     </nav>
 
@@ -322,6 +323,22 @@
     </div>
   </section>
 
+
+  <section class="section xin-code-section" id="xin-code-studio">
+    <div class="section-label">// ONLINE CODE PLAYGROUND</div>
+    <h2>XIN <span>CODE STUDIO.</span></h2>
+    <p class="xin-section-intro">Tulis HTML, CSS, dan JavaScript, jalankan, lalu perbaiki error dengan Xen AI.</p>
+    <div class="xin-code-shell">
+      <div class="xin-code-toolbar"><div><strong>✦ XIN CODE STUDIO</strong><small>HTML · CSS · JAVASCRIPT</small></div><div class="xin-code-actions"><button id="xinCodeRun" type="button">▶ RUN</button><button id="xinCodeFix" type="button">✦ FIX WITH XEN</button><button id="xinCodeReset" type="button">RESET</button></div></div>
+      <div class="xin-code-workspace">
+        <div class="xin-code-editors"><div class="xin-code-tabs"><button class="active" data-code-tab="html" type="button">HTML</button><button data-code-tab="css" type="button">CSS</button><button data-code-tab="js" type="button">JS</button></div>
+          <label class="xin-code-editor-label" id="xinCodeEditorLabel" for="xinCodeHtml">HTML EDITOR</label>
+          <textarea id="xinCodeHtml" class="xin-code-editor" spellcheck="false" aria-label="HTML editor"></textarea><textarea id="xinCodeCss" class="xin-code-editor" spellcheck="false" aria-label="CSS editor" hidden></textarea><textarea id="xinCodeJs" class="xin-code-editor" spellcheck="false" aria-label="JavaScript editor" hidden></textarea>
+          <div class="xin-code-hint">Ctrl + Enter untuk menjalankan kode.</div></div>
+        <div class="xin-code-preview-wrap"><div class="xin-code-pane-title"><span>LIVE PREVIEW</span><span id="xinCodeRunStatus">READY</span></div><iframe id="xinCodePreview" title="Code preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><div class="xin-code-console-head"><strong>CONSOLE</strong><button id="xinCodeClearConsole" type="button">CLEAR</button></div><pre id="xinCodeConsole" class="xin-code-console" aria-live="polite">Belum ada error. Jalankan kode untuk melihat hasilnya.</pre></div>
+      </div><div class="xin-code-footer"><span id="xinCodeMessage">Workspace siap digunakan.</span><button id="xinCodeExplain" type="button">EXPLAIN ERROR</button></div>
+    </div>
+  </section>
 
   <!-- XIN TOOLS LAUNCHER -->
   <section class="xin-tools-launcher" id="xin-tools-launch">
@@ -736,6 +753,7 @@
   <script src="script.js"></script>
   <script src="dashboard.js"></script>
   <script src="admin.js"></script>
+  <script src="code-studio.js"></script>
   <script src="tools.js"></script>
   <script src="language.js"></script>
   <script src="translate.js"></script>
