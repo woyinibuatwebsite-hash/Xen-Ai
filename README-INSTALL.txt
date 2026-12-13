@@ -20,3 +20,17 @@ Vercel environment variables required:
 
 After replacing the project files, deploy the project again on Vercel.
 Do not put API keys in frontend JavaScript files.
+
+XIN ADMIN PANEL:
+  Add this Vercel environment variable:
+    XIN_SUPER_ADMIN_EMAIL = the exact email address of the site owner's Supabase account
+
+  The admin API also requires these existing Supabase variables:
+    SUPABASE_URL
+    SUPABASE_ANON_KEY
+    SUPABASE_SERVICE_ROLE_KEY
+
+  Keep SUPABASE_SERVICE_ROLE_KEY private and server-side only.
+  After setting the variables, redeploy the Vercel project.
+  The configured owner email becomes the permanent SUPER ADMIN.
+  Only the SUPER ADMIN can promote or revoke other admin accounts.
