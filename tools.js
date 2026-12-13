@@ -1,107 +1,71 @@
 (() => {
-  "use strict";
-  const $ = id => document.getElementById(id);
-  const setStatus = (id, message, error = false) => {
-    const node = $(id);
-    if (node) {
-      node.textContent = message;
-      node.style.color = error ? "#ff8795" : "";
-    }
-  };
-  async function copyText(value, statusId) {
-    if (!value) return setStatus(statusId, "NOTHING TO COPY", true);
-    try {
-      await navigator.clipboard.writeText(value);
-      setStatus(statusId, "COPIED");
-    } catch {
-      setStatus(statusId, "COPY FAILED", true);
-    }
-  }
-
-  $("qrGenerate")?.addEventListener("click", () => {
-    const value = $("qrInput")?.value.trim();
-    const result = $("qrResult");
-    if (!result) return;
-    if (!value) {
-      result.textContent = "Enter text or a URL first.";
-      return;
-    }
-    const image = document.createElement("img");
-    image.alt = "Generated QR code";
-    image.loading = "lazy";
-    image.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(value);
-    image.onerror = () => { result.textContent = "QR service could not be reached. Try again."; };
-    result.replaceChildren(image);
-    const link = document.createElement("a");
-    link.href = image.src;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "OPEN QR IMAGE";
-    result.appendChild(link);
-  });
-
-  const textInput = $("textToolInput");
-  textInput?.addEventListener("input", () => {
-    const value = textInput.value;
-    const words = value.trim() ? value.trim().split(/\s+/u).length : 0;
-    if ($("textWordCount")) $("textWordCount").textContent = words + (words === 1 ? " word" : " words");
-    if ($("textCharCount")) $("textCharCount").textContent = value.length + " characters";
-  });
-  document.querySelectorAll("[data-case]").forEach(button => {
-    button.addEventListener("click", () => {
-      const value = textInput?.value || "";
-      const mode = button.dataset.case;
-      let converted = value;
-      if (mode === "upper") converted = value.toLocaleUpperCase();
-      if (mode === "lower") converted = value.toLocaleLowerCase();
-      if (mode === "title") converted = value.toLocaleLowerCase().replace(/(^|[.!?]\s+)(\p{L})/gu, (_, start, letter) => start + letter.toLocaleUpperCase());
-      if ($("textToolOutput")) $("textToolOutput").value = converted;
-    });
-  });
-  $("copyTextOutput")?.addEventListener("click", () => copyText($("textToolOutput")?.value || "", "textCharCount"));
-
-  function processJson(minify) {
-    const input = $("jsonInput")?.value || "";
-    try {
-      const parsed = JSON.parse(input);
-      $("jsonOutput").value = JSON.stringify(parsed, null, minify ? 0 : 2);
-      setStatus("jsonStatus", minify ? "JSON MINIFIED" : "VALID JSON");
-    } catch (error) {
-      $("jsonOutput").value = "";
-      setStatus("jsonStatus", "INVALID JSON: " + error.message, true);
-    }
-  }
-  $("jsonFormat")?.addEventListener("click", () => processJson(false));
-  $("jsonMinify")?.addEventListener("click", () => processJson(true));
-  $("copyJson")?.addEventListener("click", () => copyText($("jsonOutput")?.value || "", "jsonStatus"));
-
-  function encodeBase64(value) {
-    const bytes = new TextEncoder().encode(value);
-    let binary = "";
-    bytes.forEach(byte => { binary += String.fromCharCode(byte); });
-    return btoa(binary);
-  }
-  function decodeBase64(value) {
-    const binary = atob(value.replace(/\s+/g, ""));
-    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  }
-  $("base64Encode")?.addEventListener("click", () => {
-    try {
-      $("base64Output").value = encodeBase64($("base64Input").value);
-      setStatus("base64Status", "ENCODE COMPLETE");
-    } catch (error) {
-      setStatus("base64Status", error.message, true);
-    }
-  });
-  $("base64Decode")?.addEventListener("click", () => {
-    try {
-      $("base64Output").value = decodeBase64($("base64Input").value);
-      setStatus("base64Status", "DECODE COMPLETE");
-    } catch {
-      $("base64Output").value = "";
-      setStatus("base64Status", "INVALID BASE64 OR TEXT ENCODING", true);
-    }
-  });
-  $("copyBase64")?.addEventListener("click", () => copyText($("base64Output")?.value || "", "base64Status"));
+"use strict";
+const $=id=>document.getElementById(id);
+const modal=$("xinToolsModal"), grid=$("xinToolsGrid"), workspace=$("xinToolWorkspace"), active=$("xinToolActive");
+const tools=[
+["QR Code Generator","Create a QR code from text or a URL","▦","qr"],
+["Text Converter","Uppercase, lowercase and title case","Aa","case"],
+["JSON Formatter","Format, minify and validate JSON","{}","json"],
+["Base64 Converter","Encode and decode Base64 text","01","base64"],
+["Password Generator","Generate a random password","✳","password"],
+["URL Encoder / Decoder","Encode or decode URL components","↗","url"],
+["UUID Generator","Create a random UUID","⌗","uuid"],
+["Color Picker","Pick a color and copy HEX / RGB","◉","color"],
+["Markdown Previewer","Preview basic Markdown text","M↓","markdown"],
+["HTML Previewer","Preview HTML in a sandboxed frame","</>","html"],
+["CSS Formatter","Format CSS indentation","{ }","css"],
+["JavaScript Formatter","Basic JavaScript indentation","JS","js"],
+["Timestamp Converter","Convert Unix timestamp and date","◷","timestamp"],
+["Unit Converter","Convert common length and weight units","⇄","units"],
+["Word Counter","Count words, lines and characters","≡","words"],
+["Text Reverser","Reverse text characters","↶","reverse"],
+["Whitespace Cleaner","Trim lines and remove extra spaces","␠","spaces"],
+["Duplicate Line Remover","Remove repeated lines","≋","duplicates"],
+["Slug Generator","Create URL-friendly slugs","#","slug"],
+["Text Sorter","Sort lines alphabetically","↕","sort"]
+];
+function open(){modal.classList.add("active");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden"}
+function close(){modal.classList.remove("active");modal.setAttribute("aria-hidden","true");document.body.style.overflow=""}
+$("openXinTools")?.addEventListener("click",open);
+$("closeXinTools")?.addEventListener("click",close);
+modal?.addEventListener("click",e=>{if(e.target===modal)close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("active"))close()});
+function showGrid(){grid.hidden=false;workspace.hidden=true}
+$("backXinTools")?.addEventListener("click",showGrid);
+grid.innerHTML=tools.map((t,i)=>'<button class="xin-tool-tile" type="button" data-tool="'+t[3]+'"><span class="tile-icon">'+t[2]+'</span><strong>'+String(i+1).padStart(2,"0")+' / '+t[0].toUpperCase()+'</strong><small>'+t[1]+'</small></button>').join("");
+function renderTool(key){
+const tool=tools.find(t=>t[3]===key);if(!tool)return;
+grid.hidden=true;workspace.hidden=false;
+active.innerHTML='<h3>'+tool[0]+'</h3><p>'+tool[1]+'</p><div id="xinToolFields"></div><div id="xinToolActions"></div><div class="xin-result" id="xinToolResult" aria-live="polite">Ready.</div>';
+const fields=$("xinToolFields"),actions=$("xinToolActions"),result=$("xinToolResult");
+const input=(id,placeholder,area=true)=>{fields.innerHTML=area?'<textarea id="'+id+'" placeholder="'+placeholder+'"></textarea>':'<input id="'+id+'" placeholder="'+placeholder+'">';return $(id)};
+const button=(label,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",fn);actions.appendChild(b)};
+const val=id=>$(id)?.value||"";
+const output=v=>{result.textContent=String(v)};
+const copy=v=>navigator.clipboard?.writeText(String(v)).then(()=>output("Copied to clipboard.")).catch(()=>output("Clipboard unavailable."));
+const source=input("xinInput","Enter text here...");
+switch(key){
+case "qr": button("GENERATE QR",()=>{if(!val("xinInput").trim())return output("Enter text first.");const img=document.createElement("img");img.alt="QR code";img.width=190;img.style.cssText="display:block;margin:10px auto;background:white;padding:8px";img.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(val("xinInput"));result.replaceChildren(img)});break;
+case "case": ["UPPERCASE","lowercase","Title Case"].forEach((x,i)=>button(x,()=>output([val("xinInput").toUpperCase(),val("xinInput").toLowerCase(),val("xinInput").toLowerCase().replace(/\b\p{L}/gu,c=>c.toUpperCase())][i])));break;
+case "json": button("FORMAT",()=>{try{output(JSON.stringify(JSON.parse(val("xinInput")),null,2))}catch(e){output("Invalid JSON: "+e.message)}});button("MINIFY",()=>{try{output(JSON.stringify(JSON.parse(val("xinInput"))))}catch(e){output("Invalid JSON: "+e.message)}});break;
+case "base64": button("ENCODE",()=>{try{output(btoa(Array.from(new TextEncoder().encode(val("xinInput")),b=>String.fromCharCode(b)).join("")))}catch(e){output(e.message)}});button("DECODE",()=>{try{const bin=atob(val("xinInput").replace(/\s/g,""));output(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))))}catch(e){output("Invalid Base64")}});break;
+case "password": fields.innerHTML='<label>Length <input id="pwLength" type="number" min="8" max="64" value="16"></label><label><input id="pwSymbols" type="checkbox" checked> Include symbols</label>';button("GENERATE",()=>{const n=Math.max(8,Math.min(64,Number($("pwLength").value)||16));const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"+($("pwSymbols").checked?"!@#$%^&*()-_=+?":"");const bytes=crypto.getRandomValues(new Uint32Array(n));output(Array.from(bytes,x=>chars[x%chars.length]).join(""))});break;
+case "url": button("ENCODE",()=>output(encodeURIComponent(val("xinInput"))));button("DECODE",()=>{try{output(decodeURIComponent(val("xinInput")))}catch(e){output("Invalid URL encoding")}});break;
+case "uuid": button("GENERATE UUID",()=>output(crypto.randomUUID()));break;
+case "color": fields.innerHTML='<input id="colorPick" type="color" value="#55eaff"><input id="colorHex" value="#55eaff" readonly>';button("COPY HEX",()=>copy($("colorPick").value));$("colorPick").addEventListener("input",()=>{$("colorHex").value=$("colorPick").value;output("RGB: "+[1,3,5].map(i=>parseInt($("colorPick").value.slice(i,i+2),16)).join(", "))});break;
+case "markdown": button("PREVIEW TEXT",()=>{const escaped=val("xinInput").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");output(escaped.replace(/^### (.*)$/gm,"▸ $1").replace(/^## (.*)$/gm,"◆ $1").replace(/^# (.*)$/gm,"━━ $1").replace(/\*\*(.*?)\*\*/g,"$1").replace(/\*(.*?)\*/g,"$1"))});break;
+case "html": button("PREVIEW HTML",()=>{const frame=document.createElement("iframe");frame.setAttribute("sandbox","");frame.title="HTML preview";frame.style.cssText="width:100%;height:260px;background:white;border:0;border-radius:8px";frame.srcdoc=val("xinInput");result.replaceChildren(frame)});break;
+case "css": case "js": button("FORMAT",()=>{let s=val("xinInput").replace(/\s*([{};])\s*/g,"$1\n").split("\n").map(x=>x.trim()).filter(Boolean),level=0,out=[];s.forEach(line=>{if(line.startsWith("}"))level=Math.max(0,level-1);out.push("  ".repeat(level)+line);if(line.endsWith("{"))level++});output(out.join("\n"))});break;
+case "timestamp": button("CURRENT TIMESTAMP",()=>output(Math.floor(Date.now()/1000)));button("TO DATE",()=>{const n=Number(val("xinInput"));output(Number.isFinite(n)?new Date(n*(String(val("xinInput")).length<=10?1000:1)).toLocaleString():"Invalid timestamp")});break;
+case "units": fields.innerHTML='<input id="unitValue" type="number" placeholder="Value"><select id="unitType"><option value="m">Meters → Feet</option><option value="ft">Feet → Meters</option><option value="kg">Kilograms → Pounds</option><option value="lb">Pounds → Kilograms</option><option value="km">Kilometers → Miles</option><option value="mi">Miles → Kilometers</option></select>';button("CONVERT",()=>{const n=Number($("unitValue").value),t=$("unitType").value,f={m:3.28084,ft:1/3.28084,kg:2.20462,lb:1/2.20462,km:.621371,mi:1/.621371};output(Number.isFinite(n)?(n*f[t]).toFixed(4):"Enter a number")});break;
+case "words": button("COUNT",()=>{const s=val("xinInput"),w=s.trim()?s.trim().split(/\s+/).length:0;output("Words: "+w+"\nCharacters: "+s.length+"\nNo spaces: "+s.replace(/\s/g,"").length+"\nLines: "+(s? s.split(/\r?\n/).length:0))});break;
+case "reverse": button("REVERSE",()=>output(Array.from(val("xinInput")).reverse().join("")));break;
+case "spaces": button("CLEAN",()=>output(val("xinInput").split(/\r?\n/).map(x=>x.trim().replace(/\s+/g," ")).filter(Boolean).join("\n")));break;
+case "duplicates": button("REMOVE DUPLICATES",()=>output([...new Set(val("xinInput").split(/\r?\n/))].join("\n")));break;
+case "slug": button("GENERATE SLUG",()=>output(val("xinInput").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")));break;
+case "sort": button("SORT A–Z",()=>output(val("xinInput").split(/\r?\n/).sort((a,b)=>a.localeCompare(b)).join("\n")));button("SORT Z–A",()=>output(val("xinInput").split(/\r?\n/).sort((a,b)=>b.localeCompare(a)).join("\n")));break;
+}
+if(!["color","units","password"].includes(key))button("COPY RESULT",()=>copy(result.textContent));
+}
+grid.addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(b)renderTool(b.dataset.tool)});
 })();
