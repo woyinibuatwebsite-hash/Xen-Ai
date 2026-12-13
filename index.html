@@ -179,6 +179,33 @@
     </div>
   </section>
 
+
+  <!-- XIN ADMIN PANEL -->
+  <section class="section xin-admin-section" id="xin-admin" hidden>
+    <div class="section-label">// OWNER CONTROL CENTER</div>
+    <h2>XIN <span>ADMIN PANEL.</span></h2>
+    <p class="xin-section-intro">Manage trusted administrators for the Xin community.</p>
+    <div class="xin-admin-card">
+      <div class="xin-admin-heading">
+        <div><strong>ADMIN ACCESS</strong><small>Only authorized accounts can open this panel.</small></div>
+        <button id="xinAdminRefresh" type="button">↻ REFRESH</button>
+      </div>
+      <div id="xinAdminControls" hidden>
+        <form id="xinAdminForm" class="xin-admin-form">
+          <label for="xinAdminEmail">PROMOTE USER BY EMAIL</label>
+          <div class="xin-admin-input-row">
+            <input id="xinAdminEmail" type="email" placeholder="user@example.com" autocomplete="off" required>
+            <button id="xinAdminSubmit" type="submit">MAKE ADMIN ↗</button>
+          </div>
+          <p>Pengguna harus sudah membuat akun di website ini.</p>
+        </form>
+      </div>
+      <div class="xin-admin-list-heading"><strong>AUTHORIZED ADMINS</strong><span>ROLE MANAGEMENT</span></div>
+      <div id="xinAdminList" class="xin-admin-list"><p class="xin-admin-empty">Memuat daftar admin...</p></div>
+      <p id="xinAdminStatus" class="xin-admin-status" role="status">Memeriksa akses...</p>
+    </div>
+  </section>
+
   <!-- GAMES -->
   <section id="games" class="section">
     <div class="section-label">// MY FAVORITE GAMES</div>
@@ -678,6 +705,7 @@
   <!-- MAIN SCRIPTS -->
   <script src="script.js"></script>
   <script src="dashboard.js"></script>
+  <script src="admin.js"></script>
   <script src="tools.js"></script>
   <script src="language.js"></script>
   <script src="translate.js"></script>
