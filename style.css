@@ -1877,3 +1877,31 @@ body::before {
     grid-template-columns: 21px 1fr 21px 21px;
   }
 }
+
+
+/* XIN ADMIN PANEL */
+.xin-admin-card{max-width:850px;border:1px solid #55eaff33;border-radius:17px;background:linear-gradient(145deg,rgba(15,29,49,.97),rgba(7,14,26,.97));box-shadow:0 16px 45px #0004;overflow:hidden}
+.xin-admin-heading,.xin-admin-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 21px;border-bottom:1px solid #55eaff22;background:#0d1a2c}
+.xin-admin-heading strong,.xin-admin-list-heading strong{display:block;color:#eaf7ff;font:700 12px Orbitron,sans-serif}
+.xin-admin-heading small{display:block;margin-top:5px;color:#8fa4bd;font-size:11px}
+.xin-admin-heading button{padding:8px 11px;border:1px solid #55eaff55;border-radius:7px;background:#10243a;color:#55eaff;font:700 9px Orbitron,sans-serif;cursor:pointer}
+.xin-admin-form{padding:20px 21px;border-bottom:1px solid #55eaff22}
+.xin-admin-form label{display:block;margin-bottom:9px;color:#55eaff;font:700 9px Orbitron,sans-serif;letter-spacing:1.2px}
+.xin-admin-input-row{display:flex;gap:9px}
+.xin-admin-input-row input{flex:1;min-width:0;padding:12px;border:1px solid #55eaff44;border-radius:8px;background:#060f1d;color:#f0f8ff;font:14px Rajdhani,sans-serif;outline:none}
+.xin-admin-input-row button,.xin-admin-revoke{padding:11px 14px;border:1px solid #55eaff66;border-radius:8px;background:#0d4775;color:#fff;font:700 9px Orbitron,sans-serif;cursor:pointer}
+.xin-admin-input-row button:disabled,.xin-admin-revoke:disabled{opacity:.5;cursor:wait}
+.xin-admin-form>p{margin:8px 0 0;color:#8298b2;font-size:11px}
+.xin-admin-list-heading{padding-top:16px;padding-bottom:12px}
+.xin-admin-list-heading span{color:#55eaff;font:700 8px Orbitron,sans-serif;letter-spacing:1px}
+.xin-admin-list{display:grid;gap:8px;padding:14px 20px}
+.xin-admin-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #ffffff16;border-radius:9px;background:#0c1b2d}
+.xin-admin-info{min-width:0;display:grid;gap:4px}
+.xin-admin-info strong{color:#eaf7ff;font-size:13px;overflow-wrap:anywhere}
+.xin-admin-info small{color:#55eaff;font:700 9px Orbitron,sans-serif;letter-spacing:1px}
+.xin-admin-revoke{padding:8px 10px;background:#351c2a;border-color:#ff668855;color:#ff9bb0;flex-shrink:0}
+.xin-admin-empty{color:#8fa4bd;font-size:12px;padding:8px 0}
+.xin-admin-status{margin:0;padding:0 20px 17px;color:#8fa4bd;font-size:12px}
+.xin-admin-status.is-error{color:#ff8da4}
+[hidden]{display:none!important}
+@media(max-width:520px){.xin-admin-heading,.xin-admin-list-heading{padding:14px}.xin-admin-form{padding:15px}.xin-admin-list{padding:12px}.xin-admin-input-row{flex-direction:column}.xin-admin-input-row button{width:100%}}
