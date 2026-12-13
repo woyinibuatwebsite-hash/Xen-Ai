@@ -1,9 +1,19 @@
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   const apiKey = process.env.GROQ_API_KEY;
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
   if (!apiKey) return res.status(500).json({ error: "GROQ_API_KEY belum dipasang di Vercel." });
 
   try {
+    if (!supabaseUrl || !supabaseAnonKey) return res.status(500).json({ error: "Konfigurasi Supabase belum lengkap." });
+    const token = req.headers.authorization?.replace(/^Bearer\\s+/i, "");
+    if (!token) return res.status(401).json({ error: "Login diperlukan untuk memakai Xen AI Auto Fix." });
+    const authResponse = await fetch(supabaseUrl.replace(/\\/$/, "") + "/auth/v1/user", {
+      headers: { apikey: supabaseAnonKey, Authorization: "Bearer " + token }
+    });
+    if (!authResponse.ok) return res.status(401).json({ error: "Sesi login tidak valid. Login kembali." });
+
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
     const mode = body.mode === "explain" ? "explain" : "fix";
     const code = body.code || {};
