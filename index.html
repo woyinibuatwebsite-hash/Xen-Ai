@@ -700,17 +700,35 @@
       }
     });
 
-    client.auth.getSession().then(({ data, error }) => {
-      if (error) {
-        console.error("Session error:", error);
-        return;
-      }
-      updateAuthUI(data.session);
+    // Let Supabase finish restoring its persisted session before updating the UI.
+    // The auth event is the source of truth; prevent a slower getSession() response
+    // from overwriting a newer SIGNED_IN / INITIAL_SESSION event with stale data.
+    let authEventReceived = false;
+
+    const { data: authListener } = client.auth.onAuthStateChange((event, session) => {
+      authEventReceived = true;
+      updateAuthUI(session);
+      window.dispatchEvent(new CustomEvent("xin-auth-session", {
+        detail: { event, session }
+      }));
     });
 
-    client.auth.onAuthStateChange((_event, session) => {
-      updateAuthUI(session);
+    client.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        console.error("Session restore error:", error);
+        showMessage("Gagal memulihkan sesi: " + error.message);
+        return;
+      }
+
+      if (!authEventReceived) {
+        updateAuthUI(data?.session || null);
+      }
+    }).catch(error => {
+      console.error("Session restore failed:", error);
     });
+
+    // Keep the auth listener alive for the lifetime of this page.
+    window.xinAuthSubscription = authListener?.subscription || null;
   })();
   </script>
 
