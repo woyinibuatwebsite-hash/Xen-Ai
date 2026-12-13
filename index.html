@@ -63,48 +63,40 @@
   </video>
   <div class="overlay"></div>
 
-  <!-- BACKGROUND MUSIC: HIDDEN, TANPA PLAYER -->
-  <audio id="xinMusic" autoplay loop preload="auto">
+  <!-- BACKGROUND MUSIC -->
+  <audio id="xinMusic" loop preload="auto">
     <source src="assets/eeea-dia.mp3" type="audio/mpeg">
   </audio>
 
-  <!-- MUSIC AUTOPLAY -->
   <script>
     (() => {
       const music = document.getElementById("xinMusic");
-      if (!music) return;
-
+      const toggle = document.getElementById("musicToggle");
+      if (!music || !toggle) return;
       music.volume = 0.5;
 
-      let started = false;
-
-      async function startMusic() {
-        if (started) return;
-
-        try {
-          await music.play();
-          started = true;
-          removeListeners();
-        } catch (error) {
-          // Browser mungkin memblokir autoplay sampai ada interaksi.
+      toggle.addEventListener("click", async () => {
+        if (music.paused) {
+          try {
+            await music.play();
+            toggle.textContent = "Ⅱ PAUSE MUSIC";
+            toggle.setAttribute("aria-label", "Pause background music");
+            toggle.classList.add("is-playing");
+          } catch (error) {
+            toggle.textContent = "▶ PLAY MUSIC";
+          }
+        } else {
+          music.pause();
+          toggle.textContent = "▶ PLAY MUSIC";
+          toggle.setAttribute("aria-label", "Play background music");
+          toggle.classList.remove("is-playing");
         }
-      }
+      });
 
-      function removeListeners() {
-        document.removeEventListener("pointerdown", startMusic);
-        document.removeEventListener("touchstart", startMusic);
-        document.removeEventListener("keydown", startMusic);
-        document.removeEventListener("click", startMusic);
-      }
-
-      startMusic();
-
-      window.addEventListener("load", startMusic, { once: true });
-
-      document.addEventListener("pointerdown", startMusic, { passive: true });
-      document.addEventListener("touchstart", startMusic, { passive: true });
-      document.addEventListener("keydown", startMusic);
-      document.addEventListener("click", startMusic);
+      music.addEventListener("ended", () => {
+        toggle.textContent = "▶ PLAY MUSIC";
+        toggle.classList.remove("is-playing");
+      });
     })();
   </script>
 
@@ -127,6 +119,7 @@
       <span id="authUserEmail" hidden></span>
       <button id="authLoginBtn" type="button">LOGIN</button>
       <button id="authLogoutBtn" type="button" hidden>LOGOUT</button>
+      <button id="musicToggle" class="music-toggle" type="button" aria-label="Play background music">▶ PLAY MUSIC</button>
     </div>
   </header>
 
