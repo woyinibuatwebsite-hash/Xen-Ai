@@ -1733,3 +1733,76 @@ body::before {
     font-size: 7px;
   }
 }
+
+
+/* XIN DASHBOARD / PROFILE / COMMUNITY / NOTIFICATIONS */
+.xin-notify-button{position:relative!important;width:38px;min-width:38px;height:36px;padding:0!important;font-size:20px!important}
+.xin-notify-button span{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:1px 4px;border-radius:20px;background:#ff4e79;color:#fff;font:700 9px Rajdhani,sans-serif;display:grid;place-items:center}
+.xin-notify-button span[hidden]{display:none}
+.xin-notify-panel{display:none;position:fixed;z-index:100001;top:92px;right:24px;width:min(360px,calc(100vw - 24px));max-height:70vh;overflow:auto;padding:18px;border:1px solid #55eaff55;border-radius:15px;background:rgba(7,16,30,.98);box-shadow:0 20px 60px #0009,0 0 25px #55eaff18}
+.xin-notify-panel.active{display:block}
+.xin-notify-head,.xin-weather-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.xin-notify-head h3{margin:5px 0 12px;color:#eefaff;font:700 15px Orbitron,sans-serif}
+.xin-notify-head button,.xin-weather-top button{border:1px solid #55eaff55;border-radius:7px;background:#10243a;color:#55eaff;padding:7px 10px;cursor:pointer}
+.xin-notify-list{display:grid;gap:8px}
+.xin-notice{display:grid;gap:4px;width:100%;padding:11px;text-align:left;border:1px solid #ffffff14;border-radius:9px;background:#0d1b2e;color:#dcecff;cursor:pointer}
+.xin-notice.unread{border-color:#55eaff77;background:#10253a}
+.xin-notice strong{font-size:12px;color:#55eaff}
+.xin-notice span{font-size:12px;overflow-wrap:anywhere}
+.xin-notice small{color:#8196b2;font-size:10px}
+.xin-empty{color:#8fa4bd;font-size:13px;padding:12px}
+.xin-section-intro{color:#91a2b9;margin:-5px 0 28px}
+.xin-dashboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.xin-dash-card{min-width:0;padding:23px;border:1px solid #55eaff30;border-radius:17px;background:linear-gradient(145deg,rgba(15,29,49,.96),rgba(7,14,26,.96));box-shadow:0 16px 45px #0004}
+.xin-card-label{display:block;color:#55eaff;font:700 9px Orbitron,sans-serif;letter-spacing:2px;margin-bottom:14px}
+.xin-dash-card>strong{display:block;color:#f1f8ff;font:700 clamp(24px,4vw,37px) Orbitron,sans-serif;overflow-wrap:anywhere}
+.xin-dash-card p{color:#9aacc3;margin:9px 0 0;font-size:13px}
+.xin-dash-card small{display:block;color:#9aacc3;margin-top:9px;line-height:1.5}
+.xin-status-card>strong{font-size:15px;display:flex;align-items:center;gap:8px}
+.xin-status-card>strong i{width:8px;height:8px;border-radius:50%;background:#48e5a2;box-shadow:0 0 12px #48e5a2;display:inline-block}
+.xin-weather-top .xin-card-label{margin:0}
+.xin-weather-top button{font-size:18px;padding:2px 9px}
+.xin-profile-layout{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:18px;max-width:900px}
+.xin-profile-preview,.xin-profile-form,.xin-community-card{border:1px solid #55eaff33;border-radius:17px;background:linear-gradient(145deg,rgba(15,29,49,.96),rgba(7,14,26,.96));box-shadow:0 16px 45px #0004}
+.xin-profile-preview{padding:28px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.xin-profile-avatar{width:100px;height:100px;border-radius:50%;display:grid;place-items:center;margin-bottom:15px;border:2px solid #55eaff;background:linear-gradient(135deg,#0e4770,#12243d);color:#55eaff;font:800 28px Orbitron,sans-serif;background-size:cover;background-position:center}
+.xin-profile-avatar.has-image{color:transparent}
+.xin-profile-preview h3{color:#f0f8ff;font:700 17px Orbitron,sans-serif;margin:4px 0 8px;overflow-wrap:anywhere}
+.xin-profile-preview p{color:#9aacc3;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.xin-profile-preview small{color:#66819e;font-size:11px;overflow-wrap:anywhere}
+.xin-profile-form{padding:25px;display:grid;gap:9px}
+.xin-profile-form label{color:#55eaff;font:700 9px Orbitron,sans-serif;letter-spacing:1.3px;margin-top:5px}
+.xin-profile-form input,.xin-profile-form textarea,.xin-community-form input{width:100%;min-width:0;padding:12px 13px;border:1px solid #55eaff33;border-radius:9px;background:#060f1d;color:#f0f8ff;font:14px Rajdhani,sans-serif;outline:none}
+.xin-profile-form textarea{min-height:90px;resize:vertical}
+.xin-profile-form input:focus,.xin-profile-form textarea:focus,.xin-community-form input:focus{border-color:#55eaffaa;box-shadow:0 0 0 3px #55eaff12}
+.xin-profile-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:7px}
+.xin-profile-actions button,.xin-community-form button{padding:11px 15px;border:1px solid #55eaff66;border-radius:8px;background:#0d4775;color:#fff;font:700 10px Orbitron,sans-serif;cursor:pointer}
+.xin-profile-actions button[type=button]{background:#102033;color:#55eaff}
+.xin-profile-actions button:disabled,.xin-community-form button:disabled{opacity:.55;cursor:wait}
+#xinProfileStatus,.xin-community-hint{min-height:17px;color:#8fa4bd;font-size:12px;margin:5px 0 0}
+.xin-community-card{max-width:850px;overflow:hidden}
+.xin-community-top{display:flex;align-items:center;justify-content:space-between;padding:17px 20px;border-bottom:1px solid #55eaff22;background:#0d1a2c}
+.xin-community-top strong{display:block;color:#eaf7ff;font:700 12px Orbitron,sans-serif}
+.xin-community-top small{display:block;color:#8fa4bd;font-size:11px;margin-top:5px}
+.xin-live-pill{color:#53e5a5;font:700 9px Orbitron,sans-serif}
+.xin-community-messages{height:330px;overflow:auto;padding:17px;display:flex;flex-direction:column;gap:10px}
+.xin-community-message{align-self:flex-start;max-width:82%;padding:11px 13px;border:1px solid #ffffff15;border-radius:12px 12px 12px 3px;background:#102139}
+.xin-community-message.mine{align-self:flex-end;border-color:#55eaff55;background:#0c3047;border-radius:12px 12px 3px 12px}
+.xin-community-message strong{color:#55eaff;font-size:11px}
+.xin-community-message p{margin:5px 0;color:#edf7ff;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.xin-community-message small{color:#8298b2;font-size:10px}
+.xin-community-form{display:flex;gap:9px;padding:13px 16px;border-top:1px solid #55eaff22}
+.xin-community-form button{flex-shrink:0}
+.xin-community-hint{padding:0 17px 13px}
+@media(max-width:760px){
+  .xin-dashboard-grid{grid-template-columns:1fr}
+  .xin-profile-layout{grid-template-columns:1fr}
+  .xin-profile-preview{padding:22px}
+  .xin-notify-panel{top:82px;right:12px}
+}
+@media(max-width:480px){
+  .xin-community-form{padding:10px;gap:6px}
+  .xin-community-form input{font-size:13px;padding:11px}
+  .xin-community-form button{padding:10px;font-size:9px}
+  .xin-community-messages{height:300px;padding:12px}
+}
