@@ -1,0 +1,142 @@
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const editors = { html: $("xinCodeHtml"), css: $("xinCodeCss"), js: $("xinCodeJs") };
+  const preview = $("xinCodePreview");
+  const consoleBox = $("xinCodeConsole");
+  if (!preview || !editors.html || !editors.css || !editors.js) return;
+
+  const starter = {
+    html: '<main class="card">\n  <h1>Hello, Xin!</h1>\n  <p>Selamat datang di XIN Code Studio.</p>\n  <button id="helloBtn">Click me</button>\n</main>',
+    css: 'body {\n  min-height: 100vh;\n  display: grid;\n  place-items: center;\n  margin: 0;\n  background: #101827;\n  font-family: Arial, sans-serif;\n}\n.card {\n  padding: 32px;\n  border-radius: 18px;\n  background: white;\n  color: #142033;\n  text-align: center;\n}\nbutton { padding: 10px 16px; cursor: pointer; }',
+    js: 'document.getElementById("helloBtn").addEventListener("click", () => {\n  alert("XIN Code Studio aktif!");\n});'
+  };
+  let active = "html";
+  let lastError = "";
+  let lastRun = 0;
+  const status = $("xinCodeRunStatus");
+  const message = $("xinCodeMessage");
+  const fixButton = $("xinCodeFix");
+  const explainButton = $("xinCodeExplain");
+
+  function setMessage(text) { if (message) message.textContent = text; }
+  function setConsole(text, isError = false) {
+    consoleBox.textContent = text;
+    consoleBox.classList.toggle("has-error", isError);
+  }
+  function currentCode() {
+    return { html: editors.html.value, css: editors.css.value, js: editors.js.value };
+  }
+  function switchTab(tab) {
+    active = tab;
+    Object.entries(editors).forEach(([key, editor]) => { editor.hidden = key !== tab; });
+    document.querySelectorAll("[data-code-tab]").forEach(button => button.classList.toggle("active", button.dataset.codeTab === tab));
+    $("xinCodeEditorLabel").textContent = tab.toUpperCase() + " EDITOR";
+    editors[tab].focus();
+  }
+  document.querySelectorAll("[data-code-tab]").forEach(button => button.addEventListener("click", () => switchTab(button.dataset.codeTab)));
+
+  function runCode() {
+    const code = currentCode();
+    const id = ++lastRun;
+    lastError = "";
+    setConsole("Menjalankan kode...", false);
+    if (status) status.textContent = "RUNNING";
+    const safeHtml = code.html.replace(/<\/script/gi, "<\\/script");
+    const safeJs = code.js.replace(/<\/script/gi, "<\\/script");
+    const srcdoc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Arial,sans-serif;padding:12px} ${code.css.replace(/<\/style/gi, "<\\/style")}</style></head><body>${safeHtml}
+<script>
+(() => {
+  const runId = ${id};
+  const send = (type, detail) => parent.postMessage({ source: "xin-code-studio", runId, type, detail: String(detail || "") }, "*");
+  const originalError = console.error.bind(console);
+  console.error = (...args) => { originalError(...args); send("error", args.join(" ")); };
+  window.addEventListener("error", event => send("error", event.message + (event.filename ? " (" + event.filename + ":" + event.lineno + ")" : "")));
+  window.addEventListener("unhandledrejection", event => send("error", event.reason?.message || event.reason || "Unhandled promise rejection"));
+  send("ready", "Preview berjalan.");
+})();
+<\/script>
+<script>${safeJs}</script></body></html>`;
+    preview.srcdoc = srcdoc;
+  }
+
+  window.addEventListener("message", event => {
+    if (event.source !== preview.contentWindow || event.data?.source !== "xin-code-studio" || event.data.runId !== lastRun) return;
+    if (event.data.type === "error") {
+      lastError = event.data.detail || "Terjadi error JavaScript.";
+      setConsole("✕ " + lastError, true);
+      if (status) status.textContent = "ERROR";
+      setMessage("Ada error. Klik FIX WITH XEN untuk mencoba memperbaikinya.");
+    } else if (event.data.type === "ready" && !lastError) {
+      setConsole("✓ " + event.data.detail);
+      if (status) status.textContent = "SUCCESS";
+      setMessage("Kode berhasil dijalankan.");
+    }
+  });
+
+  async function askXen(mode) {
+    const code = currentCode();
+    if (!lastError && mode === "fix") {
+      setMessage("Belum ada error. Jalankan kode terlebih dahulu.");
+      return;
+    }
+    const button = mode === "fix" ? fixButton : explainButton;
+    button.disabled = true;
+    button.textContent = mode === "fix" ? "FIXING..." : "THINKING...";
+    setMessage("Mengirim kode dan detail error ke Xen AI...");
+    try {
+      const response = await fetch("/api/fix", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode, code, error: lastError || "Tidak ada error yang tertangkap. Periksa kode dan jelaskan potensi masalahnya." })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Xen AI gagal memproses kode.");
+      if (mode === "fix") {
+        const fixed = data.code;
+        if (!fixed || typeof fixed.html !== "string" || typeof fixed.css !== "string" || typeof fixed.js !== "string") throw new Error("Format hasil perbaikan tidak valid.");
+        editors.html.value = fixed.html;
+        editors.css.value = fixed.css;
+        editors.js.value = fixed.js;
+        lastError = "";
+        switchTab("html");
+        setMessage("Kode diperbaiki oleh Xen AI. Klik RUN untuk menguji hasilnya.");
+        setConsole("Perbaikan diterapkan. Jalankan ulang untuk memeriksa hasil.");
+      } else {
+        setMessage(data.explanation || "Tidak ada penjelasan yang diterima.");
+        setConsole(data.explanation || "Tidak ada penjelasan yang diterima.");
+      }
+    } catch (error) {
+      setMessage("Xen AI: " + error.message);
+      setConsole("✕ " + error.message, true);
+    } finally {
+      button.disabled = false;
+      button.textContent = mode === "fix" ? "✦ FIX WITH XEN" : "EXPLAIN ERROR";
+    }
+  }
+
+  $("xinCodeRun").addEventListener("click", runCode);
+  fixButton.addEventListener("click", () => askXen("fix"));
+  explainButton.addEventListener("click", () => askXen("explain"));
+  $("xinCodeReset").addEventListener("click", () => {
+    Object.keys(starter).forEach(key => editors[key].value = starter[key]);
+    lastError = "";
+    switchTab("html");
+    setConsole("Workspace direset ke contoh awal.");
+    setMessage("Kode contoh berhasil dipulihkan.");
+    if (status) status.textContent = "READY";
+    runCode();
+  });
+  $("xinCodeClearConsole").addEventListener("click", () => setConsole("Console dibersihkan."));
+  Object.values(editors).forEach(editor => editor.addEventListener("keydown", event => {
+    if (event.ctrlKey && event.key === "Enter") { event.preventDefault(); runCode(); }
+    if (event.key === "Tab") {
+      event.preventDefault();
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      editor.setRangeText("  ", start, end, "end");
+    }
+  }));
+  Object.keys(starter).forEach(key => editors[key].value = starter[key]);
+  runCode();
+})();
