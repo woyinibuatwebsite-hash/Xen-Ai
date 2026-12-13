@@ -120,7 +120,7 @@
       <a href="#about">ABOUT</a>
       <a href="#games">GAMES</a>
       <a href="#ai">XEN AI</a>
-      <a href="#xin-tools">XIN TOOLS</a>
+      <a href="#xin-tools-launch">XIN TOOLS</a>
     </nav>
 
     <div class="auth-actions">
@@ -295,67 +295,29 @@
   </section>
 
 
-  <!-- XIN TOOLS -->
-  <section class="xin-tools-section" id="xin-tools">
-    <div class="tools-heading">
-      <div class="section-label">// DIGITAL WORKSPACE</div>
-      <h2>XIN <span>TOOLS.</span></h2>
-      <p>Small utilities, ready whenever you need them.</p>
-    </div>
-
-    <div class="tools-grid">
-      <article class="tool-card tool-qr">
-        <div class="tool-card-top"><span class="tool-icon">▦</span><span class="tool-index">01 / GENERATOR</span></div>
-        <h3>QR CODE GENERATOR</h3>
-        <p>Turn a link or text into a scannable QR code.</p>
-        <label for="qrInput">TEXT OR URL</label>
-        <input id="qrInput" class="tool-input" type="text" placeholder="https://example.com" maxlength="1000">
-        <button id="qrGenerate" class="tool-button" type="button">GENERATE QR</button>
-        <div class="qr-result" id="qrResult" aria-live="polite"><span>Your QR code will appear here.</span></div>
-      </article>
-
-      <article class="tool-card">
-        <div class="tool-card-top"><span class="tool-icon">Aa</span><span class="tool-index">02 / TEXT</span></div>
-        <h3>TEXT CONVERTER</h3>
-        <p>Change text case or count words and characters.</p>
-        <textarea id="textToolInput" class="tool-textarea" rows="4" placeholder="Type or paste your text..."></textarea>
-        <div class="text-stats"><span id="textWordCount">0 words</span><span id="textCharCount">0 characters</span></div>
-        <div class="tool-actions">
-          <button class="tool-button text-action" data-case="upper" type="button">UPPER</button>
-          <button class="tool-button text-action" data-case="lower" type="button">lower</button>
-          <button class="tool-button text-action" data-case="title" type="button">Title</button>
-        </div>
-        <textarea id="textToolOutput" class="tool-textarea tool-output" rows="3" placeholder="Converted text..." readonly></textarea>
-        <button id="copyTextOutput" class="tool-button tool-button-ghost" type="button">COPY RESULT</button>
-      </article>
-
-      <article class="tool-card">
-        <div class="tool-card-top"><span class="tool-icon">{ }</span><span class="tool-index">03 / DEVELOPER</span></div>
-        <h3>JSON FORMATTER</h3>
-        <p>Format or minify JSON data with validation.</p>
-        <textarea id="jsonInput" class="tool-textarea" rows="5" spellcheck="false" placeholder='{"name":"Xin","project":"Xen AI"}'></textarea>
-        <div class="tool-actions">
-          <button id="jsonFormat" class="tool-button" type="button">FORMAT</button>
-          <button id="jsonMinify" class="tool-button tool-button-ghost" type="button">MINIFY</button>
-        </div>
-        <textarea id="jsonOutput" class="tool-textarea tool-output" rows="4" spellcheck="false" placeholder="Formatted JSON..." readonly></textarea>
-        <div class="tool-bottom-row"><span id="jsonStatus" class="tool-status" aria-live="polite">READY</span><button id="copyJson" class="tool-link-button" type="button">COPY</button></div>
-      </article>
-
-      <article class="tool-card">
-        <div class="tool-card-top"><span class="tool-icon">01</span><span class="tool-index">04 / ENCODER</span></div>
-        <h3>BASE64 CONVERTER</h3>
-        <p>Encode text to Base64 or decode a Base64 string.</p>
-        <textarea id="base64Input" class="tool-textarea" rows="4" placeholder="Enter text..."></textarea>
-        <div class="tool-actions">
-          <button id="base64Encode" class="tool-button" type="button">ENCODE</button>
-          <button id="base64Decode" class="tool-button tool-button-ghost" type="button">DECODE</button>
-        </div>
-        <textarea id="base64Output" class="tool-textarea tool-output" rows="4" placeholder="Result..." readonly></textarea>
-        <div class="tool-bottom-row"><span id="base64Status" class="tool-status" aria-live="polite">READY</span><button id="copyBase64" class="tool-link-button" type="button">COPY</button></div>
-      </article>
+  <!-- XIN TOOLS LAUNCHER -->
+  <section class="xin-tools-launcher" id="xin-tools-launch">
+    <div class="xin-launch-card">
+      <span class="section-label">// DIGITAL WORKSPACE</span>
+      <h2>NEED A <span>TOOL?</span></h2>
+      <p>20 mini tools in one place. Open the toolbox whenever you need it.</p>
+      <button class="xin-open-tools" id="openXinTools" type="button">✦ OPEN XIN TOOLS <span>20 TOOLS ↗</span></button>
     </div>
   </section>
+
+  <div class="xin-tools-modal" id="xinToolsModal" aria-hidden="true">
+    <div class="xin-tools-window" role="dialog" aria-modal="true" aria-labelledby="xinToolsTitle">
+      <div class="xin-tools-topbar">
+        <div><span class="section-label">// XIN DIGITAL WORKSPACE</span><h2 id="xinToolsTitle">XIN <span>TOOLS.</span></h2><p>Choose a tool to open its workspace.</p></div>
+        <button id="closeXinTools" class="xin-tools-close" type="button" aria-label="Close tools">×</button>
+      </div>
+      <div class="xin-tools-grid" id="xinToolsGrid"></div>
+      <div class="xin-tool-workspace" id="xinToolWorkspace" hidden>
+        <button class="xin-back-tools" id="backXinTools" type="button">← ALL TOOLS</button>
+        <div id="xinToolActive"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- GLOBAL LANGUAGE -->
   <section class="language-section" id="language">
