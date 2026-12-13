@@ -1905,3 +1905,18 @@ body::before {
 .xin-admin-status.is-error{color:#ff8da4}
 [hidden]{display:none!important}
 @media(max-width:520px){.xin-admin-heading,.xin-admin-list-heading{padding:14px}.xin-admin-form{padding:15px}.xin-admin-list{padding:12px}.xin-admin-input-row{flex-direction:column}.xin-admin-input-row button{width:100%}}
+
+/* XIN CODE STUDIO */
+.xin-code-shell{max-width:1150px;margin:30px auto 0;border:1px solid #55eaff3d;border-radius:16px;overflow:hidden;background:rgba(7,15,29,.97);box-shadow:0 18px 55px #0006}
+.xin-code-toolbar,.xin-code-pane-title,.xin-code-console-head,.xin-code-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 17px;background:#0e1c30;border-bottom:1px solid #55eaff22}
+.xin-code-toolbar strong{display:block;color:#eafaff;font:700 11px Orbitron,sans-serif}.xin-code-toolbar small{display:block;margin-top:5px;color:#7993ad;font-size:10px}
+.xin-code-actions{display:flex;gap:7px;flex-wrap:wrap}.xin-code-actions button,.xin-code-footer button,.xin-code-console-head button{padding:9px 12px;border:1px solid #55eaff55;border-radius:7px;background:#102b43;color:#55eaff;font:700 9px Orbitron,sans-serif;cursor:pointer}
+.xin-code-actions #xinCodeRun{background:#087c9e;color:white}.xin-code-actions #xinCodeFix{background:#123b53;color:#8df3ff}.xin-code-actions button:disabled,.xin-code-footer button:disabled{opacity:.5;cursor:wait}
+.xin-code-workspace{display:grid;grid-template-columns:1fr 1fr;min-height:520px}.xin-code-editors,.xin-code-preview-wrap{min-width:0;display:flex;flex-direction:column}.xin-code-editors{border-right:1px solid #55eaff22}
+.xin-code-tabs{display:flex;gap:5px;padding:10px 12px;background:#091525;border-bottom:1px solid #ffffff12}.xin-code-tabs button{padding:8px 13px;border:0;border-radius:6px;background:transparent;color:#829ab3;font:700 10px Orbitron,sans-serif;cursor:pointer}.xin-code-tabs button.active{background:#12344d;color:#55eaff}
+.xin-code-editor-label{padding:10px 14px 0;color:#55eaff;font:700 9px Orbitron,sans-serif;letter-spacing:1px}.xin-code-editor{display:block;width:100%;height:390px;resize:vertical;padding:14px;border:0;outline:0;background:#07101d;color:#d6f4ff;font:13px/1.65 Consolas,Monaco,monospace;tab-size:2;white-space:pre;overflow:auto}
+.xin-code-hint{padding:9px 13px;color:#6e88a3;background:#07101d;font-size:11px}.xin-code-pane-title{padding:12px 14px;color:#55eaff;font:700 9px Orbitron,sans-serif}.xin-code-pane-title span:last-child{color:#8ba4bd}
+#xinCodePreview{width:100%;height:390px;border:0;background:#fff}.xin-code-console-head{padding:10px 13px;border-top:1px solid #55eaff22;border-bottom:0}.xin-code-console-head strong{color:#55eaff;font:700 9px Orbitron,sans-serif}.xin-code-console-head button{padding:5px 8px;font-size:8px}
+.xin-code-console{min-height:70px;max-height:115px;overflow:auto;padding:10px 13px;background:#050b14;color:#a9c4d8;font:11px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.xin-code-console.has-error{color:#ff9cab}
+.xin-code-footer{border-top:1px solid #55eaff22;border-bottom:0;color:#8fa7bd;font-size:12px}.xin-code-footer button{background:#10243a}
+@media(max-width:760px){.xin-code-workspace{grid-template-columns:1fr}.xin-code-editors{border-right:0;border-bottom:1px solid #55eaff33}.xin-code-editor{height:300px}#xinCodePreview{height:320px}.xin-code-toolbar{align-items:flex-start;flex-direction:column}.xin-code-actions{width:100%}.xin-code-actions button{flex:1}.xin-code-footer{align-items:flex-start;flex-direction:column}}
