@@ -100,30 +100,15 @@
         ? "SUPER ADMIN aktif. Lu bisa mengatur admin lain."
         : "Akses admin aktif. Pengaturan role hanya untuk SUPER ADMIN.");
     } catch (error) {
-      // A failed admin API request must not look like a Supabase logout.
-      // Keep the panel available when the browser still has an authenticated session.
-      let session = lastKnownSession;
-      try {
-        const { data } = await client.auth.getSession();
-        session = data?.session || session;
-      } catch (_) {}
-
-      if (session?.user) {
-        section.hidden = false;
-        nav.hidden = false;
-        const controls = document.getElementById("xinAdminControls");
-        if (controls) controls.hidden = !superAdmin;
-        list.replaceChildren();
-        const note = document.createElement("p");
-        note.className = "xin-admin-empty";
-        note.textContent = "Sesi login masih aktif, tetapi data admin gagal dimuat. Tekan REFRESH untuk mencoba lagi.";
-        list.appendChild(note);
-        showStatus(error.message || "Gagal memuat data admin.", true);
-      } else {
-        section.hidden = true;
-        nav.hidden = true;
-        showStatus("Sesi login tidak ditemukan. Silakan login kembali.", true);
-      }
+      // Never expose the admin panel based on a cached/stale session.
+      // The panel and its navigation are shown only after /api/admin confirms
+      // that the current session belongs to an authorized administrator.
+      section.hidden = true;
+      nav.hidden = true;
+      const controls = document.getElementById("xinAdminControls");
+      if (controls) controls.hidden = true;
+      list.replaceChildren();
+      showStatus(error.message || "Gagal memverifikasi akses admin.", true);
     }
   }
 
