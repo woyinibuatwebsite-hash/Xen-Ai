@@ -542,7 +542,9 @@
       SUPABASE_ANON_KEY,
       {
         auth: {
-          // Keep the same default Supabase storage key so existing sessions remain usable.
+          // Keep one stable browser storage key across refreshes and deployments.
+          // This is Supabase's default key for the current project, made explicit.
+          storageKey: "sb-pzhexeuukfrighqclwgx-auth-token",
           persistSession: true,
           autoRefreshToken: true,
           detectSessionInUrl: true,
