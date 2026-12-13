@@ -539,7 +539,16 @@
     const SUPABASE_ANON_KEY = "sb_publishable_t_7yyQIsxcmeM8UH71pAKg_mNA5naaB";
     window.supabaseClient = window.supabase.createClient(
       SUPABASE_URL,
-      SUPABASE_ANON_KEY
+      SUPABASE_ANON_KEY,
+      {
+        auth: {
+          // Keep the same default Supabase storage key so existing sessions remain usable.
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          storage: window.localStorage
+        }
+      }
     );
   </script>
 
