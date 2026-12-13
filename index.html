@@ -82,10 +82,13 @@
       <a href="#about">ABOUT</a>
       <a href="#games">GAMES</a>
       <a href="#ai">XEN AI</a>
+      <a href="#xin-dashboard">DASHBOARD</a>
+      <a href="#xin-community">COMMUNITY</a>
       <a href="#xin-tools-launch">XIN TOOLS</a>
     </nav>
 
     <div class="auth-actions">
+      <button id="xinNotifyButton" class="xin-notify-button" type="button" aria-label="Open notifications">♢<span id="xinNotifyBadge" hidden>0</span></button>
       <span id="authUserEmail" hidden></span>
       <button id="authLoginBtn" type="button">LOGIN</button>
       <button id="authLogoutBtn" type="button" hidden>LOGOUT</button>
@@ -97,6 +100,11 @@
       </div>
     </div>
   </header>
+
+  <aside class="xin-notify-panel" id="xinNotifyPanel" aria-label="Notification center">
+    <div class="xin-notify-head"><div><span class="section-label">// ACTIVITY</span><h3>NOTIFICATIONS</h3></div><button id="xinClearNotices" type="button">CLEAR</button></div>
+    <div id="xinNotifyList" class="xin-notify-list"></div>
+  </aside>
 
   <!-- AUTH MODAL -->
   <div class="auth-modal" id="authModal">
@@ -144,6 +152,44 @@
         <h3>HELLO, I'M XIN</h3>
         <p>Saya adalah seseorang yang tertarik dengan dunia teknologi, game, dan hal-hal kreatif. Website ini merupakan tempat sederhana untuk memperkenalkan diri saya.</p>
       </div>
+    </div>
+  </section>
+
+  <!-- XIN DASHBOARD -->
+  <section class="section xin-dashboard-section" id="xin-dashboard">
+    <div class="section-label">// PERSONAL CONTROL CENTER</div>
+    <h2>XIN <span>DASHBOARD.</span></h2>
+    <p class="xin-section-intro">Your personal space, live at a glance.</p>
+    <div class="xin-dashboard-grid">
+      <article class="xin-dash-card xin-clock-card"><span class="xin-card-label">LOCAL TIME</span><strong id="xinClock">--:--:--</strong><p id="xinDate">Memuat tanggal...</p></article>
+      <article class="xin-dash-card xin-weather-card"><div class="xin-weather-top"><span class="xin-card-label">WEATHER</span><button id="xinWeatherRefresh" type="button" aria-label="Refresh weather">↻</button></div><strong id="xinWeatherTemp">--°C</strong><p id="xinWeatherPlace">Mencari lokasi...</p><small id="xinWeatherDesc">Memuat cuaca terkini...</small></article>
+      <article class="xin-dash-card xin-status-card"><span class="xin-card-label">SYSTEM STATUS</span><strong><i></i> ALL SYSTEMS READY</strong><p>Xen AI · Xin Tools · Supabase</p></article>
+    </div>
+  </section>
+
+  <!-- XIN PROFILE -->
+  <section class="section xin-profile-section" id="xin-profile">
+    <div class="section-label">// YOUR ACCOUNT</div><h2>XIN <span>PROFILE.</span></h2>
+    <div class="xin-profile-layout">
+      <article class="xin-profile-preview"><div id="xinProfileAvatar" class="xin-profile-avatar">X</div><h3 id="xinProfileDisplayName">Xin User</h3><p id="xinProfileDisplayBio">Tambahkan bio singkat tentang dirimu.</p><small id="xinProfileEmail">Login untuk mengatur profil</small></article>
+      <form id="xinProfileForm" class="xin-profile-form">
+        <label for="xinProfileName">DISPLAY NAME</label><input id="xinProfileName" maxlength="32" placeholder="Nama tampilan">
+        <label for="xinProfileBio">BIO</label><textarea id="xinProfileBio" maxlength="160" placeholder="Ceritakan sedikit tentang dirimu..."></textarea>
+        <label for="xinProfileAvatarUrl">AVATAR IMAGE URL (HTTPS)</label><input id="xinProfileAvatarUrl" type="url" placeholder="https://example.com/avatar.jpg">
+        <div class="xin-profile-actions"><button id="xinProfileSave" type="submit">SAVE PROFILE</button><button id="xinProfileReset" type="button">RESET</button></div>
+        <p id="xinProfileStatus" role="status">Login untuk menyimpan perubahan profil.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- XIN COMMUNITY -->
+  <section class="section xin-community-section" id="xin-community">
+    <div class="section-label">// CONNECT WITH EVERYONE</div><h2>XIN <span>COMMUNITY.</span></h2><p class="xin-section-intro">A global live chat room for Xin users.</p>
+    <div class="xin-community-card">
+      <div class="xin-community-top"><div><strong>GLOBAL ROOM</strong><small id="xinCommunityStatus">Connecting...</small></div><span class="xin-live-pill">● LIVE</span></div>
+      <div id="xinCommunityMessages" class="xin-community-messages" aria-live="polite"><p class="xin-empty">Menghubungkan ke room...</p></div>
+      <form id="xinCommunityForm" class="xin-community-form"><input id="xinCommunityInput" maxlength="500" autocomplete="off" placeholder="Tulis pesan ke komunitas..." aria-label="Community message"><button id="xinCommunitySend" type="submit">SEND ↗</button></form>
+      <p id="xinCommunityLoginHint" class="xin-community-hint">Login diperlukan untuk chat.</p>
     </div>
   </section>
 
@@ -645,6 +691,7 @@
 
   <!-- MAIN SCRIPTS -->
   <script src="script.js"></script>
+  <script src="dashboard.js"></script>
   <script src="tools.js"></script>
   <script src="language.js"></script>
   <script src="translate.js"></script>
