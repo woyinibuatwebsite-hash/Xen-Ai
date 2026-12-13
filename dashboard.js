@@ -252,9 +252,25 @@
     if (badge) badge.textContent = user ? "Akun terhubung" : "Login diperlukan untuk chat";
   }
   if (client) {
-    client.auth.getSession().then(({ data }) => syncUser(data?.session));
-    client.auth.onAuthStateChange((_event, session) => {
-      Promise.resolve().then(() => syncUser(session));
+    // Supabase auth callbacks run while its internal auth lock is held.
+    // Defer all follow-up work to a macrotask, not a microtask, so other
+    // auth operations cannot contend with session restoration/refresh.
+    let authEventReceived = false;
+    client.auth.onAuthStateChange((event, session) => {
+      authEventReceived = true;
+      if (!["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) return;
+      window.setTimeout(() => syncUser(session), 0);
+    });
+
+    // Fallback only if no initial auth event was delivered.
+    client.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        console.error("DASHBOARD SESSION RESTORE ERROR:", error);
+        return;
+      }
+      if (!authEventReceived) syncUser(data?.session || null);
+    }).catch(error => {
+      console.error("DASHBOARD SESSION RESTORE FAILED:", error);
     });
   } else {
     showProfile(null);
