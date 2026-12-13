@@ -1,6 +1,7 @@
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const BASE_URL = SUPABASE_URL && (SUPABASE_URL.endsWith("/") ? SUPABASE_URL.slice(0, -1) : SUPABASE_URL);
 const SUPER_ADMIN_EMAIL = (process.env.XIN_SUPER_ADMIN_EMAIL || "").trim().toLowerCase();
 
 function send(res, status, body) {
@@ -8,7 +9,7 @@ function send(res, status, body) {
 }
 
 async function supabaseFetch(path, options = {}) {
-  return fetch(`${SUPABASE_URL.replace(/\\/$/, "")}${path}`, {
+  return fetch(`${BASE_URL}${path}`, {
     ...options,
     headers: {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -47,12 +48,12 @@ export default async function handler(req, res) {
     });
   }
 
-  const accessToken = req.headers.authorization?.replace(/^Bearer\\s+/i, "");
+  const accessToken = req.headers.authorization?.startsWith("Bearer ") ? req.headers.authorization.slice(7) : "";
   if (!accessToken) return send(res, 401, { error: "Login diperlukan." });
 
   try {
     const authResponse = await fetch(
-      `${SUPABASE_URL.replace(/\\/$/, "")}/auth/v1/user`,
+      `${BASE_URL}/auth/v1/user`,
       {
         headers: {
           apikey: SUPABASE_ANON_KEY,
