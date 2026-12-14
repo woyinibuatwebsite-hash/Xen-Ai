@@ -96,16 +96,23 @@
       <span id="authUserEmail" hidden></span>
       <button id="authLoginBtn" type="button">LOGIN</button>
       <button id="authLogoutBtn" type="button" hidden>LOGOUT</button>
-      <div class="music-controls" aria-label="Music controls">
-        <button id="musicBack" type="button" aria-label="Previous track" title="Previous track">⏮</button>
-        <button id="musicToggle" class="music-toggle" type="button" aria-label="Play music">▶ PLAY</button>
-        <button id="musicForward" type="button" aria-label="Next track" title="Next track">⏭</button>
-        <button id="musicStop" type="button" aria-label="Stop music" title="Stop music">■</button>
-      </div>
+
     </div>
   </header>
 
-  
+  <section class="xin-top-music" aria-label="XIN music player">
+    <div class="xin-top-music-info">
+      <span class="xin-top-music-label">♫ XIN MUSIC</span>
+      <strong id="xinMusicTitle">About You</strong>
+      <small id="xinMusicArtist">THE 1975</small>
+    </div>
+    <select id="musicTrackSelect" aria-label="Pilih lagu">
+      <option value="0">About You — THE 1975</option>
+      <option value="1">Eeea Dia — XIN PLAYLIST</option>
+    </select>
+    <button id="musicToggle" type="button" aria-label="Play music">▶ PLAY</button>
+    <button id="musicStop" type="button" aria-label="Stop music">■</button>
+  </section>
 
   <aside class="xin-notify-panel" id="xinNotifyPanel" aria-label="Notification center">
     <div class="xin-notify-head"><div><span class="section-label">// ACTIVITY</span><h3>NOTIFICATIONS</h3></div><button id="xinClearNotices" type="button">CLEAR</button></div>
