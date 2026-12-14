@@ -629,6 +629,9 @@
     }
 
     function updateAuthUI(session) {
+      // Share the latest Supabase session with feature modules. This avoids
+      // starting another getSession()/refresh flow when Auto Fix is clicked.
+      window.xinCurrentSession = session || null;
       const user = session?.user;
 
       if (user) {
