@@ -86,6 +86,7 @@
 <a href="#xin-community">COMMUNITY</a>
       <a href="#xin-admin" id="xinAdminNav" hidden>ADMIN</a>
       <a href="#xin-code-studio">CODE STUDIO</a>
+      <a href="#xin-image-studio">IMAGE STUDIO</a>
       <a href="#xin-tools-launch">XIN TOOLS</a>
     </nav>
 
@@ -229,6 +230,37 @@
       </div>
       <div id="xinAdminList" class="xin-admin-users"><p class="xin-admin-empty">Memuat daftar pengguna...</p></div>
       <p id="xinAdminStatus" class="xin-admin-status" role="status" aria-live="polite">Memeriksa akses...</p>
+    </div>
+  </section>
+
+  <!-- XEN AI IMAGE STUDIO -->
+  <section class="section xin-image-section" id="xin-image-studio">
+    <div class="section-label">// GENERATIVE IMAGE WORKSPACE</div>
+    <h2>XEN <span>IMAGE STUDIO.</span></h2>
+    <p class="xin-section-intro">Ubah ide jadi gambar dengan Gemini Image.</p>
+    <div class="xin-image-card">
+      <div class="xin-image-top"><div><strong>✦ XEN IMAGE GENERATOR</strong><small>TEXT TO IMAGE · IMAGE EDITING</small></div><span class="xin-image-model">GEMINI IMAGE</span></div>
+      <form id="xinImageForm" class="xin-image-form">
+        <label for="xinImagePrompt">DESCRIBE YOUR IMAGE</label>
+        <textarea id="xinImagePrompt" maxlength="1800" rows="4" placeholder="Contoh: kota cyberpunk saat hujan, lampu neon merah dan biru, cinematic, highly detailed..." required></textarea>
+        <div class="xin-image-options">
+          <label>ASPECT RATIO
+            <select id="xinImageRatio"><option value="1:1">Square · 1:1</option><option value="16:9">Landscape · 16:9</option><option value="9:16">Portrait · 9:16</option><option value="4:5">Portrait · 4:5</option><option value="3:2">Photo · 3:2</option></select>
+          </label>
+          <label>STYLE
+            <select id="xinImageStyle"><option value="Photorealistic">Photorealistic</option><option value="Anime illustration">Anime</option><option value="3D render">3D Render</option><option value="Digital painting">Digital Painting</option><option value="Pixel art">Pixel Art</option><option value="Cinematic concept art">Cinematic</option><option value="Minimalist graphic design">Minimalist</option></select>
+          </label>
+        </div>
+        <label for="xinImageReference">REFERENCE IMAGE (OPTIONAL)</label>
+        <input id="xinImageReference" type="file" accept="image/png,image/jpeg,image/webp">
+        <p class="xin-image-hint">Upload gambar untuk meminta edit atau variasi. Maksimal 5 MB.</p>
+        <button id="xinImageGenerate" type="submit">✦ GENERATE IMAGE</button>
+      </form>
+      <div id="xinImageStatus" class="xin-image-status" role="status" aria-live="polite">Login diperlukan untuk membuat gambar.</div>
+      <div id="xinImageResult" class="xin-image-result" hidden>
+        <img id="xinImagePreview" alt="Generated image preview">
+        <div class="xin-image-result-actions"><a id="xinImageDownload" download="xen-ai-image.png">↓ DOWNLOAD IMAGE</a><button id="xinImageClear" type="button">CLEAR</button></div>
+      </div>
     </div>
   </section>
 
@@ -794,6 +826,7 @@
   <script src="dashboard.js"></script>
   <script src="admin.js"></script>
   <script src="code-studio.js"></script>
+  <script src="image-studio.js"></script>
   <script src="tools.js"></script>
   <script src="language.js"></script>
   <script src="translate.js"></script>
