@@ -48,9 +48,13 @@ export default async function handler(req, res) {
     const personality = ["professional", "casual", "toxic"].includes(body.personality)
       ? body.personality
       : "casual";
-    const accessToken =
-      body.accessToken ||
-      req.headers.authorization?.replace(/^Bearer\s+/i, "");
+    const accessToken = req.headers.authorization?.replace(/^Bearer\s+/i, "") || "";
+
+    if (!accessToken) {
+      return res.status(401).json({
+        error: "Login diperlukan untuk menggunakan Xen AI."
+      });
+    }
 
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({
