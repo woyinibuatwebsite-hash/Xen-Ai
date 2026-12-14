@@ -34,8 +34,7 @@ export default async function handler(req, res) {
         model: "openai/gpt-oss-20b",
         messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
         temperature: 0.2,
-        max_tokens: 6000,
-        response_format: mode === "fix" ? { type: "json_object" } : undefined
+        max_tokens: 6000
       })
     });
     const result = await response.json().catch(() => ({}));
@@ -43,8 +42,24 @@ export default async function handler(req, res) {
     const answer = result.choices?.[0]?.message?.content || "";
     if (mode === "explain") return res.status(200).json({ explanation: answer });
     let fixed;
-    try { fixed = JSON.parse(answer.replace(/^\s*\x60\x60\x60(?:json)?\s*/i, "").replace(/\s*\x60\x60\x60\s*$/, "")); }
-    catch { return res.status(502).json({ error: "Xen AI mengirim format perbaikan yang tidak valid. Coba lagi." }); }
+    try {
+      // Accept strict JSON or a JSON object wrapped in Markdown / extra text.
+      const cleaned = answer
+        .replace(/^\s*\x60\x60\x60(?:json)?\s*/i, "")
+        .replace(/\s*\x60\x60\x60\s*$/, "")
+        .trim();
+      try {
+        fixed = JSON.parse(cleaned);
+      } catch {
+        const first = cleaned.indexOf("{");
+        const last = cleaned.lastIndexOf("}");
+        if (first < 0 || last <= first) throw new Error("JSON object not found");
+        fixed = JSON.parse(cleaned.slice(first, last + 1));
+      }
+    } catch (parseError) {
+      console.error("XEN FIX INVALID JSON:", answer);
+      return res.status(502).json({ error: "Xen AI belum mengirim format kode yang benar. Tekan FIX WITH XEN sekali lagi." });
+    }
     for (const key of ["html", "css", "js"]) {
       if (typeof fixed[key] !== "string") return res.status(502).json({ error: "Hasil perbaikan tidak lengkap." });
     }
