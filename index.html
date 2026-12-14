@@ -184,27 +184,51 @@
 
   <!-- XIN ADMIN PANEL -->
   <section class="section xin-admin-section" id="xin-admin" hidden>
-    <div class="section-label">// OWNER CONTROL CENTER</div>
-    <h2>XIN <span>ADMIN PANEL.</span></h2>
-    <p class="xin-section-intro">Manage trusted administrators for the Xin community.</p>
+    <div class="section-label">// XIN CONTROL CENTER</div>
+    <h2>XIN <span>ADMIN COMMAND.</span></h2>
+    <p class="xin-section-intro">Pusat kontrol pengguna, moderasi, dan manajemen akses Xen-Ai.</p>
     <div class="xin-admin-card">
       <div class="xin-admin-heading">
-        <div><strong>ADMIN ACCESS</strong><small>Only authorized accounts can open this panel.</small></div>
-        <button id="xinAdminRefresh" type="button">↻ REFRESH</button>
+        <div><strong id="xinAdminRoleBadge">ADMIN ACCESS</strong><small id="xinAdminRoleNote">Memverifikasi hak akses...</small></div>
+        <button id="xinAdminRefresh" type="button">↻ REFRESH DATA</button>
       </div>
+
+      <div class="xin-admin-stats">
+        <article><small>TOTAL USERS</small><strong id="xinAdminStatUsers">0</strong></article>
+        <article><small>ADMIN</small><strong id="xinAdminStatAdmins">0</strong></article>
+        <article><small>AKUN DIBATASI</small><strong id="xinAdminStatBanned">0</strong></article>
+        <article><small>EMAIL VERIFIED</small><strong id="xinAdminStatVerified">0</strong></article>
+        <article><small>EMAIL UNVERIFIED</small><strong id="xinAdminStatUnverified">0</strong></article>
+      </div>
+
       <div id="xinAdminControls" hidden>
         <form id="xinAdminForm" class="xin-admin-form">
-          <label for="xinAdminEmail">PROMOTE USER BY EMAIL</label>
+          <label for="xinAdminEmail">SUPER ADMIN · PROMOTE USER BY EMAIL</label>
           <div class="xin-admin-input-row">
             <input id="xinAdminEmail" type="email" placeholder="user@example.com" autocomplete="off" required>
             <button id="xinAdminSubmit" type="submit">MAKE ADMIN ↗</button>
           </div>
-          <p>Pengguna harus sudah membuat akun di website ini.</p>
+          <p>Hanya SUPER ADMIN yang bisa mengubah role akun.</p>
         </form>
       </div>
-      <div class="xin-admin-list-heading"><strong>AUTHORIZED ADMINS</strong><span>ROLE MANAGEMENT</span></div>
-      <div id="xinAdminList" class="xin-admin-list"><p class="xin-admin-empty">Memuat daftar admin...</p></div>
-      <p id="xinAdminStatus" class="xin-admin-status" role="status">Memeriksa akses...</p>
+
+      <div class="xin-admin-users-head">
+        <div><strong>USER MANAGEMENT</strong><small>Kelola akses akun dan pantau status pengguna.</small></div>
+      </div>
+      <div class="xin-admin-toolbar">
+        <input id="xinAdminSearch" type="search" placeholder="Cari email, nama, atau ID akun..." autocomplete="off">
+        <select id="xinAdminFilter" aria-label="Filter pengguna">
+          <option value="all">Semua akun</option>
+          <option value="USER">User</option>
+          <option value="ADMIN">Admin</option>
+          <option value="SUPER ADMIN">Super Admin</option>
+          <option value="banned">Akun dibatasi</option>
+          <option value="verified">Email terverifikasi</option>
+          <option value="unverified">Email belum verifikasi</option>
+        </select>
+      </div>
+      <div id="xinAdminList" class="xin-admin-users"><p class="xin-admin-empty">Memuat daftar pengguna...</p></div>
+      <p id="xinAdminStatus" class="xin-admin-status" role="status" aria-live="polite">Memeriksa akses...</p>
     </div>
   </section>
 
