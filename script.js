@@ -595,10 +595,10 @@ function addMessage(text, sender) {
         if (hasDocument) {
           let doc = html;
           if (css && !/<style[\s>]/i.test(doc)) doc = doc.replace(/<\/head>/i, "<style>"+safeCss+"</style></head>");
-          if (js && !/<script[\s>]/i.test(doc)) doc = doc.replace(/<\/body>/i, "<script>"+safeJs+"<\\/script></body>");
+          if (js && !/<script[\s>]/i.test(doc)) doc = doc.replace(/<\/body>/i, "<script>"+safeJs+"</scr"+"ipt></body>");
           return doc;
         }
-        return "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><style>"+safeCss+"</style></head><body>"+html+"<script>"+safeJs+"<\\/script></body></html>";
+        return "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><style>"+safeCss+"</style></head><body>"+html+"<script>"+safeJs+"</scr"+"ipt></body></html>";
       };
       const renderPreview = () => {
         frame.srcdoc = makeDocument();
