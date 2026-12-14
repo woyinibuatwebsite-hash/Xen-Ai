@@ -3,7 +3,7 @@
   if(!audio)return;
   const $=id=>document.getElementById(id);
   const tracks=[
-    {title:"About You",artist:"THE 1975",src:"assets/about-you.mp3"},
+    {title:"About You",artist:"THE 1975",src:"assets/about-you.mp3?v=20261214-2"},
     {title:"Eeea Dia",artist:"XIN PLAYLIST",src:"assets/eeea-dia.mp3"}
   ];
   let current=0,seeking=false;
