@@ -2027,35 +2027,62 @@ body::before {
 @media(max-width:560px){.xin-music-section{padding:55px 16px}.xin-music-card{padding:13px}.xin-music-track small{font-size:9px}}
 
 
-/* MOBILE NAVBAR + TRACK SWITCHER */
-.navbar{gap:14px}
-.navbar .auth-actions{display:flex;align-items:center;gap:8px;min-width:0}
-.navbar .auth-actions .music-controls{display:grid;grid-template-columns:42px minmax(82px,112px) 42px 38px;gap:6px;width:auto;flex:none}
-.navbar .auth-actions .music-controls button{min-height:42px;border-radius:10px;font-size:18px}
-.navbar .auth-actions .music-controls #musicToggle{font-size:11px}
-.xin-music-progress{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;align-items:center;gap:10px;color:#9fb4ca;font:600 11px Rajdhani,sans-serif}
-.xin-music-progress input,.xin-music-volume input{width:100%;accent-color:#55eaff}
-.xin-music-actions{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px}
-.xin-music-actions button{width:42px;height:42px;border:1px solid #55eaff55;border-radius:12px;background:#10243a;color:#55eaff;font-size:18px;cursor:pointer}
-.xin-music-actions #xinMusicPlay{width:52px;height:52px;background:#55eaff;color:#07101b;font-size:21px}
-.xin-music-volume{display:flex;align-items:center;gap:8px;margin-left:10px;color:#8fa4bd;font:700 10px Orbitron,sans-serif}
-.xin-music-volume input{width:90px}
-.xin-music-live{margin-left:auto;color:#55eaff;font:700 9px Orbitron,sans-serif;letter-spacing:1px}
+/* MOBILE NAVBAR — ORIGINAL LOOK, CONTROLS ON THEIR OWN ROW */
 @media(max-width:760px){
- .navbar{height:auto;min-height:75px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}
- .navbar .logo{grid-column:1;grid-row:1;font-size:25px}
- .navbar .menu-btn{grid-column:2;grid-row:1}
- .navbar nav{top:70px}
- .navbar .auth-actions{grid-column:1/-1;grid-row:2;width:100%;margin:0;display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:6px}
- .navbar .auth-actions #authUserEmail{display:none!important}
- .navbar .auth-actions #xinNotifyButton,.navbar .auth-actions #authLoginBtn,.navbar .auth-actions #authLogoutBtn{width:100%;min-width:0;min-height:38px;padding:6px;font-size:10px}
- .navbar .auth-actions .music-controls{grid-column:1/-1;width:100%;grid-template-columns:46px minmax(0,1fr) 46px 42px;gap:7px}
- .navbar .auth-actions .music-controls button{min-height:42px;font-size:19px}
- .navbar .auth-actions .music-controls #musicToggle{font-size:11px}
+  .navbar{
+    height:auto;
+    min-height:75px;
+    padding:12px 6%;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px;
+  }
+  .navbar .logo{order:1}
+  .navbar .menu-btn{order:2;margin-left:auto}
+  .navbar nav{top:75px}
+  .navbar .auth-actions{
+    order:3;
+    width:100%;
+    min-width:0;
+    margin:0;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:7px;
+  }
+  .navbar .auth-actions #authUserEmail{display:none!important}
+  .navbar .auth-actions #xinNotifyButton,
+  .navbar .auth-actions #authLoginBtn,
+  .navbar .auth-actions #authLogoutBtn{
+    width:auto;
+    min-width:0;
+    min-height:36px;
+    flex:1 1 70px;
+  }
+  .navbar .auth-actions .music-controls{
+    order:5;
+    flex:1 0 100%;
+    width:100%;
+    display:grid;
+    grid-template-columns:42px minmax(0,1fr) 42px 38px;
+    gap:6px;
+    margin-top:3px;
+  }
+  .navbar .auth-actions .music-controls button{
+    min-height:38px;
+    padding:6px 4px;
+    font-size:17px;
+    border-radius:8px;
+  }
+  .navbar .auth-actions .music-controls #musicToggle{
+    min-height:38px;
+    font-size:10px;
+  }
 }
 @media(max-width:380px){
- .navbar .auth-actions{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
- .navbar .auth-actions .music-controls{grid-template-columns:40px minmax(0,1fr) 40px 38px}
- .xin-music-card{padding:12px}
- .xin-music-volume input{width:62px}
+  .navbar .auth-actions .music-controls{
+    grid-template-columns:36px minmax(0,1fr) 36px 34px;
+    gap:5px;
+  }
 }
