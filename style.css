@@ -1941,3 +1941,31 @@ body::before {
 .xin-personality-option[data-personality="professional"].active{border-color:#8abaff;background:linear-gradient(135deg,#172b49,#102137)}
 .xin-personality-option[data-personality="professional"].active>span,.xin-personality-option[data-personality="professional"].active b{color:#9ac6ff}
 @media(max-width:520px){.xin-personality{padding:12px 10px}.xin-personality-options{gap:6px}.xin-personality-option{grid-template-columns:1fr;text-align:center;justify-items:center;padding:10px 4px;row-gap:4px}.xin-personality-option>span{grid-row:auto;font-size:17px}.xin-personality-option b{font-size:8px}.xin-personality-option small{font-size:8px}.xin-personality-heading strong{font-size:8px}.xin-personality-heading span{font-size:9px}}
+
+
+/* XIN ADMIN + SUPER ADMIN CONTROL CENTER */
+.xin-admin-card{max-width:1100px}
+.xin-admin-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:18px 20px}
+.xin-admin-stats article{min-width:0;padding:15px;border:1px solid #55eaff2b;border-radius:11px;background:linear-gradient(145deg,#10243a,#091525)}
+.xin-admin-stats small{display:block;color:#8fa4bd;font:700 8px Orbitron,sans-serif;letter-spacing:.8px}
+.xin-admin-stats strong{display:block;margin-top:9px;color:#55eaff;font:800 25px Orbitron,sans-serif;overflow-wrap:anywhere}
+.xin-admin-users-head{padding:18px 20px 10px;border-top:1px solid #55eaff22}
+.xin-admin-users-head strong{display:block;color:#eaf7ff;font:700 12px Orbitron,sans-serif}
+.xin-admin-users-head small{display:block;margin-top:5px;color:#8fa4bd;font-size:11px}
+.xin-admin-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:10px;padding:10px 20px 15px}
+.xin-admin-toolbar input,.xin-admin-toolbar select{width:100%;min-width:0;padding:11px 12px;border:1px solid #55eaff44;border-radius:8px;background:#071426;color:#eaf7ff;font:12px Rajdhani,sans-serif;outline:none}
+.xin-admin-users{display:grid;gap:8px;padding:0 20px 16px}
+.xin-admin-user{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px;border:1px solid #ffffff19;border-radius:10px;background:#0b192b}
+.xin-admin-user-details{display:grid;gap:5px;min-width:0}
+.xin-admin-user-details strong{color:#eaf7ff;font-size:12px;overflow-wrap:anywhere}
+.xin-admin-user-details small{color:#8fa4bd;font-size:10px;line-height:1.5}
+.xin-admin-user-state{width:max-content;max-width:100%;color:#ffc875;font:700 8px Orbitron,sans-serif;letter-spacing:.5px}
+.xin-admin-user-state.is-ok{color:#62e6b2}
+.xin-admin-user-state.is-banned{color:#ff819b}
+.xin-admin-user-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex-shrink:0}
+.xin-admin-action{padding:8px 10px;border:1px solid #55eaff55;border-radius:7px;background:#102c43;color:#9defff;font:700 8px Orbitron,sans-serif;cursor:pointer}
+.xin-admin-action:disabled{opacity:.45;cursor:wait}
+.xin-admin-ban,.xin-admin-revoke{border-color:#ff819b66;background:#351b2a;color:#ff9bad}
+.xin-admin-unban{border-color:#62e6b266;background:#12352f;color:#8af0c7}
+.xin-admin-promote{border-color:#b99aff66;background:#292044;color:#d1baff}
+@media(max-width:760px){.xin-admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.xin-admin-stats article:last-child{grid-column:span 2}.xin-admin-toolbar{grid-template-columns:1fr}.xin-admin-user{align-items:flex-start;flex-direction:column}.xin-admin-user-actions{justify-content:flex-start}.xin-admin-user-actions button{flex:1}}
