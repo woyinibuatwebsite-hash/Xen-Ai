@@ -87,6 +87,7 @@
       <a href="#xin-admin" id="xinAdminNav" hidden>ADMIN</a>
       <a href="#xin-code-studio">CODE STUDIO</a>
       <a href="#xin-image-studio">IMAGE STUDIO</a>
+      <a href="#xin-video-studio">VIDEO STUDIO</a>
       <a href="#xin-tools-launch">XIN TOOLS</a>
     </nav>
 
@@ -260,6 +261,46 @@
       <div id="xinImageResult" class="xin-image-result" hidden>
         <img id="xinImagePreview" alt="Generated image preview">
         <div class="xin-image-result-actions"><a id="xinImageDownload" download="xen-ai-image.png">↓ DOWNLOAD IMAGE</a><button id="xinImageClear" type="button">CLEAR</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- XEN AI VIDEO STUDIO -->
+  <section class="section xin-video-section" id="xin-video-studio">
+    <div class="section-label">// GENERATIVE VIDEO WORKSPACE</div>
+    <h2>XEN <span>VIDEO STUDIO.</span></h2>
+    <p class="xin-section-intro">Ubah prompt atau gambar referensi menjadi video animasi MP4.</p>
+    <div class="xin-video-card">
+      <div class="xin-video-top"><div><strong>▶ XEN VIDEO GENERATOR</strong><small>TEXT TO VIDEO · IMAGE TO VIDEO</small></div><span class="xin-video-model-tag">POLLINATIONS VIDEO</span></div>
+      <form id="xinVideoForm" class="xin-video-form">
+        <label for="xinVideoPrompt">DESCRIBE YOUR VIDEO</label>
+        <textarea id="xinVideoPrompt" maxlength="1400" rows="4" placeholder="Contoh: karakter anime berambut putih berjalan di kota cyberpunk saat hujan, kamera bergerak perlahan, cinematic..." required></textarea>
+        <div class="xin-video-options">
+          <label>MODEL
+            <select id="xinVideoModel">
+              <option value="bytedance/seedance-2.0">Seedance 2.0</option>
+              <option value="bytedance/seedance-2.0-fast">Seedance 2.0 Fast</option>
+              <option value="alibaba/wan-2.2-fast">Wan 2.2 Fast</option>
+              <option value="google/veo-3.1-fast">Veo 3.1 Fast</option>
+              <option value="x-ai/grok-imagine-video">Grok Imagine Video</option>
+            </select>
+          </label>
+          <label>DURATION
+            <select id="xinVideoDuration"><option value="5">5 seconds</option><option value="4">4 seconds</option><option value="6">6 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select>
+          </label>
+          <label>ASPECT RATIO
+            <select id="xinVideoRatio"><option value="16:9">Landscape · 16:9</option><option value="9:16">Portrait · 9:16</option><option value="1:1">Square · 1:1</option></select>
+          </label>
+        </div>
+        <label for="xinVideoImageUrl">REFERENCE IMAGE URL (OPTIONAL)</label>
+        <input id="xinVideoImageUrl" type="url" maxlength="1500" placeholder="https://example.com/image.jpg">
+        <p class="xin-video-hint">Masukkan URL gambar publik HTTPS untuk image-to-video. Tanpa URL, generator memakai text-to-video.</p>
+        <button id="xinVideoGenerate" type="submit">▶ GENERATE VIDEO</button>
+      </form>
+      <div id="xinVideoStatus" class="xin-video-status" role="status" aria-live="polite">Login diperlukan untuk membuat video.</div>
+      <div id="xinVideoResult" class="xin-video-result" hidden>
+        <video id="xinVideoPreview" controls playsinline preload="metadata"></video>
+        <div class="xin-video-result-actions"><a id="xinVideoDownload" download="xen-ai-video.mp4">↓ DOWNLOAD MP4</a><button id="xinVideoClear" type="button">CLEAR</button></div>
       </div>
     </div>
   </section>
@@ -827,6 +868,7 @@
   <script src="admin.js"></script>
   <script src="code-studio.js"></script>
   <script src="image-studio.js"></script>
+  <script src="video-studio.js"></script>
   <script src="tools.js"></script>
   <script src="language.js"></script>
   <script src="translate.js"></script>
