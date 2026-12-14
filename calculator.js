@@ -9,7 +9,7 @@
   let justEvaluated = false;
 
   const render = () => {
-    display.value = expression || "0";
+    display.value = expression ? expression.replace(/\\*/g, "×").replace(/\\//g, "÷") : "0";
     display.setAttribute("aria-label", "Calculator display: " + display.value);
   };
   const showError = () => {
@@ -111,7 +111,7 @@
       const original = expression;
       try {
         const result = format(calculate(expression));
-        if (history) history.textContent = original + " =";
+        if (history) history.textContent = original.replace(/\\*/g, "×").replace(/\\//g, "÷") + " =";
         expression = result;
         justEvaluated = true;
         render();
