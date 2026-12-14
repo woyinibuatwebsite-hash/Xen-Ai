@@ -555,7 +555,7 @@ function addMessage(text, sender) {
   message.appendChild(content);
 
   if (sender !== "user" && typeof text === "string") {
-    const blocks = [...text.matchAll(/```([\\w-]*)\\s*\\n([\\s\\S]*?)```/g)];
+    const blocks = [...text.matchAll(/```([\w-]*)\s*\n([\s\S]*?)```/g)];
     const pick = lang => blocks.find(match => match[1].toLowerCase() === lang);
     const htmlBlock = pick("html") || pick("htm");
     const cssBlock = pick("css");
@@ -589,13 +589,13 @@ function addMessage(text, sender) {
       const css = cssBlock ? cssBlock[2] : "";
       const js = jsBlock ? jsBlock[2] : "";
       const makeDocument = () => {
-        const safeCss = css.replace(/<\\/style/gi, "<\\\\/style");
-        const safeJs = js.replace(/<\\/script/gi, "<\\\\/script");
-        const hasDocument = /<html[\\s>]/i.test(html) || /<!doctype/i.test(html);
+        const safeCss = css.replace(/<\/style/gi, "<\\/style");
+        const safeJs = js.replace(/<\/script/gi, "<\\/script");
+        const hasDocument = /<html[\s>]/i.test(html) || /<!doctype/i.test(html);
         if (hasDocument) {
           let doc = html;
-          if (css && !/<style[\\s>]/i.test(doc)) doc = doc.replace(/<\\/head>/i, "<style>"+safeCss+"</style></head>");
-          if (js && !/<script[\\s>]/i.test(doc)) doc = doc.replace(/<\\/body>/i, "<script>"+safeJs+"<\\/script></body>");
+          if (css && !/<style[\s>]/i.test(doc)) doc = doc.replace(/<\/head>/i, "<style>"+safeCss+"</style></head>");
+          if (js && !/<script[\s>]/i.test(doc)) doc = doc.replace(/<\/body>/i, "<script>"+safeJs+"<\\/script></body>");
           return doc;
         }
         return "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><style>"+safeCss+"</style></head><body>"+html+"<script>"+safeJs+"<\\/script></body></html>";
