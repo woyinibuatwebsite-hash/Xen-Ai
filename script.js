@@ -62,6 +62,22 @@ function setXinPersonality(mode) {
   if (model) model.textContent = "XEN · " + XIN_PERSONALITIES[mode].label.toUpperCase();
 }
 
+function handleXenModeCommand(rawMessage) {
+  const command = rawMessage.trim().toLowerCase();
+  const commands = {
+    "/professional": "professional",
+    "/santai": "casual",
+    "/toxic": "toxic"
+  };
+  const mode = commands[command];
+  if (!mode) return false;
+
+  setXinPersonality(mode);
+  if (promptInput) promptInput.value = "";
+  promptInput?.focus();
+  return true;
+}
+
 document.querySelectorAll("[data-personality]").forEach(button => {
   button.addEventListener("click", () => setXinPersonality(button.dataset.personality));
 });
@@ -683,6 +699,9 @@ async function sendMessage() {
   const message = promptInput.value.trim();
 
   if (!message) return;
+
+  // Hidden slash commands switch personality locally; they never enter chat/history/API.
+  if (handleXenModeCommand(message)) return;
 
   if (!xenSupabase) {
     addMessage("Supabase belum terhubung.", "ai");
