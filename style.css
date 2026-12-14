@@ -1922,7 +1922,8 @@ body::before {
 @media(max-width:760px){.xin-code-workspace{grid-template-columns:1fr}.xin-code-editors{border-right:0;border-bottom:1px solid #55eaff33}.xin-code-editor{height:300px}#xinCodePreview{height:320px}.xin-code-toolbar{align-items:flex-start;flex-direction:column}.xin-code-actions{width:100%}.xin-code-actions button{flex:1}.xin-code-footer{align-items:flex-start;flex-direction:column}}
 
 
-/* XIN PERSONALITY SWITCH */
+/* XIN PERSONALITY SWITCH — hidden; slash commands remain active */
+.xin-personality{display:none!important}
 .xin-personality{max-width:100%;padding:14px 16px 16px;border-top:1px solid #55eaff22;border-bottom:1px solid #55eaff22;background:rgba(7,17,31,.92)}
 .xin-personality-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
 .xin-personality-heading strong{color:#55eaff;font:700 9px Orbitron,sans-serif;letter-spacing:1px}
