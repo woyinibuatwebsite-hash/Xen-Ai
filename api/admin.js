@@ -9,11 +9,11 @@ function send(res, status, body) {
 }
 
 async function supabaseFetch(path, options = {}) {
-  return fetch(\`\${BASE_URL}\${path}\`, {
+  return fetch(`${BASE_URL}${path}`, {
     ...options,
     headers: {
       apikey: SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: \`Bearer \${SUPABASE_SERVICE_ROLE_KEY}\`,
+      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
       "Content-Type": "application/json",
       ...(options.headers || {})
     }
@@ -23,7 +23,7 @@ async function supabaseFetch(path, options = {}) {
 async function getAllUsers() {
   const users = [];
   for (let page = 1; page <= 20; page++) {
-    const response = await supabaseFetch(\`/auth/v1/admin/users?page=\${page}&per_page=100\`);
+    const response = await supabaseFetch(`/auth/v1/admin/users?page=${page}&per_page=100`);
     if (!response.ok) throw new Error("Gagal mengambil daftar pengguna Supabase.");
     const data = await response.json();
     const batch = Array.isArray(data.users) ? data.users : [];
@@ -66,8 +66,8 @@ export default async function handler(req, res) {
   if (!accessToken) return send(res, 401, { error: "Login diperlukan." });
 
   try {
-    const authResponse = await fetch(\`\${BASE_URL}/auth/v1/user\`, {
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: \`Bearer \${accessToken}\` }
+    const authResponse = await fetch(`${BASE_URL}/auth/v1/user`, {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${accessToken}` }
     });
     if (!authResponse.ok) return send(res, 401, { error: "Sesi login tidak valid." });
 
@@ -122,19 +122,19 @@ export default async function handler(req, res) {
       const metadata = { ...(target.app_metadata || {}) };
       if (action === "promote") metadata.xin_role = "admin";
       else delete metadata.xin_role;
-      const updateResponse = await supabaseFetch(\`/auth/v1/admin/users/\${encodeURIComponent(target.id)}\`, {
+      const updateResponse = await supabaseFetch(`/auth/v1/admin/users/${encodeURIComponent(target.id)}`, {
         method: "PUT", body: JSON.stringify({ app_metadata: metadata })
       });
       if (!updateResponse.ok) {
         console.error("ADMIN ROLE UPDATE:", await updateResponse.text());
         return send(res, 502, { error: "Supabase gagal memperbarui role akun." });
       }
-      return send(res, 200, { success: true, message: action === "promote" ? \`\${targetEmail} sekarang menjadi admin.\` : \`Akses admin \${targetEmail} sudah dicabut.\` });
+      return send(res, 200, { success: true, message: action === "promote" ? `${targetEmail} sekarang menjadi admin.` : `Akses admin ${targetEmail} sudah dicabut.` });
     }
 
     if (action === "ban" || action === "unban") {
       if (targetIsAdmin) return send(res, 403, { error: "Akun ADMIN tidak bisa dibatasi dari menu moderasi pengguna." });
-      const updateResponse = await supabaseFetch(\`/auth/v1/admin/users/\${encodeURIComponent(target.id)}\`, {
+      const updateResponse = await supabaseFetch(`/auth/v1/admin/users/${encodeURIComponent(target.id)}`, {
         method: "PUT",
         body: JSON.stringify({ ban_duration: action === "ban" ? "876000h" : "none" })
       });
@@ -142,7 +142,7 @@ export default async function handler(req, res) {
         console.error("ADMIN USER STATUS UPDATE:", await updateResponse.text());
         return send(res, 502, { error: "Supabase gagal memperbarui status akun." });
       }
-      return send(res, 200, { success: true, message: action === "ban" ? \`\${targetEmail} dibatasi dari login.\` : \`Pembatasan login \${targetEmail} dicabut.\` });
+      return send(res, 200, { success: true, message: action === "ban" ? `${targetEmail} dibatasi dari login.` : `Pembatasan login ${targetEmail} dicabut.` });
     }
 
     return send(res, 400, { error: "Aksi tidak dikenal." });
