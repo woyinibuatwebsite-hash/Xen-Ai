@@ -35,7 +35,7 @@ $("backXinTools")?.addEventListener("click",showGrid);
 
 const extraTools=[["Remove punctuation","Utility tool · TEXT","✦","extra0","punct"],["Remove symbols","Utility tool · TEXT","✦","extra1","symbols"],["Remove digits","Utility tool · TEXT","✦","extra2","digits"],["Keep letters only","Utility tool · TEXT","✦","extra3","letters"],["Keep numbers only","Utility tool · TEXT","✦","extra4","numbers"],["Reverse text","Utility tool · TEXT","✦","extra5","reverse"],["Uppercase text","Utility tool · TEXT","✦","extra6","upper"],["Lowercase text","Utility tool · TEXT","✦","extra7","lower"],["Title Case text","Utility tool · TEXT","✦","extra8","title"],["Alternating case","Utility tool · TEXT","✦","extra9","alt"],["Add line numbers","Utility tool · LINES","✦","extra10","lineno"],["Remove line numbers","Utility tool · LINES","✦","extra11","nolineno"],["Sort lines A–Z","Utility tool · LINES","✦","extra12","sortaz"],["Sort lines Z–A","Utility tool · LINES","✦","extra13","sortza"],["Remove blank lines","Utility tool · LINES","✦","extra14","blank"],["Trim each line","Utility tool · LINES","✦","extra15","trimlines"],["Unique lines","Utility tool · LINES","✦","extra16","unique"],["Join lines with commas","Utility tool · LINES","✦","extra17","joincomma"],["Split commas into lines","Utility tool · LINES","✦","extra18","splitcomma"],["Reverse line order","Utility tool · LINES","✦","extra19","reverselines"],["Count words","Utility tool · WORDS","✦","extra20","countwords"],["Count characters","Utility tool · WORDS","✦","extra21","countchars"],["Count sentences","Utility tool · WORDS","✦","extra22","countsent"],["Find longest word","Utility tool · WORDS","✦","extra23","longest"],["Find shortest word","Utility tool · WORDS","✦","extra24","shortest"],["Count vowels","Utility tool · WORDS","✦","extra25","vowels"],["Count consonants","Utility tool · WORDS","✦","extra26","consonants"],["Find word frequency","Utility tool · WORDS","✦","extra27","wordfreq"],["Remove repeated words","Utility tool · WORDS","✦","extra28","wordunique"],["Extract hashtags","Utility tool · WORDS","✦","extra29","hashtags"],["Extract emails","Utility tool · WEB","✦","extra30","emails"],["Extract URLs","Utility tool · WEB","✦","extra31","urls"],["Extract domains","Utility tool · WEB","✦","extra32","domains"],["Encode URL text","Utility tool · WEB","✦","extra33","urlencode"],["Decode URL text","Utility tool · WEB","✦","extra34","urldecode"],["Build URL slug","Utility tool · WEB","✦","extra35","slug"],["Decode URL slug","Utility tool · WEB","✦","extra36","slugdecode"],["Escape HTML","Utility tool · WEB","✦","extra37","escape"],["Unescape HTML","Utility tool · WEB","✦","extra38","unescape"],["Extract @mentions","Utility tool · WEB","✦","extra39","mentions"],["Pretty JSON","Utility tool · CODE","✦","extra40","jsonpretty"],["Minify JSON","Utility tool · CODE","✦","extra41","jsonmini"],["List JSON keys","Utility tool · CODE","✦","extra42","jsonkeys"],["Count JSON keys","Utility tool · CODE","✦","extra43","jsoncount"],["Text to binary","Utility tool · CODE","✦","extra44","binenc"],["Binary to text","Utility tool · CODE","✦","extra45","bindec"],["Text to HEX","Utility tool · CODE","✦","extra46","hexenc"],["HEX to text","Utility tool · CODE","✦","extra47","hexdec"],["ROT13 text","Utility tool · CODE","✦","extra48","rot13"],["Unicode code points","Utility tool · CODE","✦","extra49","unicode"],["Sum numbers","Utility tool · MATH","✦","extra50","sum"],["Average numbers","Utility tool · MATH","✦","extra51","average"],["Median numbers","Utility tool · MATH","✦","extra52","median"],["Minimum number","Utility tool · MATH","✦","extra53","minimum"],["Maximum number","Utility tool · MATH","✦","extra54","maximum"],["Percentage of value","Utility tool · MATH","✦","extra55","percent"],["Percentage change","Utility tool · MATH","✦","extra56","pctchange"],["Factorial","Utility tool · MATH","✦","extra57","factorial"],["Prime checker","Utility tool · MATH","✦","extra58","prime"],["Random integer","Utility tool · MATH","✦","extra59","random"],["Current ISO date","Utility tool · DATE","✦","extra60","iso"],["Date to Unix time","Utility tool · DATE","✦","extra61","dateunix"],["Unix to ISO date","Utility tool · DATE","✦","extra62","unixiso"],["Find weekday","Utility tool · DATE","✦","extra63","weekday"],["Days until date","Utility tool · DATE","✦","extra64","daysuntil"],["Add 7 days","Utility tool · DATE","✦","extra65","add7"],["Add 30 days","Utility tool · DATE","✦","extra66","add30"],["Add 1 day","Utility tool · DATE","✦","extra67","add1"],["Add 1 month","Utility tool · DATE","✦","extra68","addmonth"],["Add 1 year","Utility tool · DATE","✦","extra69","addyear"],["HEX to RGB","Utility tool · COLOR","✦","extra70","hexrgb"],["RGB to HEX","Utility tool · COLOR","✦","extra71","rgbhex"],["Lighten color","Utility tool · COLOR","✦","extra72","lighten"],["Darken color","Utility tool · COLOR","✦","extra73","darken"],["CSS gradient","Utility tool · COLOR","✦","extra74","gradient"],["Color contrast ratio","Utility tool · COLOR","✦","extra75","contrast"],["PX to REM","Utility tool · COLOR","✦","extra76","pxrem"],["REM to PX","Utility tool · COLOR","✦","extra77","rempx"],["Format CSS color","Utility tool · COLOR","✦","extra78","colorformat"],["Validate HEX color","Utility tool · COLOR","✦","extra79","hexvalid"]];
 tools.push(...extraTools);
-const secureTools=[["AES Encrypt","Password-based AES-GCM encryption","🔐","secure-aes-encrypt"],["AES Decrypt","Decrypt XIN AES-GCM text","🔓","secure-aes-decrypt"],["XOR Encrypt","Simple reversible text obfuscation","⌁","secure-xor-encrypt"],["XOR Decrypt","Reverse XOR-obfuscated text","⌁","secure-xor-decrypt"],["JS Decompiler","Make minified JavaScript easier to read","JS","secure-js-decompiler"]];
+const secureTools=[["Lua Decrypt → TXT","Extract readable Lua text and strings from .lua / .luac files","📄","secure-lua-txt"],["AES Encrypt","Password-based AES-GCM encryption","🔐","secure-aes-encrypt"],["AES Decrypt","Decrypt XIN AES-GCM text","🔓","secure-aes-decrypt"],["XOR Encrypt","Simple reversible text obfuscation","⌁","secure-xor-encrypt"],["XOR Decrypt","Reverse XOR-obfuscated text","⌁","secure-xor-decrypt"],["JS Decompiler","Make minified JavaScript easier to read","JS","secure-js-decompiler"]];
 tools.push(...secureTools);
 grid.innerHTML=tools.map((t,i)=>'<button class="xin-tool-tile" type="button" data-tool="'+t[3]+'"><span class="tile-icon">'+t[2]+'</span><strong>'+String(i+1).padStart(2,"0")+' / '+t[0].toUpperCase()+'</strong><small>'+t[1]+'</small></button>').join("");
 const extraActions={
@@ -62,6 +62,57 @@ const val=id=>$(id)?.value||"";
 const output=v=>{result.textContent=String(v)};
 const copy=v=>{if(!navigator.clipboard?.writeText){output("Clipboard unavailable.");return}navigator.clipboard.writeText(String(v)).then(()=>output("Copied to clipboard.")).catch(()=>output("Clipboard unavailable."))};
 const source=input("xinInput","Enter text here...");
+
+
+if(key==="secure-lua-txt"){
+  fields.innerHTML='<label for="luaFile">Upload Lua file (.lua / .luac / .txt)</label><input id="luaFile" type="file" accept=".lua,.luac,.txt,.bin,application/octet-stream,text/plain"><p class="xin-tool-hint">Extracts readable source and embedded strings. Compiled or VM-obfuscated files may not be fully recoverable.</p>';
+  let extracted="";
+  button("EXTRACT TO TEXT",async()=>{
+    const file=$("luaFile").files?.[0];
+    if(!file)return output("Choose a .lua or .luac file first.");
+    try{
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      const decoded=new TextDecoder("utf-8",{fatal:false}).decode(bytes);
+      let text=decoded.replace(/^\uFEFF/,"");
+      const sections=[];
+      const trimmed=text.trim();
+      if(trimmed && /^[A-Za-z0-9+/\s]+=*$/.test(trimmed) && trimmed.length>24){
+        try{const b=atob(trimmed.replace(/\s/g,""));const candidate=new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)));if(candidate.length)sections.push("-- Base64 decoded candidate --\n"+candidate)}catch{}
+      }
+      const hex=trimmed.replace(/\s|0x/gi,"");
+      if(hex.length>16&&hex.length%2===0&&/^[0-9a-f]+$/i.test(hex)){
+        try{const candidate=new TextDecoder().decode(Uint8Array.from(hex.match(/../g),x=>parseInt(x,16)));sections.push("-- HEX decoded candidate --\n"+candidate)}catch{}
+      }
+      if(text.includes("\0") || bytes[0]===0x1b){
+        const printable=[];
+        let run="";
+        for(const b of bytes){
+          if(b>=32&&b<=126){run+=String.fromCharCode(b)}
+          else {if(run.length>=4)printable.push(run);run=""}
+        }
+        if(run.length>=4)printable.push(run);
+        const unique=[...new Set(printable)];
+        sections.unshift("-- Binary / bytecode string extraction --\n"+(unique.join("\n")||"No readable strings found."));
+      }else{
+        const unescaped=text.replace(/\\(\\|["'nrt])/g,(m,c)=>({"n":"\n","r":"\r","t":"\t"}[c]??c));
+        sections.unshift("-- Readable source / text --\n"+unescaped);
+        const quoted=[...text.matchAll(/(["'])(?:\\\\.|(?!\\1)[^\\\\])*?\\1/g)].map(m=>m[0]);
+        if(quoted.length)sections.push("-- String literals found --\n"+quoted.join("\n"));
+      }
+      if(/LOL!/i.test(text))sections.unshift("-- Notice --\nDetected a LOL! style wrapper. This tool extracts visible strings and text; it does not emulate the wrapper VM or guarantee full source recovery.");
+      extracted=sections.join("\n\n");
+      output("Extraction complete: "+file.name+" ("+bytes.length+" bytes).\n\n"+extracted);
+    }catch(e){extracted="";output("Could not read file: "+e.message)}
+  });
+  button("DOWNLOAD TXT",()=>{
+    if(!extracted)return output("Run extraction first.");
+    const blob=new Blob([extracted],{type:"text/plain;charset=utf-8"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="lua-extracted.txt";a.click();URL.revokeObjectURL(url);
+    output("TXT export started.");
+  });
+  return;
+}
 
 if(key.startsWith("secure-")){
   if(key==="secure-aes-encrypt"||key==="secure-aes-decrypt"){
