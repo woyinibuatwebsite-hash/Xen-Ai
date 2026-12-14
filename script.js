@@ -87,18 +87,12 @@ setXinPersonality(xinPersonality);
 // Supabase handles token refresh automatically.
 // Avoid manually refreshing on every request.
 async function getCurrentSession() {
-  if (!xenSupabase) {
-    throw new Error("Supabase belum berhasil dimuat.");
+  if (!xenSupabase) throw new Error("Supabase belum berhasil dimuat.");
+  const session = window.xinCurrentSession || null;
+  if (!session?.access_token || !session?.user?.id) {
+    throw new Error("Sesi login belum siap atau sudah berakhir. Coba login kembali.");
   }
-
-  const { data, error } = await xenSupabase.auth.getSession();
-
-  if (error) {
-    console.warn("GET SESSION ERROR:", error);
-    throw error;
-  }
-
-  return data?.session || null;
+  return session;
 }
 
 // HISTORY STYLE
@@ -918,47 +912,34 @@ async function syncXenSession(session, restoreLatest = false) {
   }
 }
 
-// SUPABASE AUTH LISTENER
-// INITIAL_SESSION is the only startup sync.
-// No second getSession() startup request.
-if (xenSupabase) {
-  xenSupabase.auth.onAuthStateChange((event, session) => {
-    if (!["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT"].includes(event)) {
-      return;
-    }
+// CENTRAL AUTH EVENTS — index.html owns the only Supabase auth listener.
+window.addEventListener("xin-auth-session", event => {
+  const detail = event.detail || {};
+  const session = detail.session || null;
+  const eventName = detail.event || "SESSION_UPDATED";
+  const userId = session?.user?.id || null;
 
-    const userId = session?.user?.id || null;
+  if (eventName === "INITIAL_SESSION" && lastAuthEventUserId !== undefined) return;
+  if (eventName === "SIGNED_IN" && lastAuthEventUserId === userId) return;
+  if (!["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT", "TOKEN_REFRESHED", "USER_UPDATED", "SESSION_UPDATED"].includes(eventName)) return;
 
-    if (event === "INITIAL_SESSION") {
-      if (lastAuthEventUserId !== undefined) return;
-    } else if (
-      event === "SIGNED_IN" &&
-      lastAuthEventUserId === userId
-    ) {
-      return;
-    }
+  lastAuthEventUserId = userId;
+  window.setTimeout(() => {
+    syncXenSession(session, eventName === "INITIAL_SESSION" || eventName === "SIGNED_IN")
+      .catch(error => console.error("XEN AUTH SYNC ERROR:", error));
+  }, 0);
+});
 
-    lastAuthEventUserId = userId;
-
-    // Run Supabase requests only after the auth callback has fully returned.
-    // Calling getSession() from a microtask inside onAuthStateChange can contend
-    // with Supabase's internal auth lock and interrupt session restoration.
-    window.setTimeout(() => {
-      syncXenSession(
-        session,
-        event === "INITIAL_SESSION" || event === "SIGNED_IN"
-      ).catch(error => {
-        console.error("XEN AUTH SYNC ERROR:", error);
-      });
-    }, 0);
-  });
-
-} else if (historyList) {
-  historyList.innerHTML = `
-    <div class="ai-history-empty">
-      Supabase belum terhubung.
-    </div>
-  `;
+// Handle the case where the central auth controller restored the session
+// before this module registered its event listener.
+if (window.xinCurrentSession) {
+  window.setTimeout(() => {
+    syncXenSession(window.xinCurrentSession, true).catch(error => {
+      console.error("XEN INITIAL SESSION SYNC ERROR:", error);
+    });
+  }, 0);
+} else if (!xenSupabase && historyList) {
+  historyList.innerHTML = '<div class="ai-history-empty">Supabase belum terhubung.</div>';
 }
 
 // INITIAL MESSAGE
