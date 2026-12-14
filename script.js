@@ -760,8 +760,7 @@ async function sendMessage() {
       },
       body: JSON.stringify({
         messages,
-        personality: xinPersonality,
-        accessToken: session.access_token
+        personality: xinPersonality
       })
     });
 
