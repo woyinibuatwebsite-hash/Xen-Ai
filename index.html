@@ -64,7 +64,7 @@
   <div class="overlay"></div>
 
   <!-- BACKGROUND MUSIC -->
-  <audio id="xinMusic" loop preload="auto">
+  <audio id="xinMusic" preload="metadata">
     <source src="assets/eeea-dia.mp3" type="audio/mpeg">
   </audio>
 
@@ -97,9 +97,9 @@
       <button id="authLoginBtn" type="button">LOGIN</button>
       <button id="authLogoutBtn" type="button" hidden>LOGOUT</button>
       <div class="music-controls" aria-label="Music controls">
-        <button id="musicBack" type="button" aria-label="Rewind 10 seconds" title="Rewind 10 seconds">⏪</button>
-        <button id="musicToggle" class="music-toggle" type="button" aria-label="Play background music">▶ PLAY</button>
-        <button id="musicForward" type="button" aria-label="Forward 10 seconds" title="Forward 10 seconds">⏩</button>
+        <button id="musicBack" type="button" aria-label="Previous track" title="Previous track">⏮</button>
+        <button id="musicToggle" class="music-toggle" type="button" aria-label="Play music">▶ PLAY</button>
+        <button id="musicForward" type="button" aria-label="Next track" title="Next track">⏭</button>
         <button id="musicStop" type="button" aria-label="Stop music" title="Stop music">■</button>
       </div>
     </div>
@@ -109,17 +109,25 @@
     <div class="xin-music-heading">
       <span class="section-label">// XIN MUSIC</span>
       <h2>NOW <span>PLAYING.</span></h2>
-      <p>Playlist Xen-Ai · Official YouTube Player</p>
+      <p>Playlist Xen-Ai · Built-in Music Player</p>
     </div>
     <div class="xin-music-card">
       <div class="xin-music-track">
         <div class="xin-music-art">♫</div>
-        <div><strong>About You</strong><small>THE 1975 · BEING FUNNY IN A FOREIGN LANGUAGE</small></div>
+        <div class="xin-music-meta"><strong id="xinMusicTitle">About You</strong><small id="xinMusicArtist">THE 1975</small></div>
+        <span class="xin-music-live" id="xinMusicState">READY</span>
       </div>
-      <div class="xin-youtube-frame">
-        <iframe id="xin-about-you-player" src="https://www.youtube-nocookie.com/embed/tGv7CUutzqU?rel=0" title="The 1975 - About You (Official)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <div class="xin-music-progress">
+        <span id="xinMusicCurrent">0:00</span>
+        <input id="xinMusicSeek" type="range" min="0" max="1000" value="0" aria-label="Seek music">
+        <span id="xinMusicDuration">0:00</span>
       </div>
-      <a class="xin-music-open" href="https://youtu.be/tGv7CUutzqU" target="_blank" rel="noopener noreferrer">OPEN ON YOUTUBE ↗</a>
+      <div class="xin-music-actions">
+        <button id="xinMusicPrev" type="button" aria-label="Previous track">⏮</button>
+        <button id="xinMusicPlay" type="button" aria-label="Play music">▶</button>
+        <button id="xinMusicNext" type="button" aria-label="Next track">⏭</button>
+        <label class="xin-music-volume">VOL <input id="xinMusicVolume" type="range" min="0" max="100" value="50" aria-label="Volume"></label>
+      </div>
     </div>
   </section>
 
@@ -892,56 +900,6 @@
   <script src="language.js"></script>
   <script src="translate.js"></script>
 
-  <script>
-    (() => {
-      const music = document.getElementById("xinMusic");
-      const toggle = document.getElementById("musicToggle");
-      const back = document.getElementById("musicBack");
-      const forward = document.getElementById("musicForward");
-      const stop = document.getElementById("musicStop");
-      if (!music || !toggle || !back || !forward || !stop) return;
-
-      music.volume = 0.5;
-      const setPlaying = (playing) => {
-        toggle.textContent = playing ? "Ⅱ PAUSE" : "▶ PLAY";
-        toggle.setAttribute("aria-label", playing ? "Pause background music" : "Play background music");
-        toggle.classList.toggle("is-playing", playing);
-      };
-
-      toggle.addEventListener("click", async () => {
-        if (music.paused) {
-          try {
-            await music.play();
-            setPlaying(true);
-          } catch (error) {
-            setPlaying(false);
-            console.error("Music playback failed:", error);
-          }
-        } else {
-          music.pause();
-          setPlaying(false);
-        }
-      });
-
-      back.addEventListener("click", () => {
-        music.currentTime = Math.max(0, (music.currentTime || 0) - 10);
-      });
-      forward.addEventListener("click", () => {
-        if (Number.isFinite(music.duration)) {
-          music.currentTime = Math.min(music.duration, music.currentTime + 10);
-        } else {
-          music.currentTime += 10;
-        }
-      });
-      stop.addEventListener("click", () => {
-        music.pause();
-        music.currentTime = 0;
-        setPlaying(false);
-      });
-      music.addEventListener("ended", () => setPlaying(false));
-      music.addEventListener("pause", () => setPlaying(false));
-      music.addEventListener("play", () => setPlaying(true));
-    })();
-  </script>
+  <script src="music-player.js"></script>
 </body>
 </html>
