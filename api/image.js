@@ -26,10 +26,10 @@ export default async function handler(req, res) {
   if (!supabaseUrl || !anonKey) return jsonError(res, 500, "Konfigurasi Supabase belum lengkap.");
 
   try {
-    const accessToken = req.headers.authorization?.replace(/^Bearer\\s+/i, "") || "";
+    const accessToken = req.headers.authorization?.replace(/^Bearer\s+/i, "") || "";
     if (!accessToken) return jsonError(res, 401, "Login diperlukan.");
 
-    const authResponse = await fetch(supabaseUrl.replace(/\\/$/, "") + "/auth/v1/user", {
+    const authResponse = await fetch(supabaseUrl.replace(/\/$/, "") + "/auth/v1/user", {
       headers: { apikey: anonKey, Authorization: "Bearer " + accessToken }
     });
     if (!authResponse.ok) return jsonError(res, 401, "Sesi login tidak valid. Silakan login kembali.");
@@ -55,7 +55,7 @@ export default async function handler(req, res) {
       if (typeof body.image !== "string" || body.image.length > 4_300_000) {
         return jsonError(res, 400, "Gambar referensi terlalu besar. Maksimal 3 MB.");
       }
-      const match = body.image.match(/^data:(image\\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
+      const match = body.image.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
       if (!match || !ALLOWED_MIME_TYPES.has(match[1])) {
         return jsonError(res, 400, "Format gambar harus PNG, JPG, atau WEBP.");
       }
@@ -120,7 +120,7 @@ export default async function handler(req, res) {
     }
 
     const imageUrl = payload.data?.[0]?.url;
-    if (imageUrl && /^https:\\/\\//i.test(imageUrl)) {
+    if (imageUrl && /^https:\/\//i.test(imageUrl)) {
       const imageResponse = await fetch(imageUrl);
       if (!imageResponse.ok) return jsonError(res, 502, "Gambar berhasil dibuat tetapi gagal diambil dari penyimpanan.");
       const contentType = imageResponse.headers.get("content-type") || "image/png";
