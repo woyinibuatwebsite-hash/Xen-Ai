@@ -1,0 +1,108 @@
+(() => {
+  const form = document.getElementById("xinVideoForm");
+  if (!form) return;
+
+  const promptInput = document.getElementById("xinVideoPrompt");
+  const modelInput = document.getElementById("xinVideoModel");
+  const durationInput = document.getElementById("xinVideoDuration");
+  const ratioInput = document.getElementById("xinVideoRatio");
+  const imageUrlInput = document.getElementById("xinVideoImageUrl");
+  const generateButton = document.getElementById("xinVideoGenerate");
+  const status = document.getElementById("xinVideoStatus");
+  const result = document.getElementById("xinVideoResult");
+  const preview = document.getElementById("xinVideoPreview");
+  const download = document.getElementById("xinVideoDownload");
+  const clearButton = document.getElementById("xinVideoClear");
+  let currentVideoUrl = "";
+
+  function setStatus(message, isError = false) {
+    status.textContent = message;
+    status.classList.toggle("is-error", isError);
+  }
+
+  function getSession() {
+    return window.xinCurrentSession || null;
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const session = getSession();
+    const prompt = promptInput.value.trim();
+    const imageUrl = imageUrlInput.value.trim();
+
+    if (!session?.access_token) {
+      setStatus("Login dulu untuk menggunakan Video Studio.", true);
+      return;
+    }
+    if (!prompt) {
+      setStatus("Tulis deskripsi video terlebih dahulu.", true);
+      promptInput.focus();
+      return;
+    }
+    if (imageUrl && !/^https:\\/\\//i.test(imageUrl)) {
+      setStatus("URL gambar harus diawali https://", true);
+      return;
+    }
+
+    generateButton.disabled = true;
+    generateButton.textContent = "GENERATING VIDEO...";
+    result.hidden = true;
+    setStatus("Xen sedang membuat video. Proses ini bisa memerlukan waktu cukup lama. Jangan tutup halaman dulu...");
+
+    try {
+      const response = await fetch("/api/video", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + session.access_token
+        },
+        body: JSON.stringify({
+          prompt,
+          model: modelInput.value,
+          duration: Number(durationInput.value),
+          aspectRatio: ratioInput.value,
+          imageUrl: imageUrl || null
+        })
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || "Gagal membuat video.");
+      }
+
+      const videoBlob = await response.blob();
+      if (!videoBlob.size) throw new Error("File video kosong.");
+      if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
+      currentVideoUrl = URL.createObjectURL(videoBlob);
+      preview.src = currentVideoUrl;
+      download.href = currentVideoUrl;
+      result.hidden = false;
+      setStatus("Video berhasil dibuat! Kamu bisa preview atau download MP4.");
+      preview.load();
+    } catch (error) {
+      setStatus(error.message || "Terjadi kesalahan saat membuat video.", true);
+    } finally {
+      generateButton.disabled = false;
+      generateButton.textContent = "▶ GENERATE VIDEO";
+    }
+  });
+
+  clearButton.addEventListener("click", () => {
+    preview.pause();
+    preview.removeAttribute("src");
+    download.removeAttribute("href");
+    if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
+    currentVideoUrl = "";
+    result.hidden = true;
+    setStatus("Preview dibersihkan.");
+  });
+
+  window.addEventListener("xin-auth-session", event => {
+    if (event.detail?.session?.access_token) {
+      setStatus("Siap membuat video. Tulis prompt kamu!");
+    } else {
+      setStatus("Login diperlukan untuk membuat video.");
+    }
+  });
+  if (getSession()?.access_token) setStatus("Siap membuat video. Tulis prompt kamu!");
+})();
