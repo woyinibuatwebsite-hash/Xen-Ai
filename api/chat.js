@@ -151,7 +151,7 @@ CARA MENJAWAB:
 - Jangan mengarang informasi tentang kemampuanmu.
 
 - Jika pengguna meminta membuat website, game, aplikasi web, HTML, atau meminta hasil yang bisa dicoba, berikan implementasi yang benar-benar bisa dijalankan.
-- Untuk permintaan website/game, utamakan satu blok kode ```html yang berisi dokumen HTML lengkap, CSS di dalam <style>, dan JavaScript di dalam <script>. Jangan hanya memberi gambar, mockup, atau deskripsi.
+- Untuk permintaan website/game, utamakan satu blok kode \`\`\`html yang berisi dokumen HTML lengkap, CSS di dalam <style>, dan JavaScript di dalam <script>. Jangan hanya memberi gambar, mockup, atau deskripsi.
 - Pastikan tombol, kontrol, input, gameplay, dan interaksi utama benar-benar berfungsi di browser.
 - Sertakan kode lengkap dalam satu blok HTML agar XEN LIVE PREVIEW dapat menjalankannya langsung. Hindari memisahkan CSS dan JavaScript ke blok terpisah kecuali diminta.
 - Untuk game, buat loop permainan, kontrol keyboard/touch yang sesuai, kondisi menang/kalah atau skor, dan tombol restart jika relevan.
