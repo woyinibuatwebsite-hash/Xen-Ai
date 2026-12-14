@@ -55,19 +55,26 @@ case "uuid": button("GENERATE UUID",()=>output(crypto.randomUUID()));break;
 case "color": fields.innerHTML='<input id="colorPick" type="color" value="#55eaff"><input id="colorHex" value="#55eaff" readonly>';button("COPY HEX",()=>copy($("colorPick").value));$("colorPick").addEventListener("input",()=>{$("colorHex").value=$("colorPick").value;output("RGB: "+[1,3,5].map(i=>parseInt($("colorPick").value.slice(i,i+2),16)).join(", "))});break;
 case "markdown": button("PREVIEW TEXT",()=>{const escaped=val("xinInput").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");output(escaped.replace(/^### (.*)$/gm,"▸ $1").replace(/^## (.*)$/gm,"◆ $1").replace(/^# (.*)$/gm,"━━ $1").replace(/\*\*(.*?)\*\*/g,"$1").replace(/\*(.*?)\*/g,"$1"))});break;
 case "html": {
-fields.innerHTML='<label for="xinInput">HTML</label><textarea id="xinInput" spellcheck="false" placeholder="Write your HTML here..."><h1>Hello, XIN!</h1>\n<p>Style this page with CSS below.</p>\n<button class="demo-btn">Click me</button></textarea><label for="xinCssInput">CSS</label><textarea id="xinCssInput" spellcheck="false" placeholder="Write your CSS here...">body {\n  font-family: Arial, sans-serif;\n  background: #101827;\n  color: white;\n  padding: 30px;\n}\nh1 { color: #55eaff; }\n.demo-btn {\n  background: #55eaff;\n  color: #07111b;\n  border: 0;\n  padding: 10px 16px;\n  border-radius: 8px;\n  cursor: pointer;\n}</textarea>';
+const defaultHtml='<h1>Hello, XIN!</h1>\\n<p>HTML + CSS + JavaScript preview.</p>\\n<button id="demoBtn">Click me</button>';
+const defaultCss='body {\\n  font-family: Arial, sans-serif;\\n  background: #101827;\\n  color: white;\\n  padding: 30px;\\n}\\nh1 { color: #55eaff; }\\nbutton { background: #55eaff; color: #07111b; border: 0; padding: 10px 16px; border-radius: 8px; cursor: pointer; }';
+const defaultJs='document.getElementById("demoBtn").addEventListener("click", () => {\\n  alert("Hello from XIN Code!");\\n});';
+fields.innerHTML='<label for="xinInput">HTML</label><textarea id="xinInput" spellcheck="false" placeholder="Write your HTML here..."></textarea><label for="xinCssInput">CSS</label><textarea id="xinCssInput" spellcheck="false" placeholder="Write your CSS here..."></textarea><label for="xinJsInput">JavaScript</label><textarea id="xinJsInput" spellcheck="false" placeholder="Write your JavaScript here..."></textarea>';
+$("xinInput").value=defaultHtml;
+$("xinCssInput").value=defaultCss;
+$("xinJsInput").value=defaultJs;
 const preview=()=>{
 const frame=document.createElement("iframe");
 frame.setAttribute("sandbox","allow-scripts");
-frame.title="HTML and CSS preview";
-frame.style.cssText="width:100%;height:360px;background:white;border:1px solid rgba(85,234,255,.25);border-radius:10px";
+frame.title="HTML CSS JavaScript preview";
+frame.style.cssText="width:100%;height:380px;background:white;border:1px solid rgba(85,234,255,.25);border-radius:10px";
 const html=val("xinInput");
 const css=val("xinCssInput").replace(/<\\/style/gi,"<\\\\/style");
-frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style></head><body>'+html+'</body></html>';
+const js=val("xinJsInput").replace(/<\\/script/gi,"<\\\\/script");
+frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style></head><body>'+html+'<script>'+js+'<\\/script></body></html>';
 result.replaceChildren(frame);
 };
 button("RUN PREVIEW",preview);
-button("RESET",()=>{ $("xinInput").value='<h1>Hello, XIN!</h1>\\n<p>Style this page with CSS below.</p>\\n<button class="demo-btn">Click me</button>'; $("xinCssInput").value='body {\\n  font-family: Arial, sans-serif;\\n  background: #101827;\\n  color: white;\\n  padding: 30px;\\n}\\nh1 { color: #55eaff; }\\n.demo-btn { background: #55eaff; color: #07111b; border: 0; padding: 10px 16px; border-radius: 8px; cursor: pointer; }'; output("Reset complete. Click RUN PREVIEW.");});
+button("RESET",()=>{$("xinInput").value=defaultHtml;$("xinCssInput").value=defaultCss;$("xinJsInput").value=defaultJs;output("Reset complete. Click RUN PREVIEW.");preview()});
 preview();
 break;
 }
