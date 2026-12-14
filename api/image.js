@@ -1,77 +1,139 @@
 const ALLOWED_MIME_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
+const IMAGE_SIZES = {
+  "1:1": "1024x1024",
+  "16:9": "1536x1024",
+  "9:16": "1024x1536",
+  "4:5": "1024x1280",
+  "3:2": "1536x1024"
+};
+
+function jsonError(res, status, message) {
+  return res.status(status).json({ error: message });
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
-    return res.status(405).json({ error: "Method not allowed" });
+    return jsonError(res, 405, "Method not allowed");
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.POLLINATIONS_API_KEY;
   const supabaseUrl = process.env.SUPABASE_URL;
   const anonKey = process.env.SUPABASE_ANON_KEY;
-  if (!apiKey) return res.status(500).json({ error: "GEMINI_API_KEY belum dipasang di Vercel." });
-  if (!supabaseUrl || !anonKey) return res.status(500).json({ error: "Konfigurasi Supabase belum lengkap." });
+
+  if (!apiKey) return jsonError(res, 500, "POLLINATIONS_API_KEY belum dipasang di Vercel.");
+  if (!supabaseUrl || !anonKey) return jsonError(res, 500, "Konfigurasi Supabase belum lengkap.");
 
   try {
-    const accessToken = req.headers.authorization?.replace(/^Bearer\s+/i, "") || "";
-    if (!accessToken) return res.status(401).json({ error: "Login diperlukan." });
+    const accessToken = req.headers.authorization?.replace(/^Bearer\\s+/i, "") || "";
+    if (!accessToken) return jsonError(res, 401, "Login diperlukan.");
 
-    const authResponse = await fetch(supabaseUrl.replace(/\/$/, "") + "/auth/v1/user", {
+    const authResponse = await fetch(supabaseUrl.replace(/\\/$/, "") + "/auth/v1/user", {
       headers: { apikey: anonKey, Authorization: "Bearer " + accessToken }
     });
-    if (!authResponse.ok) return res.status(401).json({ error: "Sesi login tidak valid. Silakan login kembali." });
+    if (!authResponse.ok) return jsonError(res, 401, "Sesi login tidak valid. Silakan login kembali.");
 
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
     const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
     const style = typeof body.style === "string" ? body.style.slice(0, 80) : "Photorealistic";
     const ratios = new Set(["1:1", "16:9", "9:16", "4:5", "3:2"]);
     const aspectRatio = ratios.has(body.aspectRatio) ? body.aspectRatio : "1:1";
-    if (!prompt || prompt.length > 1800) return res.status(400).json({ error: "Prompt wajib diisi dan maksimal 1.800 karakter." });
-
-    const parts = [{ text: "Create one high-quality image. Visual style: " + style + ". Aspect ratio: " + aspectRatio + ". User prompt: " + prompt }];
-    if (body.image) {
-      if (typeof body.image !== "string" || body.image.length > 4_300_000) {
-        return res.status(400).json({ error: "Gambar referensi terlalu besar. Maksimal 3 MB." });
-      }
-      const match = body.image.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
-      if (!match || !ALLOWED_MIME_TYPES.has(match[1])) return res.status(400).json({ error: "Format gambar harus PNG, JPG, atau WEBP." });
-      parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
-      parts[0].text = "Edit or transform the supplied reference image according to this request. Keep relevant subject identity and composition unless asked otherwise. Visual style: " + style + ". Aspect ratio: " + aspectRatio + ". User request: " + prompt;
+    if (!prompt || prompt.length > 1800) {
+      return jsonError(res, 400, "Prompt wajib diisi dan maksimal 1.800 karakter.");
     }
 
-    const model = process.env.GEMINI_IMAGE_MODEL || "gemini-nano-banana-3";
-    const geminiResponse = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts }],
-          generationConfig: { responseModalities: ["IMAGE"] }
-        })
+    const model = process.env.POLLINATIONS_IMAGE_MODEL || "black-forest-labs/flux.1-schnell";
+    const size = IMAGE_SIZES[aspectRatio] || "1024x1024";
+    const finalPrompt = "Create one high-quality image. Visual style: " + style +
+      ". Requested aspect ratio: " + aspectRatio + ". User prompt: " + prompt;
+
+    let endpoint = "https://gen.pollinations.ai/v1/images/generations";
+    let requestOptions;
+
+    if (body.image) {
+      if (typeof body.image !== "string" || body.image.length > 4_300_000) {
+        return jsonError(res, 400, "Gambar referensi terlalu besar. Maksimal 3 MB.");
       }
-    );
-    const payload = await geminiResponse.json().catch(() => ({}));
-    if (!geminiResponse.ok) {
-      const providerMessage = payload.error?.message || "Gemini Image API request failed.";
-      console.error("GEMINI IMAGE ERROR:", geminiResponse.status, providerMessage);
-      return res.status(geminiResponse.status === 429 ? 429 : 502).json({
-        error: geminiResponse.status === 429
-          ? "Kuota image generation sedang penuh. Coba lagi nanti."
-          : "Gemini gagal membuat gambar. Periksa akses model dan konfigurasi API key."
+      const match = body.image.match(/^data:(image\\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
+      if (!match || !ALLOWED_MIME_TYPES.has(match[1])) {
+        return jsonError(res, 400, "Format gambar harus PNG, JPG, atau WEBP.");
+      }
+
+      // Kontext is used for image-to-image editing; ordinary prompts use the faster Flux model.
+      const editModel = process.env.POLLINATIONS_EDIT_MODEL || "black-forest-labs/flux.1-kontext-pro";
+      const buffer = Buffer.from(match[2], "base64");
+      const form = new FormData();
+      form.append("model", editModel);
+      form.append("prompt", "Edit or transform the supplied reference image. Keep relevant subject identity and composition unless asked otherwise. Visual style: " +
+        style + ". Requested aspect ratio: " + aspectRatio + ". User request: " + prompt);
+      form.append("size", size);
+      form.append("response_format", "b64_json");
+      form.append("image", new Blob([buffer], { type: match[1] }), "reference." + (match[1] === "image/jpeg" ? "jpg" : match[1].split("/")[1]));
+      endpoint = "https://gen.pollinations.ai/v1/images/edits";
+      requestOptions = {
+        method: "POST",
+        headers: { Authorization: "Bearer " + apiKey },
+        body: form
+      };
+    } else {
+      requestOptions = {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + apiKey
+        },
+        body: JSON.stringify({
+          model,
+          prompt: finalPrompt,
+          size,
+          response_format: "b64_json"
+        })
+      };
+    }
+
+    const providerResponse = await fetch(endpoint, requestOptions);
+    const payload = await providerResponse.json().catch(() => ({}));
+
+    if (!providerResponse.ok) {
+      const providerMessage = payload.error?.message || payload.error || "Pollinations image request failed.";
+      console.error("POLLINATIONS IMAGE ERROR:", providerResponse.status, providerMessage);
+      if (providerResponse.status === 401) {
+        return jsonError(res, 502, "API key Pollinations tidak valid. Periksa POLLINATIONS_API_KEY di Vercel.");
+      }
+      if (providerResponse.status === 402) {
+        return jsonError(res, 402, "Saldo atau batas penggunaan Pollinations tidak mencukupi.");
+      }
+      if (providerResponse.status === 429) {
+        return jsonError(res, 429, "Permintaan terlalu banyak. Coba lagi sebentar.");
+      }
+      return jsonError(res, 502, "Pollinations gagal membuat gambar. Periksa model dan konfigurasi API.");
+    }
+
+    const imageData = payload.data?.[0]?.b64_json;
+    if (imageData) {
+      const mimeType = payload.data[0].mime_type || "image/png";
+      return res.status(200).json({
+        image: "data:" + mimeType + ";base64," + imageData,
+        model: payload.model || (body.image ? (process.env.POLLINATIONS_EDIT_MODEL || "black-forest-labs/flux.1-kontext-pro") : model)
       });
     }
 
-    const responseParts = payload.candidates?.[0]?.content?.parts || [];
-    const generated = responseParts.find(part => part.inlineData?.data && part.inlineData?.mimeType);
-    if (!generated) return res.status(502).json({ error: "Gemini tidak mengembalikan gambar. Coba prompt lain." });
+    const imageUrl = payload.data?.[0]?.url;
+    if (imageUrl && /^https:\\/\\//i.test(imageUrl)) {
+      const imageResponse = await fetch(imageUrl);
+      if (!imageResponse.ok) return jsonError(res, 502, "Gambar berhasil dibuat tetapi gagal diambil dari penyimpanan.");
+      const contentType = imageResponse.headers.get("content-type") || "image/png";
+      const imageBuffer = Buffer.from(await imageResponse.arrayBuffer());
+      return res.status(200).json({
+        image: "data:" + contentType + ";base64," + imageBuffer.toString("base64"),
+        model: payload.model || model
+      });
+    }
 
-    return res.status(200).json({
-      image: "data:" + generated.inlineData.mimeType + ";base64," + generated.inlineData.data,
-      model
-    });
+    return jsonError(res, 502, "Pollinations tidak mengembalikan data gambar. Coba prompt lain.");
   } catch (error) {
     console.error("IMAGE API ERROR:", error);
-    return res.status(500).json({ error: "Terjadi kesalahan pada server Image Studio." });
+    return jsonError(res, 500, "Terjadi kesalahan pada server Image Studio.");
   }
 }
