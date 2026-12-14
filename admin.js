@@ -22,7 +22,7 @@
     const response = await fetch("/api/admin", {
       method,
       headers: {
-        Authorization: \`Bearer \${token}\`,
+        Authorization: `Bearer ${token}`,
         ...(body ? { "Content-Type": "application/json" } : {})
       },
       ...(body ? { body: JSON.stringify(body) } : {})
@@ -93,9 +93,9 @@
       const details = document.createElement("div");
       details.className = "xin-admin-user-details";
       const title = document.createElement("strong");
-      title.textContent = user.displayName ? \`\${user.displayName} · \${user.email}\` : user.email;
+      title.textContent = user.displayName ? `${user.displayName} · ${user.email}` : user.email;
       const meta = document.createElement("small");
-      meta.textContent = \`\${user.role} · Daftar: \${dateLabel(user.createdAt)} · Login: \${dateLabel(user.lastSignInAt)}\`;
+      meta.textContent = `${user.role} · Daftar: ${dateLabel(user.createdAt)} · Login: ${dateLabel(user.lastSignInAt)}`;
       const state = document.createElement("span");
       state.className = "xin-admin-user-state" + (user.isBanned ? " is-banned" : user.emailConfirmedAt ? " is-ok" : "");
       state.textContent = user.isBanned ? "DIBATASI" : user.emailConfirmedAt ? "EMAIL TERVERIFIKASI" : "EMAIL BELUM VERIFIKASI";
@@ -108,7 +108,7 @@
         actions.appendChild(makeAction(user.isBanned ? "PULIHKAN" : "BATASI", user.isBanned ? "xin-admin-action xin-admin-unban" : "xin-admin-action xin-admin-ban", async event => {
           const button = event.currentTarget;
           const action = user.isBanned ? "unban" : "ban";
-          if (!confirm(\`\${action === "ban" ? "Batasi akses login" : "Pulihkan akses login"} untuk \${user.email}?\`)) return;
+          if (!confirm(`${action === "ban" ? "Batasi akses login" : "Pulihkan akses login"} untuk ${user.email}?`)) return;
           button.disabled = true;
           try {
             const result = await requestAdmin("POST", { action, email: user.email });
@@ -123,7 +123,7 @@
       if (superAdmin && user.role === "USER") {
         actions.appendChild(makeAction("JADIKAN ADMIN", "xin-admin-action xin-admin-promote", async event => {
           const button = event.currentTarget;
-          if (!confirm(\`Jadikan \${user.email} sebagai ADMIN?\`)) return;
+          if (!confirm(`Jadikan ${user.email} sebagai ADMIN?`)) return;
           button.disabled = true;
           try {
             const result = await requestAdmin("POST", { action: "promote", email: user.email });
@@ -137,7 +137,7 @@
       } else if (superAdmin && user.role === "ADMIN") {
         actions.appendChild(makeAction("CABUT ADMIN", "xin-admin-action xin-admin-revoke", async event => {
           const button = event.currentTarget;
-          if (!confirm(\`Cabut role ADMIN dari \${user.email}?\`)) return;
+          if (!confirm(`Cabut role ADMIN dari ${user.email}?`)) return;
           button.disabled = true;
           try {
             const result = await requestAdmin("POST", { action: "revoke", email: user.email });
@@ -173,7 +173,7 @@
         : "Akses admin: pantau pengguna dan moderasi akun USER. Pengaturan role hanya untuk SUPER ADMIN.";
       updateStats(result.stats);
       renderUsers();
-      showStatus(\`Data berhasil dimuat · \${userCache.length.toLocaleString("id-ID")} akun.\`);
+      showStatus(`Data berhasil dimuat · ${userCache.length.toLocaleString("id-ID")} akun.`);
     } catch (error) {
       section.hidden = true;
       nav.hidden = true;
