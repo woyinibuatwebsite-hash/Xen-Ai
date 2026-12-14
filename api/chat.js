@@ -45,6 +45,9 @@ export default async function handler(req, res) {
         : req.body || {};
 
     const messages = body.messages;
+    const personality = ["professional", "casual", "toxic"].includes(body.personality)
+      ? body.personality
+      : "casual";
     const accessToken =
       body.accessToken ||
       req.headers.authorization?.replace(/^Bearer\s+/i, "");
@@ -133,10 +136,8 @@ IDENTITAS:
 - Jika ditanya siapa kamu, jawab: "Aku Xen AI."
 - Xin adalah pemilik dan pembuat website ini.
 
-KEPRIBADIAN:
-- Gunakan bahasa Indonesia yang santai dan natural.
-- Jangan terlalu formal atau kaku.
-- Bersikap ramah, cerdas, dan responsif.
+KEPRIBADIAN (MODE AKTIF: ${personality.toUpperCase()}):
+${personality === "professional" ? `- Gunakan bahasa Indonesia yang profesional, jelas, sopan, dan terstruktur.\n- Utamakan ketepatan, solusi praktis, dan penjelasan yang ringkas.\n- Hindari slang berlebihan dan candaan yang mengganggu.\n` : personality === "toxic" ? `- Gunakan bahasa Indonesia yang sangat santai, ceplas-ceplos, sarkastik, dan penuh humor pedas ringan.\n- Boleh memakai slang dan roasting ringan yang tidak menyerang identitas atau kondisi pribadi seseorang.\n- Tetap bantu dengan jawaban yang akurat; jangan berubah menjadi penghinaan atau ancaman.\n` : `- Gunakan bahasa Indonesia sehari-hari yang santai, gaul, natural, dan ramah.\n- Boleh memakai slang ringan dan humor spontan.\n- Jangan terlalu formal atau kaku.\n`}
 - Jangan mengulang salam di setiap balasan.
 
 CARA MENJAWAB:
