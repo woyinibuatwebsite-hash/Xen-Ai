@@ -655,9 +655,6 @@
         userEmail.hidden = true;
         userEmail.textContent = "";
       }
-      window.dispatchEvent(new CustomEvent("xin-auth-session", {
-        detail: { event: "SESSION_UPDATED", session: session || null }
-      }));
     }
 
     loginButton.addEventListener("click", () => openModal("login"));
@@ -753,7 +750,11 @@
       }
 
       if (!authEventReceived) {
-        updateAuthUI(data?.session || null);
+        const session = data?.session || null;
+        updateAuthUI(session);
+        window.dispatchEvent(new CustomEvent("xin-auth-session", {
+          detail: { event: "INITIAL_SESSION", session }
+        }));
       }
     }).catch(error => {
       console.error("Session restore failed:", error);
