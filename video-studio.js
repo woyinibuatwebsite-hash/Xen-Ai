@@ -39,7 +39,7 @@
       promptInput.focus();
       return;
     }
-    if (imageUrl && !/^https:\\/\\//i.test(imageUrl)) {
+    if (imageUrl && !imageUrl.startsWith("https://")) {
       setStatus("URL gambar harus diawali https://", true);
       return;
     }
