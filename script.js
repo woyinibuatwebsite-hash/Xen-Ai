@@ -589,8 +589,8 @@ function addMessage(text, sender) {
       const css = cssBlock ? cssBlock[2] : "";
       const js = jsBlock ? jsBlock[2] : "";
       const makeDocument = () => {
-        const safeCss = css.replace(/<\/style/gi, "<\\/style");
-        const safeJs = js.replace(/<\/script/gi, "<\\/script");
+        const safeCss = css.replace(/<\/style/gi, "</sty"+"le>");
+        const safeJs = js.replace(/<\/script/gi, "</scr"+"ipt>");
         const hasDocument = /<html[\s>]/i.test(html) || /<!doctype/i.test(html);
         if (hasDocument) {
           let doc = html;
