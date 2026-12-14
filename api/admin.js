@@ -97,7 +97,7 @@ export default async function handler(req, res) {
     const action = body.action;
     const targetEmail = String(body.email || "").trim().toLowerCase();
 
-    if (!["promote", "revoke"].includes(action) || !targetEmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(targetEmail)) {
+    if (!["promote", "revoke"].includes(action) || !targetEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
       return send(res, 400, { error: "Aksi atau email tidak valid." });
     }
 
