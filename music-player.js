@@ -7,7 +7,7 @@
     {title:"Eeea Dia",artist:"XIN PLAYLIST",src:"assets/eeea-dia.mp3"}
   ];
   let current=0,seeking=false;
-  const topPlay=$("musicToggle"),topPrev=$("musicBack"),topNext=$("musicForward"),topStop=$("musicStop");
+  const topPlay=$("musicToggle"),topStop=$("musicStop"),trackSelect=$("musicTrackSelect");
   const play=$("xinMusicPlay"),prev=$("xinMusicPrev"),next=$("xinMusicNext"),seek=$("xinMusicSeek"),volume=$("xinMusicVolume");
   const time=n=>{if(!Number.isFinite(n))return"0:00";const m=Math.floor(n/60),s=Math.floor(n%60);return m+":"+String(s).padStart(2,"0")};
   function sync(){
@@ -19,6 +19,7 @@
   function load(index,autoplay=false){
     current=(index+tracks.length)%tracks.length;
     const track=tracks[current];
+    if(trackSelect)trackSelect.value=String(current);
     $("xinMusicTitle").textContent=track.title;$("xinMusicArtist").textContent=track.artist;
     audio.src=track.src;audio.load();
     if(seek)seek.value=0;
@@ -30,8 +31,9 @@
   async function toggle(){if(audio.paused){try{await audio.play()}catch(e){console.error("Music playback failed:",e)}}else audio.pause();sync()}
   function change(delta){load(current+delta,true)}
   [topPlay,play].filter(Boolean).forEach(b=>b.addEventListener("click",toggle));
-  [topPrev,prev].filter(Boolean).forEach(b=>b.addEventListener("click",()=>change(-1)));
-  [topNext,next].filter(Boolean).forEach(b=>b.addEventListener("click",()=>change(1)));
+  [prev].filter(Boolean).forEach(b=>b.addEventListener("click",()=>change(-1)));
+  [next].filter(Boolean).forEach(b=>b.addEventListener("click",()=>change(1)));
+  if(trackSelect)trackSelect.addEventListener("change",()=>load(Number(trackSelect.value),true));
   if(topStop)topStop.addEventListener("click",()=>{audio.pause();audio.currentTime=0;sync()});
   if(seek)seek.addEventListener("input",()=>{seeking=true;if(Number.isFinite(audio.duration))audio.currentTime=(Number(seek.value)/1000)*audio.duration;seeking=false});
   if(volume)volume.addEventListener("input",()=>audio.volume=Number(volume.value)/100);
