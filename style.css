@@ -1969,3 +1969,27 @@ body::before {
 .xin-admin-unban{border-color:#62e6b266;background:#12352f;color:#8af0c7}
 .xin-admin-promote{border-color:#b99aff66;background:#292044;color:#d1baff}
 @media(max-width:760px){.xin-admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.xin-admin-stats article:last-child{grid-column:span 2}.xin-admin-toolbar{grid-template-columns:1fr}.xin-admin-user{align-items:flex-start;flex-direction:column}.xin-admin-user-actions{justify-content:flex-start}.xin-admin-user-actions button{flex:1}}
+
+
+/* XEN AI IMAGE STUDIO */
+.xin-image-card{max-width:900px;border:1px solid #55eaff35;border-radius:18px;overflow:hidden;background:linear-gradient(145deg,rgba(13,27,46,.98),rgba(5,12,23,.98));box-shadow:0 18px 48px #0005}
+.xin-image-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 21px;background:#0d1a2c;border-bottom:1px solid #55eaff22}
+.xin-image-top strong{display:block;color:#eaf7ff;font:700 12px Orbitron,sans-serif}
+.xin-image-top small{display:block;margin-top:5px;color:#8fa4bd;font-size:10px}
+.xin-image-model{padding:7px 9px;border:1px solid #55eaff44;border-radius:7px;color:#55eaff;font:700 8px Orbitron,sans-serif}
+.xin-image-form{display:grid;gap:10px;padding:20px}
+.xin-image-form>label,.xin-image-options label{color:#55eaff;font:700 9px Orbitron,sans-serif;letter-spacing:1px}
+.xin-image-form textarea,.xin-image-form select,.xin-image-form input[type=file]{width:100%;padding:12px;border:1px solid #55eaff44;border-radius:9px;background:#071321;color:#eaf7ff;font:14px Rajdhani,sans-serif}
+.xin-image-form textarea{resize:vertical;min-height:105px}
+.xin-image-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.xin-image-options label{display:grid;gap:8px}
+.xin-image-hint{margin:0;color:#8fa4bd;font-size:11px}
+#xinImageGenerate{padding:13px;border:1px solid #55eaff66;border-radius:9px;background:linear-gradient(100deg,#075a9a,#087cff);color:#fff;font:800 10px Orbitron,sans-serif;letter-spacing:1px;cursor:pointer}
+#xinImageGenerate:disabled{opacity:.55;cursor:wait}
+.xin-image-status{padding:0 20px 18px;color:#8fa4bd;font-size:12px}
+.xin-image-status.is-error{color:#ff8da4}
+.xin-image-result{padding:0 20px 20px}
+.xin-image-result img{display:block;width:100%;max-height:720px;object-fit:contain;border:1px solid #55eaff33;border-radius:12px;background:#03070d}
+.xin-image-result-actions{display:flex;gap:9px;margin-top:10px}
+.xin-image-result-actions a,.xin-image-result-actions button{padding:10px 13px;border:1px solid #55eaff55;border-radius:8px;background:#10243a;color:#55eaff;font:700 9px Orbitron,sans-serif;text-decoration:none;cursor:pointer}
+@media(max-width:560px){.xin-image-options{grid-template-columns:1fr}.xin-image-top{padding:14px}.xin-image-form{padding:15px}.xin-image-result{padding:0 15px 15px}}
