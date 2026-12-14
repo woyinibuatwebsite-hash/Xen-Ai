@@ -14,10 +14,9 @@
   let lastKnownSession = null;
 
   async function requestAdmin(method = "GET", body) {
-    const { data, error } = await client.auth.getSession();
-    if (error) throw error;
-    const token = data?.session?.access_token;
-    lastKnownSession = data?.session || null;
+    const session = window.xinCurrentSession || null;
+    const token = session?.access_token;
+    lastKnownSession = session;
     if (!token) throw new Error("Silakan login terlebih dahulu.");
 
     const response = await fetch("/api/admin", {
@@ -131,8 +130,14 @@
   });
 
   refresh?.addEventListener("click", loadAdminPanel);
-  client.auth.onAuthStateChange(() => {
+  window.addEventListener("xin-auth-session", event => {
+    const session = event.detail?.session || null;
+    if (!session?.access_token) {
+      section.hidden = true;
+      nav.hidden = true;
+      return;
+    }
     window.setTimeout(loadAdminPanel, 0);
   });
-  loadAdminPanel();
+  if (window.xinCurrentSession?.access_token) loadAdminPanel();
 })();
