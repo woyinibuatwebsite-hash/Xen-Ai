@@ -2009,19 +2009,3 @@ body::before {
 .xin-video-result{padding:0 20px 20px}.xin-video-result video{display:block;width:100%;max-height:650px;border:1px solid #55eaff33;border-radius:12px;background:#03070d}
 .xin-video-result-actions{display:flex;gap:9px;margin-top:10px}.xin-video-result-actions a,.xin-video-result-actions button{padding:10px 13px;border:1px solid #55eaff55;border-radius:8px;background:#10243a;color:#55eaff;font:700 9px Orbitron,sans-serif;text-decoration:none;cursor:pointer}
 @media(max-width:560px){.xin-video-options{grid-template-columns:1fr}.xin-video-top{padding:14px}.xin-video-form{padding:15px}.xin-video-result{padding:0 15px 15px}}
-
-/* XIN MUSIC PLAYER */
-.xin-music-section{padding:72px 7%;background:transparent}
-.xin-music-heading{text-align:center;margin:0 auto 28px}
-.xin-music-heading h2{margin:10px 0;color:#f4f8ff;font:800 clamp(25px,4vw,38px) Orbitron,sans-serif}
-.xin-music-heading h2 span{color:#55eaff}
-.xin-music-heading p{color:#9baec4;font-size:14px}
-.xin-music-card{width:min(100%,720px);margin:auto;padding:18px;border:1px solid #55eaff38;border-radius:18px;background:linear-gradient(145deg,rgba(15,25,43,.96),rgba(5,12,23,.98));box-shadow:0 18px 55px #0005}
-.xin-music-track{display:flex;align-items:center;gap:13px;margin-bottom:15px}
-.xin-music-art{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:12px;background:linear-gradient(135deg,#087cff,#55eaff);color:#061321;font-size:27px}
-.xin-music-track strong{display:block;color:#f4f8ff;font:700 15px Orbitron,sans-serif}
-.xin-music-track small{display:block;margin-top:5px;color:#8fa4bd;font-size:10px;letter-spacing:.6px}
-.xin-youtube-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#03070d}
-.xin-youtube-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.xin-music-open{display:inline-block;margin-top:13px;color:#55eaff;font:700 10px Orbitron,sans-serif;text-decoration:none;letter-spacing:.8px}
-@media(max-width:560px){.xin-music-section{padding:55px 16px}.xin-music-card{padding:13px}.xin-music-track small{font-size:9px}}
