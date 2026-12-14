@@ -15,8 +15,11 @@ Project layout:
   assets/eeea-dia.mp3
 
 Vercel environment variables required:
-  BANGUNWEB_API_KEY  - for Xen AI chat
-  BANSOSAI_API_KEY   - for the translator
+  GROQ_API_KEY                 - Xen AI chat, Auto Fix, and translator
+  SUPABASE_URL                 - Supabase project URL
+  SUPABASE_ANON_KEY            - Supabase publishable/anon key
+  SUPABASE_SERVICE_ROLE_KEY    - server-side admin and memory operations
+  XIN_SUPER_ADMIN_EMAIL        - exact email of the site owner's Supabase account
 
 After replacing the project files, deploy the project again on Vercel.
 Do not put API keys in frontend JavaScript files.
