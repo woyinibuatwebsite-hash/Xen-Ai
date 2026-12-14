@@ -12,7 +12,7 @@ const tools=[
 ["UUID Generator","Create a random UUID","⌗","uuid"],
 ["Color Picker","Pick a color and copy HEX / RGB","◉","color"],
 ["Markdown Previewer","Preview basic Markdown text","M↓","markdown"],
-["HTML Previewer","Preview HTML in a sandboxed frame","</>","html"],
+["HTML + CSS Previewer","Preview HTML with custom CSS styling","</>","html"],
 ["CSS Formatter","Format CSS indentation","{ }","css"],
 ["JavaScript Formatter","Basic JavaScript indentation","JS","js"],
 ["Timestamp Converter","Convert Unix timestamp and date","◷","timestamp"],
@@ -54,7 +54,23 @@ case "url": button("ENCODE",()=>output(encodeURIComponent(val("xinInput"))));but
 case "uuid": button("GENERATE UUID",()=>output(crypto.randomUUID()));break;
 case "color": fields.innerHTML='<input id="colorPick" type="color" value="#55eaff"><input id="colorHex" value="#55eaff" readonly>';button("COPY HEX",()=>copy($("colorPick").value));$("colorPick").addEventListener("input",()=>{$("colorHex").value=$("colorPick").value;output("RGB: "+[1,3,5].map(i=>parseInt($("colorPick").value.slice(i,i+2),16)).join(", "))});break;
 case "markdown": button("PREVIEW TEXT",()=>{const escaped=val("xinInput").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");output(escaped.replace(/^### (.*)$/gm,"▸ $1").replace(/^## (.*)$/gm,"◆ $1").replace(/^# (.*)$/gm,"━━ $1").replace(/\*\*(.*?)\*\*/g,"$1").replace(/\*(.*?)\*/g,"$1"))});break;
-case "html": button("PREVIEW HTML",()=>{const frame=document.createElement("iframe");frame.setAttribute("sandbox","");frame.title="HTML preview";frame.style.cssText="width:100%;height:260px;background:white;border:0;border-radius:8px";frame.srcdoc=val("xinInput");result.replaceChildren(frame)});break;
+case "html": {
+fields.innerHTML='<label for="xinInput">HTML</label><textarea id="xinInput" spellcheck="false" placeholder="Write your HTML here..."><h1>Hello, XIN!</h1>\n<p>Style this page with CSS below.</p>\n<button class="demo-btn">Click me</button></textarea><label for="xinCssInput">CSS</label><textarea id="xinCssInput" spellcheck="false" placeholder="Write your CSS here...">body {\n  font-family: Arial, sans-serif;\n  background: #101827;\n  color: white;\n  padding: 30px;\n}\nh1 { color: #55eaff; }\n.demo-btn {\n  background: #55eaff;\n  color: #07111b;\n  border: 0;\n  padding: 10px 16px;\n  border-radius: 8px;\n  cursor: pointer;\n}</textarea>';
+const preview=()=>{
+const frame=document.createElement("iframe");
+frame.setAttribute("sandbox","allow-scripts");
+frame.title="HTML and CSS preview";
+frame.style.cssText="width:100%;height:360px;background:white;border:1px solid rgba(85,234,255,.25);border-radius:10px";
+const html=val("xinInput");
+const css=val("xinCssInput").replace(/<\\/style/gi,"<\\\\/style");
+frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style></head><body>'+html+'</body></html>';
+result.replaceChildren(frame);
+};
+button("RUN PREVIEW",preview);
+button("RESET",()=>{ $("xinInput").value='<h1>Hello, XIN!</h1>\\n<p>Style this page with CSS below.</p>\\n<button class="demo-btn">Click me</button>'; $("xinCssInput").value='body {\\n  font-family: Arial, sans-serif;\\n  background: #101827;\\n  color: white;\\n  padding: 30px;\\n}\\nh1 { color: #55eaff; }\\n.demo-btn { background: #55eaff; color: #07111b; border: 0; padding: 10px 16px; border-radius: 8px; cursor: pointer; }'; output("Reset complete. Click RUN PREVIEW.");});
+preview();
+break;
+}
 case "css": case "js": button("FORMAT",()=>{let s=val("xinInput").replace(/\s*([{};])\s*/g,"$1\n").split("\n").map(x=>x.trim()).filter(Boolean),level=0,out=[];s.forEach(line=>{if(line.startsWith("}"))level=Math.max(0,level-1);out.push("  ".repeat(level)+line);if(line.endsWith("{"))level++});output(out.join("\n"))});break;
 case "timestamp": button("CURRENT TIMESTAMP",()=>output(Math.floor(Date.now()/1000)));button("TO DATE",()=>{const n=Number(val("xinInput"));output(Number.isFinite(n)?new Date(n*(String(val("xinInput")).length<=10?1000:1)).toLocaleString():"Invalid timestamp")});break;
 case "units": fields.innerHTML='<input id="unitValue" type="number" placeholder="Value"><select id="unitType"><option value="m">Meters → Feet</option><option value="ft">Feet → Meters</option><option value="kg">Kilograms → Pounds</option><option value="lb">Pounds → Kilograms</option><option value="km">Kilometers → Miles</option><option value="mi">Miles → Kilometers</option></select>';button("CONVERT",()=>{const n=Number($("unitValue").value),t=$("unitType").value,f={m:3.28084,ft:1/3.28084,kg:2.20462,lb:1/2.20462,km:.621371,mi:1/.621371};output(Number.isFinite(n)?(n*f[t]).toFixed(4):"Enter a number")});break;
