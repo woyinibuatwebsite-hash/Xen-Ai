@@ -30,8 +30,8 @@ export default async function handler(req, res) {
 
     const parts = [{ text: "Create one high-quality image. Visual style: " + style + ". Aspect ratio: " + aspectRatio + ". User prompt: " + prompt }];
     if (body.image) {
-      if (typeof body.image !== "string" || body.image.length > 7_000_000) {
-        return res.status(400).json({ error: "Gambar referensi terlalu besar. Maksimal 5 MB." });
+      if (typeof body.image !== "string" || body.image.length > 4_300_000) {
+        return res.status(400).json({ error: "Gambar referensi terlalu besar. Maksimal 3 MB." });
       }
       const match = body.image.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
       if (!match || !ALLOWED_MIME_TYPES.has(match[1])) return res.status(400).json({ error: "Format gambar harus PNG, JPG, atau WEBP." });
