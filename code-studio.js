@@ -85,13 +85,10 @@
     button.textContent = mode === "fix" ? "FIXING..." : "THINKING...";
     setMessage("Mengirim kode dan detail error ke Xen AI...");
     try {
-      const client = window.supabaseClient;
-      const { data: sessionData, error: sessionError } = client
-        ? await client.auth.getSession()
-        : { data: { session: null }, error: null };
-      if (sessionError) throw sessionError;
-      const session = sessionData?.session;
-      if (!session?.access_token) throw new Error("Login dulu untuk memakai AI Auto Fix.");
+      // Reuse the session maintained by the main auth listener.
+      // Avoid starting a separate getSession/token-refresh flow on Fix click.
+      const session = window.xinCurrentSession || null;
+      if (!session?.access_token) throw new Error("Sesi login belum siap. Tunggu sebentar lalu coba lagi.");
       const response = await fetch("/api/fix", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
