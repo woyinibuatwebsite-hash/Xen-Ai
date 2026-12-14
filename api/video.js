@@ -27,10 +27,10 @@ export default async function handler(req, res) {
   if (!supabaseUrl || !anonKey) return jsonError(res, 500, "Konfigurasi Supabase belum lengkap.");
 
   try {
-    const accessToken = req.headers.authorization?.replace(/^Bearer\\s+/i, "") || "";
+    const accessToken = req.headers.authorization?.replace(/^Bearer\s+/i, "") || "";
     if (!accessToken) return jsonError(res, 401, "Login diperlukan.");
 
-    const authResponse = await fetch(supabaseUrl.replace(/\\/$/, "") + "/auth/v1/user", {
+    const authResponse = await fetch(supabaseUrl.replace(/\/$/, "") + "/auth/v1/user", {
       headers: { apikey: anonKey, Authorization: "Bearer " + accessToken }
     });
     if (!authResponse.ok) return jsonError(res, 401, "Sesi login tidak valid. Silakan login kembali.");
@@ -44,7 +44,7 @@ export default async function handler(req, res) {
     const safeDuration = DURATIONS.has(duration) ? duration : 5;
     const aspectRatio = RATIOS.has(body.aspectRatio) ? body.aspectRatio : "16:9";
     const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";
-    if (imageUrl && (!/^https:\\/\\//i.test(imageUrl) || imageUrl.length > 1500)) {
+    if (imageUrl && (!imageUrl.startsWith("https://") || imageUrl.length > 1500)) {
       return jsonError(res, 400, "URL gambar harus berupa HTTPS yang valid.");
     }
 
