@@ -151,6 +151,21 @@ historyStyle.textContent = `
 
 document.head.appendChild(historyStyle);
 
+
+const xenLivePreviewStyle = document.createElement("style");
+xenLivePreviewStyle.textContent = `
+.xen-live-preview{margin-top:14px;border:1px solid rgba(85,234,255,.25);border-radius:13px;overflow:hidden;background:#08111f}
+.xen-live-preview-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#101d30;color:#bcefff;font-size:11px;letter-spacing:.8px}
+.xen-live-preview-actions{display:flex;gap:6px;flex-wrap:wrap}
+.xen-live-preview button{border:1px solid rgba(85,234,255,.28);background:#13253a;color:#dffaff;border-radius:7px;padding:7px 10px;font:inherit;font-size:11px;cursor:pointer}
+.xen-live-preview button:hover{background:#17405a}
+.xen-live-preview-frame{display:block;width:100%;height:420px;border:0;background:#fff}
+.xen-live-preview-frame.mobile{width:min(390px,100%);height:680px;margin:12px auto;border:1px solid #55eaff;border-radius:16px}
+.xen-live-preview-status{padding:7px 12px;color:#91a6ba;font-size:11px}
+`;
+document.head.appendChild(xenLivePreviewStyle);
+
+
 // HISTORY ELEMENTS
 let historyPanel = document.getElementById("historyPanel");
 let historyList = document.getElementById("historyList");
@@ -537,8 +552,68 @@ function addMessage(text, sender) {
   const content = document.createElement("div");
   content.className = "message-content";
   content.textContent = text;
-
   message.appendChild(content);
+
+  if (sender !== "user" && typeof text === "string") {
+    const blocks = [...text.matchAll(/```([\\w-]*)\\s*\\n([\\s\\S]*?)```/g)];
+    const pick = lang => blocks.find(match => match[1].toLowerCase() === lang);
+    const htmlBlock = pick("html") || pick("htm");
+    const cssBlock = pick("css");
+    const jsBlock = pick("js") || pick("javascript");
+    if (htmlBlock) {
+      const previewCard = document.createElement("section");
+      previewCard.className = "xen-live-preview";
+      const bar = document.createElement("div");
+      bar.className = "xen-live-preview-bar";
+      const label = document.createElement("strong");
+      label.textContent = "✦ XEN LIVE PREVIEW";
+      const actions = document.createElement("div");
+      actions.className = "xen-live-preview-actions";
+      const run = document.createElement("button");
+      run.type = "button";
+      run.textContent = "▶ RUN";
+      const size = document.createElement("button");
+      size.type = "button";
+      size.textContent = "▣ MOBILE";
+      actions.append(run, size);
+      bar.append(label, actions);
+      const frame = document.createElement("iframe");
+      frame.className = "xen-live-preview-frame";
+      frame.title = "Interactive Xen code preview";
+      frame.setAttribute("sandbox", "allow-scripts allow-forms");
+      frame.setAttribute("referrerpolicy", "no-referrer");
+      const statusLine = document.createElement("div");
+      statusLine.className = "xen-live-preview-status";
+      statusLine.textContent = "Preview siap dijalankan. Interaksi di dalam preview aktif.";
+      const html = htmlBlock[2];
+      const css = cssBlock ? cssBlock[2] : "";
+      const js = jsBlock ? jsBlock[2] : "";
+      const makeDocument = () => {
+        const safeCss = css.replace(/<\\/style/gi, "<\\\\/style");
+        const safeJs = js.replace(/<\\/script/gi, "<\\\\/script");
+        const hasDocument = /<html[\\s>]/i.test(html) || /<!doctype/i.test(html);
+        if (hasDocument) {
+          let doc = html;
+          if (css && !/<style[\\s>]/i.test(doc)) doc = doc.replace(/<\\/head>/i, "<style>"+safeCss+"</style></head>");
+          if (js && !/<script[\\s>]/i.test(doc)) doc = doc.replace(/<\\/body>/i, "<script>"+safeJs+"<\\/script></body>");
+          return doc;
+        }
+        return "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><style>"+safeCss+"</style></head><body>"+html+"<script>"+safeJs+"<\\/script></body></html>";
+      };
+      const renderPreview = () => {
+        frame.srcdoc = makeDocument();
+        statusLine.textContent = "Preview aktif — tombol, input, animasi, dan JavaScript dapat dicoba langsung.";
+      };
+      run.addEventListener("click", renderPreview);
+      size.addEventListener("click", () => {
+        frame.classList.toggle("mobile");
+        size.textContent = frame.classList.contains("mobile") ? "▣ DESKTOP" : "▣ MOBILE";
+      });
+      previewCard.append(bar, frame, statusLine);
+      message.appendChild(previewCard);
+      renderPreview();
+    }
+  }
   chat.appendChild(message);
 
   chat.scrollTop = chat.scrollHeight;
