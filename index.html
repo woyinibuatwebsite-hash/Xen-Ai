@@ -655,6 +655,9 @@
         userEmail.hidden = true;
         userEmail.textContent = "";
       }
+      window.dispatchEvent(new CustomEvent("xin-auth-session", {
+        detail: { event: "SESSION_UPDATED", session: session || null }
+      }));
     }
 
     loginButton.addEventListener("click", () => openModal("login"));
