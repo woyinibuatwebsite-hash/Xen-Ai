@@ -60,7 +60,7 @@ const val=id=>$(id)?.value||"";
 const output=v=>{result.textContent=String(v)};
 const copy=v=>{if(!navigator.clipboard?.writeText){output("Clipboard unavailable.");return}navigator.clipboard.writeText(String(v)).then(()=>output("Copied to clipboard.")).catch(()=>output("Clipboard unavailable."))};
 const source=input("xinInput","Enter text here...");
-if(key.startsWith("extra")){const row=extraTools.find(t=>t[3]===key);button("RUN TOOL",()=>{try{output(extraActions[row[4]](val("xinInput")))}catch(e){output("Error: "+e.message)}});break;}
+if(key.startsWith("extra")){const row=extraTools.find(t=>t[3]===key);button("RUN TOOL",()=>{try{output(extraActions[row[4]](val("xinInput")))}catch(e){output("Error: "+e.message)}});return;}
 switch(key){
 case "qr": button("GENERATE QR",()=>{if(!val("xinInput").trim())return output("Enter text first.");const img=document.createElement("img");img.alt="QR code";img.width=190;img.style.cssText="display:block;margin:10px auto;background:white;padding:8px";img.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(val("xinInput"));result.replaceChildren(img)});break;
 case "case": ["UPPERCASE","lowercase","Title Case"].forEach((x,i)=>button(x,()=>output([val("xinInput").toUpperCase(),val("xinInput").toLowerCase(),val("xinInput").toLowerCase().replace(/\b\p{L}/gu,c=>c.toUpperCase())][i])));break;
