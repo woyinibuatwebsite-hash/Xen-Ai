@@ -45,8 +45,8 @@
       promptInput.focus();
       return;
     }
-    if (file && (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024)) {
-      setStatus("Gunakan PNG, JPG, atau WEBP maksimal 5 MB.", true);
+    if (file && (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 3 * 1024 * 1024)) {
+      setStatus("Gunakan PNG, JPG, atau WEBP maksimal 3 MB.", true);
       return;
     }
 
