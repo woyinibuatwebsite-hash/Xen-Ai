@@ -38,6 +38,35 @@ let saveQueue = Promise.resolve();
 let authSyncVersion = 0;
 let lastAuthEventUserId = undefined;
 
+// XIN PERSONALITY SWITCH
+const XIN_PERSONALITIES = {
+  professional: { label: "Professional", hint: "Rapi · Terstruktur & serius" },
+  casual: { label: "Santai", hint: "Santai · Natural & ramah" },
+  toxic: { label: "Toxic", hint: "Sarkas · Ceplas-ceplos & pedas" }
+};
+let xinPersonality = localStorage.getItem("xin-ai-personality") || "casual";
+if (!XIN_PERSONALITIES[xinPersonality]) xinPersonality = "casual";
+
+function setXinPersonality(mode) {
+  if (!XIN_PERSONALITIES[mode]) return;
+  xinPersonality = mode;
+  localStorage.setItem("xin-ai-personality", mode);
+  document.querySelectorAll("[data-personality]").forEach(button => {
+    const active = button.dataset.personality === mode;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  const hint = document.getElementById("xinPersonalityHint");
+  if (hint) hint.textContent = XIN_PERSONALITIES[mode].hint;
+  const model = document.querySelector(".ai-model");
+  if (model) model.textContent = "XEN · " + XIN_PERSONALITIES[mode].label.toUpperCase();
+}
+
+document.querySelectorAll("[data-personality]").forEach(button => {
+  button.addEventListener("click", () => setXinPersonality(button.dataset.personality));
+});
+setXinPersonality(xinPersonality);
+
 // SESSION
 // Supabase handles token refresh automatically.
 // Avoid manually refreshing on every request.
@@ -718,6 +747,7 @@ async function sendMessage() {
       },
       body: JSON.stringify({
         messages,
+        personality: xinPersonality,
         accessToken: session.access_token
       })
     });
