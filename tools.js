@@ -35,6 +35,8 @@ $("backXinTools")?.addEventListener("click",showGrid);
 
 const extraTools=[["Remove punctuation","Utility tool · TEXT","✦","extra0","punct"],["Remove symbols","Utility tool · TEXT","✦","extra1","symbols"],["Remove digits","Utility tool · TEXT","✦","extra2","digits"],["Keep letters only","Utility tool · TEXT","✦","extra3","letters"],["Keep numbers only","Utility tool · TEXT","✦","extra4","numbers"],["Reverse text","Utility tool · TEXT","✦","extra5","reverse"],["Uppercase text","Utility tool · TEXT","✦","extra6","upper"],["Lowercase text","Utility tool · TEXT","✦","extra7","lower"],["Title Case text","Utility tool · TEXT","✦","extra8","title"],["Alternating case","Utility tool · TEXT","✦","extra9","alt"],["Add line numbers","Utility tool · LINES","✦","extra10","lineno"],["Remove line numbers","Utility tool · LINES","✦","extra11","nolineno"],["Sort lines A–Z","Utility tool · LINES","✦","extra12","sortaz"],["Sort lines Z–A","Utility tool · LINES","✦","extra13","sortza"],["Remove blank lines","Utility tool · LINES","✦","extra14","blank"],["Trim each line","Utility tool · LINES","✦","extra15","trimlines"],["Unique lines","Utility tool · LINES","✦","extra16","unique"],["Join lines with commas","Utility tool · LINES","✦","extra17","joincomma"],["Split commas into lines","Utility tool · LINES","✦","extra18","splitcomma"],["Reverse line order","Utility tool · LINES","✦","extra19","reverselines"],["Count words","Utility tool · WORDS","✦","extra20","countwords"],["Count characters","Utility tool · WORDS","✦","extra21","countchars"],["Count sentences","Utility tool · WORDS","✦","extra22","countsent"],["Find longest word","Utility tool · WORDS","✦","extra23","longest"],["Find shortest word","Utility tool · WORDS","✦","extra24","shortest"],["Count vowels","Utility tool · WORDS","✦","extra25","vowels"],["Count consonants","Utility tool · WORDS","✦","extra26","consonants"],["Find word frequency","Utility tool · WORDS","✦","extra27","wordfreq"],["Remove repeated words","Utility tool · WORDS","✦","extra28","wordunique"],["Extract hashtags","Utility tool · WORDS","✦","extra29","hashtags"],["Extract emails","Utility tool · WEB","✦","extra30","emails"],["Extract URLs","Utility tool · WEB","✦","extra31","urls"],["Extract domains","Utility tool · WEB","✦","extra32","domains"],["Encode URL text","Utility tool · WEB","✦","extra33","urlencode"],["Decode URL text","Utility tool · WEB","✦","extra34","urldecode"],["Build URL slug","Utility tool · WEB","✦","extra35","slug"],["Decode URL slug","Utility tool · WEB","✦","extra36","slugdecode"],["Escape HTML","Utility tool · WEB","✦","extra37","escape"],["Unescape HTML","Utility tool · WEB","✦","extra38","unescape"],["Extract @mentions","Utility tool · WEB","✦","extra39","mentions"],["Pretty JSON","Utility tool · CODE","✦","extra40","jsonpretty"],["Minify JSON","Utility tool · CODE","✦","extra41","jsonmini"],["List JSON keys","Utility tool · CODE","✦","extra42","jsonkeys"],["Count JSON keys","Utility tool · CODE","✦","extra43","jsoncount"],["Text to binary","Utility tool · CODE","✦","extra44","binenc"],["Binary to text","Utility tool · CODE","✦","extra45","bindec"],["Text to HEX","Utility tool · CODE","✦","extra46","hexenc"],["HEX to text","Utility tool · CODE","✦","extra47","hexdec"],["ROT13 text","Utility tool · CODE","✦","extra48","rot13"],["Unicode code points","Utility tool · CODE","✦","extra49","unicode"],["Sum numbers","Utility tool · MATH","✦","extra50","sum"],["Average numbers","Utility tool · MATH","✦","extra51","average"],["Median numbers","Utility tool · MATH","✦","extra52","median"],["Minimum number","Utility tool · MATH","✦","extra53","minimum"],["Maximum number","Utility tool · MATH","✦","extra54","maximum"],["Percentage of value","Utility tool · MATH","✦","extra55","percent"],["Percentage change","Utility tool · MATH","✦","extra56","pctchange"],["Factorial","Utility tool · MATH","✦","extra57","factorial"],["Prime checker","Utility tool · MATH","✦","extra58","prime"],["Random integer","Utility tool · MATH","✦","extra59","random"],["Current ISO date","Utility tool · DATE","✦","extra60","iso"],["Date to Unix time","Utility tool · DATE","✦","extra61","dateunix"],["Unix to ISO date","Utility tool · DATE","✦","extra62","unixiso"],["Find weekday","Utility tool · DATE","✦","extra63","weekday"],["Days until date","Utility tool · DATE","✦","extra64","daysuntil"],["Add 7 days","Utility tool · DATE","✦","extra65","add7"],["Add 30 days","Utility tool · DATE","✦","extra66","add30"],["Add 1 day","Utility tool · DATE","✦","extra67","add1"],["Add 1 month","Utility tool · DATE","✦","extra68","addmonth"],["Add 1 year","Utility tool · DATE","✦","extra69","addyear"],["HEX to RGB","Utility tool · COLOR","✦","extra70","hexrgb"],["RGB to HEX","Utility tool · COLOR","✦","extra71","rgbhex"],["Lighten color","Utility tool · COLOR","✦","extra72","lighten"],["Darken color","Utility tool · COLOR","✦","extra73","darken"],["CSS gradient","Utility tool · COLOR","✦","extra74","gradient"],["Color contrast ratio","Utility tool · COLOR","✦","extra75","contrast"],["PX to REM","Utility tool · COLOR","✦","extra76","pxrem"],["REM to PX","Utility tool · COLOR","✦","extra77","rempx"],["Format CSS color","Utility tool · COLOR","✦","extra78","colorformat"],["Validate HEX color","Utility tool · COLOR","✦","extra79","hexvalid"]];
 tools.push(...extraTools);
+const secureTools=[["AES Encrypt","Password-based AES-GCM encryption","🔐","secure-aes-encrypt"],["AES Decrypt","Decrypt XIN AES-GCM text","🔓","secure-aes-decrypt"],["XOR Encrypt","Simple reversible text obfuscation","⌁","secure-xor-encrypt"],["XOR Decrypt","Reverse XOR-obfuscated text","⌁","secure-xor-decrypt"],["JS Decompiler","Make minified JavaScript easier to read","JS","secure-js-decompiler"]];
+tools.push(...secureTools);
 grid.innerHTML=tools.map((t,i)=>'<button class="xin-tool-tile" type="button" data-tool="'+t[3]+'"><span class="tile-icon">'+t[2]+'</span><strong>'+String(i+1).padStart(2,"0")+' / '+t[0].toUpperCase()+'</strong><small>'+t[1]+'</small></button>').join("");
 const extraActions={
 punct:s=>s.replace(/[\p{P}]/gu,""),symbols:s=>s.replace(/[^\p{L}\p{N}\s]/gu,""),digits:s=>s.replace(/\d/g,""),letters:s=>s.replace(/[^\p{L}\s]/gu,""),numbers:s=>s.replace(/[^\d.\-]/g,""),reverse:s=>Array.from(s).reverse().join(""),upper:s=>s.toUpperCase(),lower:s=>s.toLowerCase(),title:s=>s.toLowerCase().replace(/\b\p{L}/gu,c=>c.toUpperCase()),alt:s=>Array.from(s).map((c,i)=>i%2?c.toLowerCase():c.toUpperCase()).join(""),
@@ -60,6 +62,69 @@ const val=id=>$(id)?.value||"";
 const output=v=>{result.textContent=String(v)};
 const copy=v=>{if(!navigator.clipboard?.writeText){output("Clipboard unavailable.");return}navigator.clipboard.writeText(String(v)).then(()=>output("Copied to clipboard.")).catch(()=>output("Clipboard unavailable."))};
 const source=input("xinInput","Enter text here...");
+
+if(key.startsWith("secure-")){
+  if(key==="secure-aes-encrypt"||key==="secure-aes-decrypt"){
+    fields.innerHTML='<label for="xinInput">Text / encrypted payload</label><textarea id="xinInput" spellcheck="false" placeholder="Enter text or XIN-AES1 payload..."></textarea><label for="xinCryptoPassword">Password</label><input id="xinCryptoPassword" type="password" autocomplete="off" placeholder="Enter password">';
+    button(key==="secure-aes-encrypt"?"ENCRYPT WITH AES-GCM":"DECRYPT WITH AES-GCM",async()=>{
+      const password=$("xinCryptoPassword").value, plain=val("xinInput");
+      if(!password||!plain)return output("Enter both text and password.");
+      try{
+        const enc=new TextEncoder(), b64=bytes=>btoa(Array.from(bytes,x=>String.fromCharCode(x)).join(""));
+        if(key==="secure-aes-encrypt"){
+          const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+          const material=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveKey"]);
+          const aes=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:210000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt"]);
+          const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},aes,enc.encode(plain));
+          output("XIN-AES1:"+b64(new Uint8Array([...salt,...iv,...new Uint8Array(cipher)])));
+        }else{
+          if(!plain.startsWith("XIN-AES1:"))throw Error("Payload must start with XIN-AES1:");
+          const raw=Uint8Array.from(atob(plain.slice(9)),c=>c.charCodeAt(0));
+          if(raw.length<45)throw Error("Invalid encrypted payload");
+          const salt=raw.slice(0,16),iv=raw.slice(16,28),cipher=raw.slice(28);
+          const material=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveKey"]);
+          const aes=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:210000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["decrypt"]);
+          output(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv},aes,cipher)));
+        }
+      }catch(e){output("Error: "+(e.name==="OperationError"?"Wrong password or damaged payload":e.message))}
+    });
+  }else if(key==="secure-xor-encrypt"||key==="secure-xor-decrypt"){
+    fields.innerHTML='<label for="xinInput">Text</label><textarea id="xinInput" placeholder="Enter text..."></textarea><label for="xinXorKey">Key</label><input id="xinXorKey" placeholder="Enter a key">';
+    button(key==="secure-xor-encrypt"?"ENCODE":"DECODE",()=>{
+      const textValue=val("xinInput"),k=val("xinXorKey");
+      if(!textValue||!k)return output("Enter text and key.");
+      try{
+        if(key==="secure-xor-encrypt"){
+          const bytes=new TextEncoder().encode(textValue),keyBytes=new TextEncoder().encode(k);
+          output("XIN-XOR1:"+btoa(Array.from(bytes,(b,i)=>String.fromCharCode(b^keyBytes[i%keyBytes.length])).join("")));
+        }else{
+          if(!textValue.startsWith("XIN-XOR1:"))throw Error("Invalid XIN-XOR1 payload");
+          const bytes=Uint8Array.from(atob(textValue.slice(9)),c=>c.charCodeAt(0)),keyBytes=new TextEncoder().encode(k);
+          output(new TextDecoder().decode(Uint8Array.from(bytes,(b,i)=>b^keyBytes[i%keyBytes.length])));
+        }
+      }catch(e){output("Error: "+e.message)}
+    });
+  }else if(key==="secure-js-decompiler"){
+    button("DECOMPILE / BEAUTIFY",()=>{
+      let code=val("xinInput");
+      if(!code.trim())return output("Paste JavaScript source first.");
+      try{
+        code=code.replace(/\r\n?/g,"\n").replace(/\s*([{};])\s*/g,"$1\n").replace(/\s*,\s*/g,", ");
+        let depth=0,lines=[];
+        for(const raw of code.split("\n")){
+          const line=raw.trim();if(!line)continue;
+          if(line.startsWith("}")||line.startsWith("]")||line.startsWith(")"))depth=Math.max(0,depth-1);
+          lines.push("  ".repeat(depth)+line);
+          if(/[({[]$/.test(line))depth++;
+        }
+        output(lines.join("\n"));
+      }catch(e){output("Could not format source: "+e.message)}
+    });
+  }
+  button("COPY RESULT",()=>copy(result.textContent));
+  return;
+}
+
 if(key.startsWith("extra")){const row=extraTools.find(t=>t[3]===key);button("RUN TOOL",()=>{try{output(extraActions[row[4]](val("xinInput")))}catch(e){output("Error: "+e.message)}});return;}
 switch(key){
 case "qr": button("GENERATE QR",()=>{if(!val("xinInput").trim())return output("Enter text first.");const img=document.createElement("img");img.alt="QR code";img.width=190;img.style.cssText="display:block;margin:10px auto;background:white;padding:8px";img.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(val("xinInput"));result.replaceChildren(img)});break;
