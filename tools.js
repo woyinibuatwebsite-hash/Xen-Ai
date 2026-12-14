@@ -26,7 +26,7 @@ const tools=[
 ];
 function open(){modal.classList.add("active");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden"}
 function close(){modal.classList.remove("active");modal.setAttribute("aria-hidden","true");document.body.style.overflow=""}
-$("openXinTools")?.addEventListener("click",open);
+document.addEventListener("click",e=>{const trigger=e.target.closest("#openXinTools");if(trigger){e.preventDefault();open()}},true);
 $("closeXinTools")?.addEventListener("click",close);
 modal?.addEventListener("click",e=>{if(e.target===modal)close()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("active"))close()});
@@ -90,5 +90,5 @@ case "sort": button("SORT A–Z",()=>output(val("xinInput").split(/\r?\n/).sort(
 }
 if(!["color","units","password"].includes(key))button("COPY RESULT",()=>copy(result.textContent));
 }
-grid.addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(b)renderTool(b.dataset.tool)});
+document.addEventListener("click",e=>{const tile=e.target.closest("#xinToolsGrid [data-tool]");if(tile){e.preventDefault();renderTool(tile.dataset.tool)}},true);
 })();
