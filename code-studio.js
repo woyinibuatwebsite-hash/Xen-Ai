@@ -119,6 +119,34 @@
     }
   }
 
+  const fileInput = $("xinCodeFileInput");
+  const openFilesButton = $("xinCodeOpenFiles");
+  const fileHint = $("xinCodeFileHint");
+  const supportedExtensions = new Set(["html","htm","css","js","mjs","cjs","txt","json","xml","svg","md","py","lua","ts","jsx","tsx","php","java","c","cpp","h","sql","yml","yaml","toml","sh","csv"]);
+  function setFileHint(text, isError = false) { if (!fileHint) return; fileHint.textContent = text; fileHint.classList.toggle("has-error", isError); }
+  async function importCodeFiles(fileList) {
+    const files = Array.from(fileList || []); if (!files.length) return;
+    const loaded = [], skipped = [], usedTabs = new Set();
+    for (const file of files) {
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      if (!supportedExtensions.has(ext)) { skipped.push(file.name + " (format belum didukung editor teks)"); continue; }
+      if (file.size > 2 * 1024 * 1024) { skipped.push(file.name + " (lebih dari 2 MB)"); continue; }
+      const tab = ["html","htm"].includes(ext) ? "html" : ext === "css" ? "css" : ["js","mjs","cjs"].includes(ext) ? "js" : active;
+      if (usedTabs.has(tab)) { skipped.push(file.name + " (lebih dari satu file untuk tab " + tab.toUpperCase() + ")"); continue; }
+      try { editors[tab].value = await file.text(); usedTabs.add(tab); loaded.push(file.name + " → " + tab.toUpperCase()); }
+      catch (_) { skipped.push(file.name + " (gagal dibaca)"); }
+    }
+    if (loaded.length) { switchTab(loaded[0].split(" → ").pop().toLowerCase()); lastError = ""; if (status) status.textContent = "FILES LOADED"; setConsole("File berhasil dimuat:\n" + loaded.join("\n")); setMessage("File masuk ke editor. Tekan RUN untuk melihat preview."); }
+    setFileHint((loaded.length ? "Dimuat: " + loaded.join(", ") : "Tidak ada file yang dimuat.") + (skipped.length ? " | Dilewati: " + skipped.join(", ") : ""), !loaded.length);
+  }
+  if (openFilesButton && fileInput) { openFilesButton.addEventListener("click", () => fileInput.click()); fileInput.addEventListener("change", async () => { await importCodeFiles(fileInput.files); fileInput.value = ""; }); }
+  const editorDropZone = document.querySelector(".xin-code-editors");
+  if (editorDropZone) {
+    editorDropZone.addEventListener("dragover", event => { event.preventDefault(); editorDropZone.classList.add("is-file-over"); });
+    editorDropZone.addEventListener("dragleave", event => { if (!editorDropZone.contains(event.relatedTarget)) editorDropZone.classList.remove("is-file-over"); });
+    editorDropZone.addEventListener("drop", async event => { event.preventDefault(); editorDropZone.classList.remove("is-file-over"); await importCodeFiles(event.dataTransfer?.files); });
+  }
+
   $("xinCodeRun").addEventListener("click", runCode);
   fixButton.addEventListener("click", () => askXen("fix"));
   explainButton.addEventListener("click", () => askXen("explain"));
