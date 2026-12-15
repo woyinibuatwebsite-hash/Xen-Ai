@@ -37,7 +37,7 @@ function renderXenAttachments() {
   xenAttachmentPreview.replaceChildren();
   xenPendingAttachments.forEach((file, index) => {
     const chip = document.createElement("span"); chip.className = "xen-attachment-chip";
-    chip.append(document.createTextNode((file.type.startsWith("image/") ? "🖼 " : file.type.startsWith("video/") ? "🎬 " : "📄 ") + file.name));
+    chip.append(document.createTextNode(((file.type || "").startsWith("image/") ? "🖼 " : (file.type || "").startsWith("video/") ? "🎬 " : "📎 ") + file.name));
     const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "×";
     remove.addEventListener("click", () => { xenPendingAttachments.splice(index, 1); renderXenAttachments(); });
     chip.appendChild(remove); xenAttachmentPreview.appendChild(chip);
@@ -46,10 +46,9 @@ function renderXenAttachments() {
 xenAttachButton?.addEventListener("click", () => xenAttachmentInput?.click());
 xenAttachmentInput?.addEventListener("change", () => {
   for (const file of Array.from(xenAttachmentInput.files || [])) {
-    const ext = file.name.split(".").pop().toLowerCase();
-    if (!["jpg","jpeg","png","webp","gif","txt","pdf","docx","mp4","webm","mov"].includes(ext)) continue;
-    if (file.size > 10 * 1024 * 1024) { addMessage("Ukuran " + file.name + " melebihi 10 MB.", "ai"); continue; }
+    if (file.size > 25 * 1024 * 1024) { addMessage("Ukuran " + file.name + " melebihi batas 25 MB per file.", "ai"); continue; }
     if (xenPendingAttachments.length >= 5) { addMessage("Maksimal 5 lampiran per pesan.", "ai"); break; }
+    if (xenPendingAttachments.some(item => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified)) continue;
     xenPendingAttachments.push(file);
   }
   renderXenAttachments(); xenAttachmentInput.value = "";
@@ -816,7 +815,7 @@ async function sendMessage() {
       if (upload.error) throw new Error("Upload " + file.name + " gagal: " + upload.error.message);
       const signed = await xenSupabase.storage.from("xen-attachments").createSignedUrl(storagePath, 600);
       if (signed.error) throw new Error("Link lampiran gagal dibuat: " + signed.error.message);
-      const textFile = /\.(txt|md|markdown|csv|json|xml|html|css|js|ts|jsx|tsx|py|lua|java|c|cpp|h|hpp|cs|php|rb|go|rs|sql|sh|bat|yml|yaml|toml|ini|log)$/i.test(file.name) || (file.type || "").startsWith("text/");
+      const textFile = /\.(txt|md|markdown|csv|json|xml|html|css|js|ts|jsx|tsx|py|lua|java|c|cpp|h|hpp|cs|php|rb|go|rs|sql|sh|bat|yml|yaml|toml|ini|log|svg)$/i.test(file.name) || (file.type || "").startsWith("text/");
       let extractedText;
       if (textFile) {
         if (file.size > 300 * 1024) throw new Error(file.name + " terlalu besar untuk dibaca langsung (maksimal 300 KB).");
