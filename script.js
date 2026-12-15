@@ -28,6 +28,32 @@ const chat = document.getElementById("chat");
 const promptInput = document.getElementById("prompt");
 const sendBtn = document.getElementById("send");
 const xenSupabase = window.supabaseClient || null;
+const xenAttachmentInput = document.getElementById("xenAttachmentInput");
+const xenAttachButton = document.getElementById("xenAttachButton");
+const xenAttachmentPreview = document.getElementById("xenAttachmentPreview");
+let xenPendingAttachments = [];
+function renderXenAttachments() {
+  if (!xenAttachmentPreview) return;
+  xenAttachmentPreview.replaceChildren();
+  xenPendingAttachments.forEach((file, index) => {
+    const chip = document.createElement("span"); chip.className = "xen-attachment-chip";
+    chip.append(document.createTextNode((file.type.startsWith("image/") ? "🖼 " : file.type.startsWith("video/") ? "🎬 " : "📄 ") + file.name));
+    const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "×";
+    remove.addEventListener("click", () => { xenPendingAttachments.splice(index, 1); renderXenAttachments(); });
+    chip.appendChild(remove); xenAttachmentPreview.appendChild(chip);
+  });
+}
+xenAttachButton?.addEventListener("click", () => xenAttachmentInput?.click());
+xenAttachmentInput?.addEventListener("change", () => {
+  for (const file of Array.from(xenAttachmentInput.files || [])) {
+    const ext = file.name.split(".").pop().toLowerCase();
+    if (!["jpg","jpeg","png","webp","gif","txt","pdf","docx","mp4","webm","mov"].includes(ext)) continue;
+    if (file.size > 10 * 1024 * 1024) { addMessage("Ukuran " + file.name + " melebihi 10 MB.", "ai"); continue; }
+    if (xenPendingAttachments.length >= 5) { addMessage("Maksimal 5 lampiran per pesan.", "ai"); break; }
+    xenPendingAttachments.push(file);
+  }
+  renderXenAttachments(); xenAttachmentInput.value = "";
+});
 
 let conversationHistory = [];
 let currentConversationId = null;
@@ -692,7 +718,7 @@ async function sendMessage() {
 
   const message = promptInput.value.trim();
 
-  if (!message) return;
+  if (!message && xenPendingAttachments.length === 0) return;
 
   // Hidden slash commands switch personality locally; they never enter chat/history/API.
   if (handleXenModeCommand(message)) return;
@@ -731,13 +757,21 @@ async function sendMessage() {
       await loadHistoryList();
     }
 
-    addMessage(message, "user");
-    promptInput.value = "";
+    const uploadedAttachments = [];
+    for (const file of xenPendingAttachments) {
+      const safeName = file.name.split(" ").join("_");
+      const storagePath = session.user.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2) + "-" + safeName;
+      const upload = await xenSupabase.storage.from("xen-attachments").upload(storagePath, file, { contentType: file.type || "application/octet-stream", upsert: false });
+      if (upload.error) throw new Error("Upload " + file.name + " gagal: " + upload.error.message);
+      const signed = await xenSupabase.storage.from("xen-attachments").createSignedUrl(storagePath, 600);
+      if (signed.error) throw new Error("Link lampiran gagal dibuat: " + signed.error.message);
+      uploadedAttachments.push({ name: file.name, type: file.type || "", size: file.size, url: signed.data.signedUrl });
+    }
+    const userText = message || "Tolong periksa lampiran yang saya kirim.";
+    addMessage(userText + (uploadedAttachments.length ? nl + "📎 " + uploadedAttachments.map(item => item.name).join(", ") : ""), "user");
+    promptInput.value = ""; xenPendingAttachments = []; renderXenAttachments();
 
-    conversationHistory.push({
-      role: "user",
-      content: message
-    });
+    conversationHistory.push({ role: "user", content: userText });
 
     typing = showTyping();
 
@@ -760,7 +794,8 @@ async function sendMessage() {
       },
       body: JSON.stringify({
         messages,
-        personality: xinPersonality
+        personality: xinPersonality,
+        attachments: uploadedAttachments
       })
     });
 
