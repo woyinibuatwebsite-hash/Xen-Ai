@@ -18,7 +18,7 @@
   const sphere=mesh(36,56,(u,v)=>{const th=v*Math.PI,ph=u*Math.PI*2,x=Math.sin(th)*Math.cos(ph),y=Math.cos(th),z=Math.sin(th)*Math.sin(ph);return{p:[x,y,z],n:[x,y,z]};});
   const torus=mesh(12,100,(u,v)=>{const a=u*Math.PI*2,b=v*Math.PI*2,R=1.48,r=.018+0.012*Math.sin(a*4);const x=(R+r*Math.cos(b))*Math.cos(a),y=r*Math.sin(b),z=(R+r*Math.cos(b))*Math.sin(a);return{p:[x,y,z],n:[Math.cos(b)*Math.cos(a),Math.sin(b),Math.cos(b)*Math.sin(a)]};});
   const vs=`attribute vec3 position;attribute vec3 normal;uniform mat4 mvp;uniform mat4 model;varying vec3 vN;varying vec3 vP;void main(){vec4 w=model*vec4(position,1.);vP=w.xyz;vN=mat3(model)*normal;gl_Position=mvp*vec4(position,1.);}`;
-  const fs=`precision mediump float;uniform vec3 tint;uniform float glow;varying vec3 vN;varying vec3 vP;void main(){vec3 n=normalize(vN);vec3 l=normalize(vec3(-.55,.8,1.));float diff=max(dot(n,l),0.);float rim=pow(1.-abs(dot(n,normalize(vec3(0.,0.,4.)-vP))),2.4);vec3 c=tint*(.24+.9*diff)+tint*rim*glow*1.8;gl_FragColor=vec4(c,1.);}`;
+  const fs=`precision mediump float;uniform vec3 tint;uniform float glow;varying vec3 vN;varying vec3 vP;void main(){vec3 n=normalize(vN);vec3 l=normalize(vec3(-.55,.8,1.));float diff=max(dot(n,l),0.);float rim=pow(1.-abs(dot(n,normalize(vec3(0.,0.,4.)-vP))),2.4);float bands=0.5+0.5*sin((vP.x+vP.y*0.7)*24.0);vec3 metal=mix(vec3(.035,.055,.085),vec3(.34,.42,.52),bands*.28);vec3 c=metal*(.28+.85*diff)+tint*rim*glow*1.7;gl_FragColor=vec4(c,1.);}`;
   const starVs=`attribute vec3 position;uniform mat4 vp;uniform float pulse;void main(){gl_Position=vp*vec4(position,1.);gl_PointSize=1.2+2.0*fract(position.x*91.7)*pulse;}`;
   const starFs=`precision mediump float;void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float a=1.-smoothstep(.12,.5,d);gl_FragColor=vec4(.25,.78,1.,a);}`;
   function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
@@ -40,9 +40,9 @@
       gl.useProgram(starsProgram);gl.uniformMatrix4fv(starLoc.vp,false,vp);gl.uniform1f(starLoc.pulse,.65+.35*Math.sin(t*2));gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.enableVertexAttribArray(starLoc.pos);gl.vertexAttribPointer(starLoc.pos,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.POINTS,0,starData.length/3);
       gl.useProgram(solid);
       const core=multiply(translate(0,0,0),multiply(ry(t*.34),multiply(rx(Math.sin(t*.4)*.12),scale(1.02,1.02,1.02))));
-      bind(sp);gl.uniformMatrix4fv(loc.model,false,core);gl.uniformMatrix4fv(loc.mvp,false,multiply(vp,core));gl.uniform3f(loc.tint,.015,.48,.88);gl.uniform1f(loc.glow,1.25);gl.drawElements(gl.TRIANGLES,sp.count,gl.UNSIGNED_SHORT,0);
+      bind(sp);gl.uniformMatrix4fv(loc.model,false,core);gl.uniformMatrix4fv(loc.mvp,false,multiply(vp,core));gl.uniform3f(loc.tint,.95,.055,.22);gl.uniform1f(loc.glow,1.55);gl.drawElements(gl.TRIANGLES,sp.count,gl.UNSIGNED_SHORT,0);
       bind(tp);const rings=[multiply(ry(t*.52),multiply(rz(.72),rx(.22))),multiply(ry(-t*.38),multiply(rx(1.12),rz(-.45)))];
-      rings.forEach((model,i)=>{gl.uniformMatrix4fv(loc.model,false,model);gl.uniformMatrix4fv(loc.mvp,false,multiply(vp,model));gl.uniform3f(loc.tint,i===0?.08:.12,i===0?.72:.48,1);gl.uniform1f(loc.glow,1.5);gl.drawElements(gl.TRIANGLES,tp.count,gl.UNSIGNED_SHORT,0);});
+      rings.forEach((model,i)=>{gl.uniformMatrix4fv(loc.model,false,model);gl.uniformMatrix4fv(loc.mvp,false,multiply(vp,model));gl.uniform3f(loc.tint,i===0?.95:.42,i===0?.035:.62,i===0?.16:.82);gl.uniform1f(loc.glow,1.75);gl.drawElements(gl.TRIANGLES,tp.count,gl.UNSIGNED_SHORT,0);});
     }if(!reduced)raf=requestAnimationFrame(draw);}
     if(reduced)draw(start);else raf=requestAnimationFrame(draw);
   }catch(e){console.warn("XEN 3D scene fallback:",e);canvas.classList.add("xen3d-fallback");}
