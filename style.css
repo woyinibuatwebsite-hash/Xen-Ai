@@ -2040,7 +2040,7 @@ body::before {
 
 /* XEN THEMES — site-wide appearance controls */
 :root{--xin-wallpaper:none;--xin-accent:var(--cyan)}
-.overlay{background-color:rgba(5,10,22,.42);background-image:linear-gradient(rgba(5,10,22,.32),rgba(5,10,22,.55)),var(--xin-wallpaper);background-position:center;background-size:cover;background-repeat:no-repeat}
+html[data-xin-wallpaper-active="true"] .overlay{background-image:linear-gradient(rgba(5,10,22,.32),rgba(5,10,22,.55)),var(--xin-wallpaper);background-position:center;background-size:cover;background-repeat:no-repeat}
 html[data-xin-theme="crimson"]{--bg:#10070c}
 html[data-xin-theme="cyber-blue"]{--bg:#050d1b}
 html[data-xin-theme="purple"]{--bg:#0d0818}
@@ -2081,26 +2081,26 @@ html[data-xin-theme="purple"] .about-card,html[data-xin-theme="purple"] .game-ca
 @media(max-width:520px){.xin-theme-fab{right:12px;bottom:12px;padding:11px 13px}.xin-theme-panel{padding:17px}.xin-theme-presets{grid-template-columns:repeat(3,minmax(0,1fr))}.xin-theme-footer{align-items:flex-start;flex-direction:column}.xin-theme-footer button{width:100%}}
 
 /* Theme color propagation across existing site components */
-html[data-xin-theme] .section-label,
-html[data-xin-theme] .hello,
-html[data-xin-theme] .section h2 span,
-html[data-xin-theme] .logo span,
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .section-label,
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .hello,
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .section h2 span,
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .logo span,
 html[data-xin-theme] footer span,
-html[data-xin-theme] .xin-top-music-label,
-html[data-xin-theme] .xin-card-label,
-html[data-xin-theme] .xin-weather-top button,
-html[data-xin-theme] .xin-community-live,
-html[data-xin-theme] .xin-admin-users-head strong{color:var(--cyan)}
-html[data-xin-theme] .status,
-html[data-xin-theme] .about-card,
-html[data-xin-theme] .xin-top-music,
-html[data-xin-theme] .xin-dashboard-grid article,
-html[data-xin-theme] .xin-community-card,
-html[data-xin-theme] .xin-image-card,
-html[data-xin-theme] .xin-video-card{border-color:color-mix(in srgb,var(--cyan) 48%,transparent)}
-html[data-xin-theme] .dot{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
-html[data-xin-theme] .navbar nav a:hover,
-html[data-xin-theme] .xin-top-music button:hover{color:var(--cyan)}
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .xin-top-music-label,
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .xin-card-label,
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .xin-weather-top button,
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .xin-community-live,
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .xin-admin-users-head strong{color:var(--cyan)}
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .status,
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .about-card,
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .xin-top-music,
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .xin-dashboard-grid article,
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .xin-community-card,
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .xin-image-card,
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .xin-video-card{border-color:color-mix(in srgb,var(--cyan) 48%,transparent)}
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .dot{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .navbar nav a:hover,
+html[data-xin-theme]:not([data-xin-theme="midnight"]) .xin-top-music button:hover{color:var(--cyan)}
 html[data-xin-theme="crimson"] .navbar,
 html[data-xin-theme="crimson"] .xin-top-music,
 html[data-xin-theme="crimson"] .xin-theme-panel{background-color:rgba(24,7,15,.94)}
