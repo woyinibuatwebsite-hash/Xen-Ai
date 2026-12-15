@@ -28,23 +28,28 @@ export default async function handler(req, res) {
           { role: "user", content: "Jenis website: " + type + "\nGaya visual: " + style + "\nDeskripsi: " + prompt }
         ],
         temperature: 0.65,
-        max_tokens: 7000
+        max_tokens: 7000,
+        response_format: { type: "json_object" }
       })
     });
     const result = await upstream.json().catch(() => ({}));
     if (!upstream.ok) return res.status(502).json({ error: result.error?.message || "Model AI gagal membuat website." });
-    const answer = result.choices?.[0]?.message?.content || "";
+    const rawAnswer = result.choices?.[0]?.message?.content || "";
     let code;
     try {
-      const cleaned = answer.replace(/^\s*\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}\s*$/, "").trim();
-      try { code = JSON.parse(cleaned); }
-      catch {
-        const first = cleaned.indexOf("{"), last = cleaned.lastIndexOf("}");
-        if (first < 0 || last <= first) throw new Error("JSON not found");
-        code = JSON.parse(cleaned.slice(first, last + 1));
+      let candidate = rawAnswer.trim();
+      candidate = candidate.replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}\s*$/, "").trim();
+      try {
+        code = JSON.parse(candidate);
+      } catch {
+        const first = candidate.indexOf("{");
+        const last = candidate.lastIndexOf("}");
+        if (first < 0 || last <= first) throw new Error("No JSON object in model response");
+        code = JSON.parse(candidate.slice(first, last + 1));
       }
-    } catch {
-      return res.status(502).json({ error: "Xen menerima format kode yang tidak valid. Coba generate sekali lagi." });
+    } catch (parseError) {
+      console.error("XEN WEBSITE BUILDER INVALID JSON:", parseError.message, rawAnswer.slice(0, 1200));
+      return res.status(502).json({ error: "Model belum mengirim JSON yang valid. Coba generate lagi; jika berulang, periksa log Vercel." });
     }
     for (const key of ["html", "css", "js"]) {
       if (typeof code[key] !== "string") return res.status(502).json({ error: "Hasil website tidak lengkap." });
