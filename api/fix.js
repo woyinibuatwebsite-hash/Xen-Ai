@@ -18,8 +18,8 @@ export default async function handler(req, res) {
     const mode = body.mode === "explain" ? "explain" : "fix";
     const code = body.code || {};
     for (const key of ["html", "css", "js"]) {
-      if (typeof code[key] !== "string" || code[key].length > 30000) {
-        return res.status(400).json({ error: "Kode tidak valid atau terlalu panjang (maksimal 30.000 karakter per editor)." });
+      if (typeof code[key] !== "string") {
+        return res.status(400).json({ error: "Isi editor " + key.toUpperCase() + " tidak valid." });
       }
     }
     const error = String(body.error || "Tidak ada detail error.").slice(0, 5000);
