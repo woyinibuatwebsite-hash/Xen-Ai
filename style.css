@@ -2079,3 +2079,39 @@ html[data-xin-theme="purple"] .about-card,html[data-xin-theme="purple"] .game-ca
 .xin-theme-footer span{color:#9fb0c6;font-size:11px}
 .xin-theme-footer button{flex-shrink:0;padding:11px 14px;border:1px solid #ffffff55;border-radius:8px;background:transparent;color:#fff;font:800 10px Orbitron,sans-serif;cursor:pointer}
 @media(max-width:520px){.xin-theme-fab{right:12px;bottom:12px;padding:11px 13px}.xin-theme-panel{padding:17px}.xin-theme-presets{grid-template-columns:repeat(3,minmax(0,1fr))}.xin-theme-footer{align-items:flex-start;flex-direction:column}.xin-theme-footer button{width:100%}}
+
+/* Theme color propagation across existing site components */
+html[data-xin-theme] .section-label,
+html[data-xin-theme] .hello,
+html[data-xin-theme] .section h2 span,
+html[data-xin-theme] .logo span,
+html[data-xin-theme] footer span,
+html[data-xin-theme] .xin-top-music-label,
+html[data-xin-theme] .xin-card-label,
+html[data-xin-theme] .xin-weather-top button,
+html[data-xin-theme] .xin-community-live,
+html[data-xin-theme] .xin-admin-users-head strong{color:var(--cyan)}
+html[data-xin-theme] .status,
+html[data-xin-theme] .about-card,
+html[data-xin-theme] .xin-top-music,
+html[data-xin-theme] .xin-dashboard-grid article,
+html[data-xin-theme] .xin-community-card,
+html[data-xin-theme] .xin-image-card,
+html[data-xin-theme] .xin-video-card{border-color:color-mix(in srgb,var(--cyan) 48%,transparent)}
+html[data-xin-theme] .dot{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+html[data-xin-theme] .navbar nav a:hover,
+html[data-xin-theme] .xin-top-music button:hover{color:var(--cyan)}
+html[data-xin-theme="crimson"] .navbar,
+html[data-xin-theme="crimson"] .xin-top-music,
+html[data-xin-theme="crimson"] .xin-theme-panel{background-color:rgba(24,7,15,.94)}
+html[data-xin-theme="cyber-blue"] .navbar,
+html[data-xin-theme="cyber-blue"] .xin-top-music{background-color:rgba(4,15,34,.92)}
+html[data-xin-theme="purple"] .navbar,
+html[data-xin-theme="purple"] .xin-top-music{background-color:rgba(17,8,32,.92)}
+html[data-xin-theme="amoled"] body,
+html[data-xin-theme="amoled"] .section,
+html[data-xin-theme="amoled"] .navbar{background-color:#000}
+html[data-xin-theme="amoled"] .about-card,
+html[data-xin-theme="amoled"] .game-card,
+html[data-xin-theme="amoled"] .xin-dash-card,
+html[data-xin-theme="amoled"] .xin-community-card{background:rgba(0,0,0,.9)}
