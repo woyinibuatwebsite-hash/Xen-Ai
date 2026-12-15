@@ -130,6 +130,13 @@
 
   document.addEventListener("keydown", event => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+    // Do not steal Backspace or typing from other text fields.
+    const active = document.activeElement;
+    const isEditingField = active && active !== display &&
+      (active.matches("input, textarea, select") || active.isContentEditable);
+    if (isEditingField) return;
+
     const key = event.key;
     if (/^[0-9.]$/.test(key)) { append(key); event.preventDefault(); }
     else if (["+", "-", "*", "/"].includes(key)) { append(key); event.preventDefault(); }
