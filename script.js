@@ -990,6 +990,7 @@ async function sendMessage() {
       body: JSON.stringify({
         messages,
         personality: xinPersonality,
+        language: window.getXinLanguage?.().name || "",
         attachments: uploadedAttachments
       })
     });
