@@ -2201,3 +2201,48 @@ body::before {
 @keyframes xen3dLine{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
 @media(max-width:600px){#xen3dSkip{right:16px;bottom:16px}.xen3d-intro-mark{letter-spacing:.16em;margin-right:-.16em}}
 @media(prefers-reduced-motion:reduce){.xen3d-intro-mark,.xen3d-intro-sub,.xen3d-intro-line{animation:none}}
+
+
+/* XEN CINEMATIC 3D HERO */
+.xen-hero{position:relative;min-height:min(900px,calc(100vh - 90px));display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.95fr);align-items:center;gap:clamp(10px,3vw,55px);padding:clamp(50px,7vw,95px) 7%;overflow:hidden;isolation:isolate}
+.xen-hero:before{content:"";position:absolute;inset:8% 0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 73% 48%,rgba(0,139,255,.17),transparent 38%),radial-gradient(ellipse at 15% 60%,rgba(255,24,65,.1),transparent 42%)}
+.xen-hero-copy{position:relative;z-index:3;max-width:690px}
+.xen-hero .status{border-color:#ff315b88;background:rgba(255,25,70,.12);color:#ff7891}
+.xen-hero .dot{background:#ff315b;box-shadow:0 0 14px #ff315b}
+.xen-hero .hello{color:#ff647f}
+.xen-hero .outline{-webkit-text-stroke-color:#ff315b;text-shadow:0 0 28px #ff315b88}
+.xen-hero h2{line-height:1.35}
+.xen-hero .primary{color:#fff;background:linear-gradient(110deg,#e51e49,#087cff);box-shadow:0 0 30px #e51e4940}
+.xen-hero .btn:hover{box-shadow:0 0 28px #ff315b66}
+.xen-hero-meta{display:flex;gap:24px;flex-wrap:wrap;margin-top:35px;color:#9fb4ca;font:700 10px Orbitron,sans-serif;letter-spacing:1.4px}
+.xen-hero-meta span{display:flex;align-items:center;gap:8px}
+.xen-hero-meta i{width:7px;height:7px;border-radius:50%;background:#4dffb2;box-shadow:0 0 12px #4dffb2}
+.xen-orb-stage{position:relative;z-index:2;width:100%;max-width:610px;aspect-ratio:1;justify-self:center;display:grid;place-items:center;perspective:1000px;isolation:isolate}
+.xen-orb-glow{position:absolute;width:70%;height:70%;border-radius:50%;background:radial-gradient(circle,rgba(0,160,255,.28),rgba(255,30,70,.12) 42%,transparent 72%);filter:blur(25px);animation:xenGlowPulse 4s ease-in-out infinite}
+.xen-orb{position:relative;width:52%;height:52%;transform-style:preserve-3d;animation:xenOrbFloat 7s ease-in-out infinite;will-change:transform}
+.xen-orb-core{position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#f5fbff 0,#4ddcff 5%,#075c9c 24%,#071326 60%,#02050d 78%);box-shadow:inset -18px -18px 35px #000, inset 8px 7px 24px #75eaff,0 0 30px #087cffaa,0 0 85px #087cff66}
+.xen-orb-tiles{position:absolute;inset:0;transform-style:preserve-3d;animation:xenTilesSpin 24s linear infinite}
+.xen-orb-tile{position:absolute;left:50%;top:50%;width:clamp(22px,4vw,42px);height:clamp(22px,4vw,42px);margin:-21px 0 0 -21px;transform-style:preserve-3d}
+.xen-orb-tile:before,.xen-orb-tile:after{content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,.38);border-radius:5px;background:linear-gradient(145deg,#ff536e 0%,#b40e32 48%,#330713 100%);box-shadow:inset 2px 2px 5px #ffffff55,inset -4px -5px 8px #000a,0 0 12px #ed174a55;backface-visibility:hidden}
+.xen-orb-tile:after{transform:translateZ(-5px) rotateY(180deg);background:linear-gradient(145deg,#24384d,#050b14);border-color:#7895a766}
+.xen-orb-tile:nth-child(3n):before{background:linear-gradient(145deg,#d9f7ff,#718da4 48%,#152334);box-shadow:inset 2px 2px 5px #fff,0 0 13px #55eaff66}
+.xen-orb-tile:nth-child(4n):before{background:linear-gradient(145deg,#263b50,#050a12 70%);border-color:#8da8bf}
+.xen-orb-ring{position:absolute;inset:-20%;border:0;transform-style:preserve-3d;pointer-events:none}
+.xen-ring-one{transform:rotateX(68deg) rotateY(-22deg);animation:xenRingOne 12s linear infinite}
+.xen-ring-two{inset:-29%;transform:rotateY(68deg) rotateX(18deg);animation:xenRingTwo 16s linear infinite}
+.xen-ring-three{inset:-12%;transform:rotateX(20deg) rotateZ(74deg);animation:xenRingThree 19s linear infinite}
+.xen-chain{position:absolute;inset:0;border:clamp(5px,.9vw,9px) dashed #18212d;border-radius:50%;filter:drop-shadow(0 0 3px #8ca9bd) drop-shadow(0 0 8px #ff315b66)}
+.xen-ring-two .xen-chain{border-color:#080d15; border-width:clamp(7px,1.1vw,12px);filter:drop-shadow(0 0 2px #b8d4e7)}
+.xen-ring-three .xen-chain{border-color:#b51c3c;border-width:clamp(3px,.65vw,7px);border-style:dotted;filter:drop-shadow(0 0 8px #ff315b)}
+.xen-orb-spike{position:absolute;left:50%;top:50%;width:13%;height:13%;background:linear-gradient(135deg,#eafaff,#526d83 45%,#050b13 75%);clip-path:polygon(50% 0,65% 39%,100% 50%,64% 63%,50% 100%,37% 63%,0 50%,37% 38%);filter:drop-shadow(0 0 8px #55eaff);transform:translate(-50%,-50%) translateZ(48px) rotate(18deg)}
+.xen-spike-b{transform:translate(-50%,-50%) translateZ(-48px) rotateY(180deg) rotate(38deg);background:linear-gradient(135deg,#ff7891,#79142b 55%,#070a12)}
+.xen-orb-caption{position:absolute;left:3%;right:3%;bottom:4%;display:flex;justify-content:space-between;gap:12px;color:#a8c3d8;font:700 9px Orbitron,sans-serif;letter-spacing:1.5px}
+@keyframes xenOrbFloat{0%,100%{transform:translateY(0) rotateX(-8deg) rotateY(-12deg)}50%{transform:translateY(-15px) rotateX(8deg) rotateY(12deg)}}
+@keyframes xenTilesSpin{to{transform:rotateY(360deg) rotateX(12deg)}}
+@keyframes xenRingOne{to{transform:rotateX(68deg) rotateY(338deg) rotateZ(360deg)}}
+@keyframes xenRingTwo{to{transform:rotateY(428deg) rotateX(18deg) rotateZ(-360deg)}}
+@keyframes xenRingThree{to{transform:rotateX(20deg) rotateZ(434deg)}}
+@keyframes xenGlowPulse{0%,100%{opacity:.65;transform:scale(.9)}50%{opacity:1;transform:scale(1.12)}}
+@media(max-width:850px){.xen-hero{grid-template-columns:1fr;min-height:auto;padding-top:65px;gap:10px}.xen-hero-copy{max-width:100%}.xen-orb-stage{width:min(100%,520px);margin:0 auto;max-height:490px}.xen-hero .description{max-width:650px}}
+@media(max-width:520px){.xen-hero{padding:48px 6% 65px}.xen-hero .status{font-size:10px;padding:10px 13px;margin-bottom:23px}.xen-hero h1{font-size:clamp(68px,18vw,100px)}.xen-hero .description{font-size:18px}.xen-orb-stage{width:112%;margin-left:-6%;max-height:390px}.xen-orb{width:48%;height:48%}.xen-orb-tile{width:25px;height:25px;margin:-12px 0 0 -12px}.xen-orb-caption{font-size:7px;letter-spacing:1px}.xen-hero-meta{margin-top:25px;gap:15px}}
+@media(prefers-reduced-motion:reduce){.xen-orb,.xen-orb-tiles,.xen-orb-ring,.xen-orb-glow{animation:none!important}}
