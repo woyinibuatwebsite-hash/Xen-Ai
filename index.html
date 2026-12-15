@@ -57,6 +57,17 @@
 </head>
 
 <body>
+  <!-- XEN 3D INTRO -->
+  <div id="xen3dIntro" role="dialog" aria-label="Xen 3D introduction">
+    <canvas id="xen3dCanvas" aria-hidden="true"></canvas>
+    <div class="xen3d-intro-content">
+      <div class="xen3d-intro-mark">XEN</div>
+      <div class="xen3d-intro-sub">ENTER THE DIGITAL EXPERIENCE</div>
+      <div class="xen3d-intro-line"></div>
+    </div>
+    <button id="xen3dSkip" type="button">SKIP INTRO ↗</button>
+  </div>
+
   <!-- BACKGROUND VIDEO -->
   <video class="bg-video" autoplay muted loop playsinline>
     <source src="assets/anime-bg.mp4" type="video/mp4">
@@ -954,6 +965,7 @@
   <script src="theme.js"></script>
   <script src="language.js"></script>
   <script src="translate.js"></script>
+  <script src="xen-3d-intro.js"></script>
 
   <script src="https://www.youtube.com/iframe_api"></script>\n  <script src="music-player.js?v=20261214-10"></script>
 </body>
