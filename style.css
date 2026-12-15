@@ -2115,3 +2115,23 @@ html[data-xin-theme="amoled"] .about-card,
 html[data-xin-theme="amoled"] .game-card,
 html[data-xin-theme="amoled"] .xin-dash-card,
 html[data-xin-theme="amoled"] .xin-community-card{background:rgba(0,0,0,.9)}
+
+
+/* FIX: keep the original Anime BG video visible behind the site */
+body::before {
+  z-index: -3 !important;
+}
+.bg-video {
+  z-index: -2 !important;
+  opacity: .72 !important;
+  filter: brightness(1.22) saturate(1.28) !important;
+}
+.overlay {
+  z-index: -1 !important;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 9, 17, .24) 0%,
+    rgba(5, 9, 17, .42) 52%,
+    rgba(5, 9, 17, .58) 100%
+  ) !important;
+}
