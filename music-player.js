@@ -3,16 +3,16 @@
   if(!audio)return;
   const $=id=>document.getElementById(id);
   const tracks=[
-    {title:"About You",artist:"THE 1975",type:"audio",src:"assets/about-you.mp3?v=20261214-2"},
-    {title:"Eeea Dia",artist:"XIN PLAYLIST",type:"audio",src:"assets/eeea-dia.mp3"},
-    {title:"Somebody Else",artist:"THE 1975",type:"youtube",id:"Bimd2nZirT4"},
-    {title:"Sweater Weather",artist:"THE NEIGHBOURHOOD",type:"youtube",id:"GCdwKhTtNNw"},
-    {title:"Daddy Issues",artist:"THE NEIGHBOURHOOD",type:"youtube",id:"_lMlsPQJs6U"},
-    {title:"Reflections",artist:"THE NEIGHBOURHOOD",type:"youtube",id:"x47TgeRJtH0"},
-    {title:"Softcore",artist:"THE NEIGHBOURHOOD",type:"youtube",id:"ggG9ySCChYw"},
-    {title:"The Beach",artist:"THE NEIGHBOURHOOD",type:"youtube",id:"DujKJ1OaLQE"},
-    {title:"Compass",artist:"THE NEIGHBOURHOOD",type:"youtube",id:"j56dEcq7ryo"},
-    {title:"Nervous",artist:"THE NEIGHBOURHOOD",type:"youtube",id:"XTDH7gSqwiQ"}
+    {title:"EEEA",artist:"DIA",type:"audio",src:"assets/eeea-dia.mp3"},
+    {title:"ABOUT YOU",artist:"THE 1975",type:"audio",src:"assets/about-you.mp3?v=20261214-2"},
+    {title:"DOA",artist:"KB31",type:"search",query:"DOA KB31"},
+    {title:"AMNESIA",artist:"AL GHAZALI",type:"youtube",id:"Fo9o_2InL4A"},
+    {title:"WISH YOU WERE HERE",artist:"NECK DEEP",type:"search",query:"Neck Deep Wish You Were Here"},
+    {title:"DECEMBER",artist:"NECK DEEP",type:"youtube",id:"8NnQs3EtoqU"},
+    {title:"SADRAH",artist:"FOR REVENGE",type:"youtube",id:"7-5zYarUeX4"},
+    {title:"THE ONE THAT GOT AWAY",artist:"KATY PERRY",type:"youtube",id:"Ahha3Cqe_fk"},
+    {title:"THAT SHOULD BE ME",artist:"JUSTIN BIEBER",type:"youtube",id:"2Xulk9Ahqmc"},
+    {title:"HOPE",artist:"XXXTENTACION",type:"search",query:"XXXTENTACION Hope official"}
   ];
   let current=0,seeking=false,ytPlayer=null,ytReady=false,pendingAutoplay=false;
   const topPlay=$("musicToggle"),topStop=$("musicStop"),trackSelect=$("musicTrackSelect");
@@ -47,7 +47,13 @@
     if(seek)seek.value=0;
     if($("xinMusicCurrent"))$("xinMusicCurrent").textContent="0:00";
     if($("xinMusicDuration"))$("xinMusicDuration").textContent="0:00";
-    if(track.type==="audio"){
+    if(track.type==="search"){
+      pendingAutoplay=false;
+      audio.pause();
+      if(ytPlayer&&ytReady)ytPlayer.pauseVideo();
+      if(ytWrap)ytWrap.hidden=true;
+      if(autoplay)window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(track.query)," _blank");
+    }else if(track.type==="audio"){
       pendingAutoplay=false;
       if(ytPlayer&&ytReady)ytPlayer.pauseVideo();
       if(ytWrap)ytWrap.hidden=true;
@@ -65,7 +71,9 @@
     sync();
   }
   async function toggle(){
-    if(isYoutube()){
+    if(tracks[current].type==="search"){
+      window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(tracks[current].query),"_blank");
+    }else if(isYoutube()){
       if(!ytPlayer||!ytReady){pendingAutoplay=true;ensureYoutube();return}
       const state=ytPlayer.getPlayerState();
       if(state===1)ytPlayer.pauseVideo();else ytPlayer.playVideo();
