@@ -882,6 +882,37 @@
   })();
   </script>
 
+
+  <!-- XEN THEME SETTINGS -->
+  <button id="xinThemeOpen" class="xin-theme-fab" type="button" aria-haspopup="dialog" aria-controls="xinThemePanel">✦ THEMES</button>
+  <div id="xinThemePanel" class="xin-theme-backdrop" hidden>
+    <section class="xin-theme-panel" role="dialog" aria-modal="true" aria-labelledby="xinThemeTitle">
+      <div class="xin-theme-head">
+        <div><span class="section-label">// PERSONALIZE YOUR SPACE</span><h2 id="xinThemeTitle">XEN <span>THEMES.</span></h2></div>
+        <button id="xinThemeClose" class="xin-theme-close" type="button" aria-label="Close theme settings">×</button>
+      </div>
+      <p class="xin-theme-description">Atur tampilan seluruh website sesuai selera.</p>
+      <div class="xin-theme-presets" aria-label="Theme presets">
+        <button type="button" data-xin-theme-choice="midnight"><i class="xin-theme-swatch midnight"></i><span>Midnight</span></button>
+        <button type="button" data-xin-theme-choice="crimson"><i class="xin-theme-swatch crimson"></i><span>Crimson</span></button>
+        <button type="button" data-xin-theme-choice="cyber-blue"><i class="xin-theme-swatch cyber-blue"></i><span>Cyber Blue</span></button>
+        <button type="button" data-xin-theme-choice="purple"><i class="xin-theme-swatch purple"></i><span>Purple</span></button>
+        <button type="button" data-xin-theme-choice="amoled"><i class="xin-theme-swatch amoled"></i><span>AMOLED</span></button>
+      </div>
+      <div class="xin-theme-custom">
+        <label for="xinThemeAccent">CUSTOM ACCENT COLOR</label>
+        <input id="xinThemeAccent" type="color" value="#55eaff">
+        <label for="xinThemeWallpaper">BACKGROUND IMAGE URL (OPTIONAL)</label>
+        <input id="xinThemeWallpaper" type="url" placeholder="https://example.com/wallpaper.jpg" autocomplete="url">
+        <button id="xinThemeWallpaperApply" type="button">APPLY BACKGROUND</button>
+      </div>
+      <div class="xin-theme-footer">
+        <span id="xinThemeStatus" role="status" aria-live="polite">Theme tersimpan otomatis di perangkat ini.</span>
+        <button id="xinThemeDefault" type="button">↺ DEFAULT</button>
+      </div>
+    </section>
+  </div>
+
   <!-- MAIN SCRIPTS -->
   <script src="calculator.js"></script>
   <script src="script.js"></script>
@@ -891,6 +922,7 @@
   <script src="image-studio.js"></script>
   <script src="video-studio.js"></script>
   <script src="tools.js"></script>
+  <script src="theme.js"></script>
   <script src="language.js"></script>
   <script src="translate.js"></script>
 
