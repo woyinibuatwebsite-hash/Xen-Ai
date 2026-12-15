@@ -465,7 +465,7 @@ async function loadHistoryList() {
 // SAVE CONVERSATION
 // One save after AI response. No automatic history GET after every save.
 async function saveConversation() {
-  if (!currentUserId || !conversationHistory.length) return;
+  if (!currentUserId || (!conversationHistory.length && !currentConversationId)) return;
 
   const messagesToSave = conversationHistory.map(message => ({
     role: message.role,
