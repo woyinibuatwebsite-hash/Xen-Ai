@@ -36,6 +36,7 @@
     const clean = String(url || "").trim();
     if (!clean) {
       root.style.removeProperty("--xin-wallpaper");
+      root.removeAttribute("data-xin-wallpaper-active");
       if (wallpaperInput) wallpaperInput.value = "";
       return true;
     }
@@ -43,6 +44,7 @@
       const parsed = new URL(clean);
       if (parsed.protocol !== "https:") return false;
       root.style.setProperty("--xin-wallpaper", 'url("' + parsed.href.replace(/["\\]/g, "") + '")');
+      root.setAttribute("data-xin-wallpaper-active", "true");
       if (wallpaperInput) wallpaperInput.value = parsed.href;
       return true;
     } catch (_) {
