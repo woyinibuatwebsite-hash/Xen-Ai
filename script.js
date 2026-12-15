@@ -32,6 +32,57 @@ const xenAttachmentInput = document.getElementById("xenAttachmentInput");
 const xenAttachButton = document.getElementById("xenAttachButton");
 const xenAttachmentPreview = document.getElementById("xenAttachmentPreview");
 let xenPendingAttachments = [];
+const xenExternalLibraries = {};
+function xenLoadLibrary(name, url, readyCheck) {
+  if (readyCheck()) return Promise.resolve();
+  if (xenExternalLibraries[name]) return xenExternalLibraries[name];
+  xenExternalLibraries[name] = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = url; script.async = true;
+    script.onload = () => readyCheck() ? resolve() : reject(new Error("Library " + name + " gagal dimuat."));
+    script.onerror = () => reject(new Error("Gagal memuat pemroses " + name + "."));
+    document.head.appendChild(script);
+  });
+  return xenExternalLibraries[name];
+}
+async function xenReadPdf(file) {
+  await xenLoadLibrary("pdfjs", "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", () => !!window.pdfjsLib);
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const pages = [];
+  for (let pageNo = 1; pageNo <= Math.min(pdf.numPages, 25); pageNo++) {
+    const page = await pdf.getPage(pageNo);
+    const content = await page.getTextContent();
+    pages.push("PAGE " + pageNo + ": " + content.items.map(item => item.str || "").join(" "));
+  }
+  return "PDF · " + pdf.numPages + " pages" + (pdf.numPages > 25 ? " (first 25 pages extracted)" : "") + "\n" + pages.join("\n");
+}
+async function xenReadDocx(file) {
+  await xenLoadLibrary("mammoth", "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js", () => !!window.mammoth);
+  const result = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+  return result.value || "";
+}
+async function xenReadArchive(file) {
+  await xenLoadLibrary("jszip", "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js", () => !!window.JSZip);
+  const archive = await window.JSZip.loadAsync(file, { checkCRC32: false });
+  const names = Object.keys(archive.files);
+  const output = ["ARCHIVE CONTENTS (" + names.length + " entries):", ...names.slice(0, 250).map(name => "- " + name)];
+  let total = 0, readCount = 0;
+  const textExt = /\.(txt|md|csv|json|xml|html|css|js|ts|jsx|tsx|py|lua|java|c|cpp|h|hpp|cs|php|rb|go|rs|sql|sh|bat|yml|yaml|toml|ini|log|svg|properties|gradle|kt|java)$/i;
+  for (const name of names) {
+    const entry = archive.files[name];
+    if (entry.dir || !textExt.test(name) || entry._data?.uncompressedSize > 300000) continue;
+    if (readCount >= 20 || total >= 50000) break;
+    try {
+      const content = await entry.async("string");
+      const piece = content.slice(0, Math.max(0, 50000 - total));
+      if (piece.trim()) { output.push("\nFILE: " + name + "\n" + piece); total += piece.length; readCount++; }
+    } catch (_) {}
+  }
+  if (/\.apk$/i.test(file.name)) output.push("\nAPK note: AndroidManifest.xml and DEX binaries are listed but binary Android metadata/code is not decoded in this pass.");
+  return output.join("\n").slice(0, 60000);
+}
+
 function renderXenAttachments() {
   if (!xenAttachmentPreview) return;
   xenAttachmentPreview.replaceChildren();
@@ -823,6 +874,14 @@ async function sendMessage() {
         if (!extractedText.trim()) throw new Error(file.name + " kosong atau tidak berisi teks yang terbaca.");
         extractedText = extractedText.slice(0, 24000);
       }
+      if (/\.pdf$/i.test(file.name)) {
+        try { extractedText = await xenReadPdf(file); } catch (e) { extractedText = "PDF tidak dapat diekstrak: " + e.message; }
+      } else if (/\.docx$/i.test(file.name)) {
+        try { extractedText = await xenReadDocx(file); } catch (e) { extractedText = "DOCX tidak dapat diekstrak: " + e.message; }
+      } else if (/\.(zip|apk)$/i.test(file.name)) {
+        try { extractedText = await xenReadArchive(file); } catch (e) { extractedText = "Arsip tidak dapat dibaca: " + e.message; }
+      }
+      if (extractedText) extractedText = extractedText.slice(0, 60000);
       uploadedAttachments.push({ name: file.name, type: file.type || "", size: file.size, url: signed.data.signedUrl, storagePath, ...(extractedText ? { text: extractedText } : {}) });
       if (/\.(mp3|m4a|mp4|mpeg|mpga|wav|ogg|webm)$/i.test(file.name) || ["audio/mpeg","audio/mp4","audio/wav","audio/ogg","audio/webm"].includes(file.type || "")) {
         try {
