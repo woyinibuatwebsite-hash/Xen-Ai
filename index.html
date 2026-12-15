@@ -85,6 +85,7 @@
       <a href="#xin-dashboard">DASHBOARD</a>
 <a href="#xin-community">COMMUNITY</a>
       <a href="#xin-admin" id="xinAdminNav" hidden>ADMIN</a>
+      <a href="#xin-website-builder">WEBSITE BUILDER</a>
       <a href="#xin-code-studio">CODE STUDIO</a>
       <a href="#xin-image-studio">IMAGE STUDIO</a>
       <a href="#xin-video-studio">VIDEO STUDIO</a>
@@ -466,6 +467,30 @@
           <div class="xin-code-hint" id="xinCodeFileHint">Pilih OPEN FILES atau tarik file HTML/CSS/JS ke editor. Tanpa batas ukuran dari editor; bergantung pada memori browser/HP. Ctrl + Enter untuk RUN.</div></div>
         <div class="xin-code-preview-wrap"><div class="xin-code-pane-title"><span>LIVE PREVIEW</span><span id="xinCodeRunStatus">READY</span></div><iframe id="xinCodePreview" title="Code preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><div class="xin-code-console-head"><strong>CONSOLE</strong><button id="xinCodeClearConsole" type="button">CLEAR</button></div><pre id="xinCodeConsole" class="xin-code-console" aria-live="polite">Belum ada error. Jalankan kode untuk melihat hasilnya.</pre></div>
       </div><div class="xin-code-footer"><span id="xinCodeMessage">Workspace siap digunakan.</span><button id="xinCodeExplain" type="button">EXPLAIN ERROR</button></div>
+    </div>
+  </section>
+
+
+
+  <!-- XEN WEBSITE BUILDER -->
+  <section class="section xen-builder-section" id="xin-website-builder">
+    <div class="section-label">// AI WEB CREATION WORKSPACE</div>
+    <h2>XEN <span>WEBSITE BUILDER.</span></h2>
+    <p class="xin-section-intro">Deskripsikan website yang kamu mau. Xen akan membuat kode dan live preview yang bisa kamu edit.</p>
+    <div class="xen-builder-card">
+      <div class="xen-builder-head"><div><strong>✦ XEN WEB BUILDER</strong><small>TEXT TO WEBSITE · LIVE PREVIEW</small></div><span class="xen-builder-tag">AI POWERED</span></div>
+      <form id="xenBuilderForm" class="xen-builder-form">
+        <label for="xenBuilderPrompt">DESCRIBE YOUR WEBSITE</label>
+        <textarea id="xenBuilderPrompt" rows="4" maxlength="5000" placeholder="Contoh: Buat website portfolio anime futuristik warna hitam dan merah, ada hero, about, project cards, dan contact form..." required></textarea>
+        <div class="xen-builder-options"><label>WEBSITE TYPE<select id="xenBuilderType"><option value="Landing page">Landing page</option><option value="Portfolio">Portfolio</option><option value="Business website">Business website</option><option value="Dashboard">Dashboard</option><option value="Storefront mockup">Storefront mockup</option><option value="Personal website">Personal website</option><option value="Web app prototype">Web app prototype</option></select></label><label>STYLE<select id="xenBuilderStyle"><option value="Modern futuristic dark">Modern futuristic dark</option><option value="Anime cyberpunk">Anime cyberpunk</option><option value="Minimal clean">Minimal clean</option><option value="Glassmorphism">Glassmorphism</option><option value="Colorful playful">Colorful playful</option><option value="Elegant premium">Elegant premium</option></select></label></div>
+        <button id="xenBuilderGenerate" type="submit">✦ GENERATE WEBSITE</button>
+      </form>
+      <div id="xenBuilderStatus" class="xen-builder-status" role="status" aria-live="polite">Login diperlukan untuk membuat website.</div>
+      <div class="xen-builder-workspace" id="xenBuilderWorkspace" hidden>
+        <div class="xen-builder-preview-head"><strong>LIVE PREVIEW</strong><span id="xenBuilderPreviewStatus">READY</span></div>
+        <iframe id="xenBuilderPreview" title="Xen website builder preview" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe>
+        <div class="xen-builder-actions"><button id="xenBuilderRun" type="button">↻ REFRESH PREVIEW</button><button id="xenBuilderUse" type="button">OPEN IN CODE STUDIO ↗</button><button id="xenBuilderDownload" type="button">↓ DOWNLOAD HTML</button></div>
+      </div>
     </div>
   </section>
 
@@ -922,6 +947,7 @@
   <script src="dashboard.js"></script>
   <script src="admin.js"></script>
   <script src="code-studio.js"></script>
+  <script src="website-builder.js"></script>
   <script src="image-studio.js"></script>
   <script src="video-studio.js"></script>
   <script src="tools.js"></script>
