@@ -405,6 +405,11 @@ Maksimal 5000 karakter.
     // SUCCESS
     // =================================
 
+    data._xenProvider = {
+      provider: providerUsed,
+      model: modelUsed
+    };
+
     return res.status(200).json(data);
 
   } catch (error) {
