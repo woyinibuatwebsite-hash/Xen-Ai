@@ -101,7 +101,23 @@ async function xenReadArchive(file) {
       if (piece.trim()) { output.push("\nFILE: " + name + "\n" + piece); total += piece.length; readCount++; }
     } catch (_) {}
   }
-  if (/\.apk$/i.test(file.name)) output.push("\nAPK note: AndroidManifest.xml and DEX binaries are listed but binary Android metadata/code is not decoded in this pass.");
+  if (/\.apk$/i.test(file.name)) {
+    output.push("\nAPK STATIC STRINGS (not executable code):");
+    for (const name of names.filter(n => /(^|\/)(AndroidManifest\.xml|classes\d*\.dex|resources\.arsc)$/i.test(n)).slice(0, 12)) {
+      try {
+        const bytes = await archive.files[name].async("uint8array");
+        let run = "", found = [];
+        for (const byte of bytes) {
+          if (byte >= 32 && byte <= 126) run += String.fromCharCode(byte);
+          else { if (run.length >= 5) found.push(run); run = ""; }
+          if (found.length >= 400) break;
+        }
+        if (run.length >= 5) found.push(run);
+        output.push("\n" + name + " strings:\n" + found.slice(0, 180).join("\n"));
+      } catch (_) {}
+    }
+    output.push("\nAPK note: static file listing and readable strings only; this does not run the app or fully decode binary Android resources.");
+  }
   return output.join("\n").slice(0, 60000);
 }
 
@@ -930,7 +946,9 @@ async function sendMessage() {
         }
       }
       if (/\.(mp4|webm|mov)$/i.test(file.name) || (file.type || "").startsWith("video/")) {
-        const frames = await xenExtractVideoFrames(file, 3);
+        let frames = [];
+        try { frames = await xenExtractVideoFrames(file, 3); }
+        catch (frameError) { uploadedAttachments[uploadedAttachments.length - 1].text = (uploadedAttachments[uploadedAttachments.length - 1].text || "") + "\nFrame video tidak dapat diekstrak di browser ini: " + frameError.message; }
         for (let frameIndex = 0; frameIndex < frames.length; frameIndex++) {
           const frame = frames[frameIndex];
           const frameName = "video-frame-" + (frameIndex + 1) + ".jpg";
