@@ -823,7 +823,21 @@ async function sendMessage() {
         if (!extractedText.trim()) throw new Error(file.name + " kosong atau tidak berisi teks yang terbaca.");
         extractedText = extractedText.slice(0, 24000);
       }
-      uploadedAttachments.push({ name: file.name, type: file.type || "", size: file.size, url: signed.data.signedUrl, ...(extractedText ? { text: extractedText } : {}) });
+      uploadedAttachments.push({ name: file.name, type: file.type || "", size: file.size, url: signed.data.signedUrl, storagePath, ...(extractedText ? { text: extractedText } : {}) });
+      if (/\.(mp3|m4a|mp4|mpeg|mpga|wav|ogg|webm)$/i.test(file.name) || ["audio/mpeg","audio/mp4","audio/wav","audio/ogg","audio/webm"].includes(file.type || "")) {
+        try {
+          const transcriptionResponse = await fetch("/api/transcribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+            body: JSON.stringify({ storagePath, fileName: file.name })
+          });
+          const transcriptionData = await transcriptionResponse.json().catch(() => ({}));
+          if (!transcriptionResponse.ok) throw new Error(transcriptionData.error || "Transkripsi gagal.");
+          if (transcriptionData.text) uploadedAttachments[uploadedAttachments.length - 1].text = "TRANSKRIP AUDIO/VIDEO:\n" + transcriptionData.text.slice(0, 24000);
+        } catch (transcriptionError) {
+          uploadedAttachments[uploadedAttachments.length - 1].text = "File audio/video berhasil diunggah, tetapi transkripsi gagal: " + transcriptionError.message;
+        }
+      }
       if (/\.(mp4|webm|mov)$/i.test(file.name) || (file.type || "").startsWith("video/")) {
         const frames = await xenExtractVideoFrames(file, 3);
         for (let frameIndex = 0; frameIndex < frames.length; frameIndex++) {
