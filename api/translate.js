@@ -7,14 +7,23 @@ export default async function handler(req, res) {
   }
 
   const API_KEY = process.env.GROQ_API_KEY;
+  const SUPABASE_URL = process.env.SUPABASE_URL;
+  const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 
-  if (!API_KEY) {
+  if (!API_KEY || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
     return res.status(500).json({
-      error: "GROQ_API_KEY belum dipasang di Vercel"
+      error: "Konfigurasi server belum lengkap."
     });
   }
 
   try {
+    const accessToken = req.headers.authorization?.replace(/^Bearer\\s+/i, "") || "";
+    if (!accessToken) return res.status(401).json({ error: "Login diperlukan untuk menggunakan Translator." });
+    const authResponse = await fetch(SUPABASE_URL.replace(/\\/$/, "") + "/auth/v1/user", {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + accessToken }
+    });
+    if (!authResponse.ok) return res.status(401).json({ error: "Sesi login tidak valid. Silakan login kembali." });
+
     const { text, source, target } = req.body || {};
 
     if (!text || !String(text).trim()) {
@@ -22,6 +31,8 @@ export default async function handler(req, res) {
         error: "Masukkan teks yang ingin diterjemahkan."
       });
     }
+
+    if (String(text).length > 5000) return res.status(400).json({ error: "Teks maksimal 5.000 karakter." });
 
     if (!source || !target) {
       return res.status(400).json({
