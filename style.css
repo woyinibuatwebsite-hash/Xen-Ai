@@ -2214,3 +2214,23 @@ body::before {
 #xen3dSkip:hover{background:#9e1739;border-color:#ff6d8d;box-shadow:0 0 24px #ff315b66}
 @keyframes xen3dLogoIn{0%{opacity:0;transform:translateY(30px) scale(.72) rotateX(25deg);filter:blur(16px)}70%{opacity:1;transform:translateY(-3px) scale(1.03) rotateX(0)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @media(max-width:600px){.xen3d-intro-mark{letter-spacing:.2em;margin-right:-.2em}.xen3d-intro-sub{letter-spacing:.24em;font-size:10px}}
+
+
+/* XEN CINEMATIC INTRO — INDUSTRIAL RED / CHROME */
+#xen3dIntro{isolation:isolate;background:#03050a}
+#xen3dIntro:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 0 16%,rgba(255,20,55,.12) 16.2%,transparent 16.8% 82%,rgba(0,155,255,.12) 82.2%,transparent 82.8%),radial-gradient(ellipse at center,transparent 20%,rgba(0,0,0,.42) 78%,#000 120%);mix-blend-mode:screen}
+#xen3dIntro:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.18;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(190,220,255,.12) 4px,transparent 5px)}
+.xen3d-intro-top,.xen3d-intro-bottom{position:absolute;z-index:3;left:clamp(18px,5vw,64px);right:clamp(18px,5vw,64px);display:flex;justify-content:space-between;gap:18px;color:#a8b5c5;font:700 10px Rajdhani,sans-serif;letter-spacing:.25em;text-transform:uppercase}
+.xen3d-intro-top{top:clamp(20px,5vh,48px)}
+.xen3d-intro-bottom{bottom:clamp(22px,5vh,48px);align-items:center}
+.xen3d-intro-top span:first-child,.xen3d-intro-bottom span:last-child{color:#e7edf5}
+.xen3d-intro-bottom i{display:inline-block;width:7px;height:7px;margin-left:9px;border-radius:50%;background:#ff315b;box-shadow:0 0 12px #ff315b;animation:xenPulse 1s infinite alternate}
+.xen3d-intro-content{width:min(92vw,760px);padding:20px 12px;transform:translateY(-1vh)}
+.xen3d-intro-kicker{margin-bottom:4px;color:#ff5573;font:700 clamp(9px,1.6vw,12px) Rajdhani,sans-serif;letter-spacing:.65em;text-shadow:0 0 18px #ff174c99;animation:xen3dFade .7s .2s both}
+.xen3d-intro-mark{font-size:clamp(86px,19vw,190px);line-height:.95;letter-spacing:.22em;margin-right:-.22em;font-weight:900;background:linear-gradient(180deg,#fff 0%,#d8e0e9 18%,#667486 43%,#f9fbff 52%,#8795a5 67%,#f2f6fb 82%,#4b5665 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 5px 0 rgba(0,0,0,.7)) drop-shadow(0 0 18px rgba(255,34,73,.62)) drop-shadow(0 0 48px rgba(0,110,255,.38));}
+.xen3d-intro-sub{margin-top:15px;font-size:clamp(10px,2vw,15px);letter-spacing:.55em;color:#e3eaf3;text-shadow:0 0 18px #3c9dff99}
+.xen3d-intro-line{width:min(56vw,360px);margin-top:25px;height:2px;background:linear-gradient(90deg,transparent,#ff234f 20%,#fff 50%,#168cff 80%,transparent);box-shadow:0 0 18px #ff315b99,0 0 34px #087cff77}
+.xen3d-intro-caption{margin-top:13px;color:#8392a5;font:600 9px Rajdhani,sans-serif;letter-spacing:.42em;animation:xen3dFade .8s 1s both}
+@keyframes xenPulse{from{opacity:.45;box-shadow:0 0 4px #ff315b}to{opacity:1;box-shadow:0 0 16px #ff315b}}
+@media(max-width:600px){.xen3d-intro-top,.xen3d-intro-bottom{font-size:8px;letter-spacing:.14em}.xen3d-intro-content{transform:translateY(-2vh)}.xen3d-intro-mark{font-size:clamp(76px,22vw,120px);letter-spacing:.18em;margin-right:-.18em}.xen3d-intro-sub{letter-spacing:.28em}.xen3d-intro-kicker{letter-spacing:.4em}.xen3d-intro-caption{letter-spacing:.22em}}
+@media(prefers-reduced-motion:reduce){.xen3d-intro-bottom i{animation:none}}
