@@ -51,10 +51,13 @@
       if (status) status.textContent = "CONNECTING TO XIN TRANSLATOR...";
 
       try {
+        const session = window.xinCurrentSession || null;
+        if (!session?.access_token) throw new Error("Login dulu untuk menggunakan Translator.");
         const response = await fetch("/api/translate", {
           method: "POST",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + session.access_token
           },
           body: JSON.stringify({
             text,
