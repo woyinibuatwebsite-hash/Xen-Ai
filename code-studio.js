@@ -130,7 +130,7 @@
     for (const file of files) {
       const ext = (file.name.split(".").pop() || "").toLowerCase();
       if (!supportedExtensions.has(ext)) { skipped.push(file.name + " (format belum didukung editor teks)"); continue; }
-      if (file.size > 2 * 1024 * 1024) { skipped.push(file.name + " (lebih dari 2 MB)"); continue; }
+
       const tab = ["html","htm"].includes(ext) ? "html" : ext === "css" ? "css" : ["js","mjs","cjs"].includes(ext) ? "js" : active;
       if (usedTabs.has(tab)) { skipped.push(file.name + " (lebih dari satu file untuk tab " + tab.toUpperCase() + ")"); continue; }
       try { editors[tab].value = await file.text(); usedTabs.add(tab); loaded.push(file.name + " → " + tab.toUpperCase()); }
