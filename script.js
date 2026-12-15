@@ -811,7 +811,8 @@ async function sendMessage() {
         }
       }
     }
-    const userText = message || "Tolong periksa lampiran yang saya kirim.";
+    const hasVideo = uploadedAttachments.some(item => (item.type || "").startsWith("video/"));
+    const userText = (message || "Tolong periksa lampiran yang saya kirim.") + (hasVideo ? " Video disertakan dengan beberapa cuplikan frame visual; analisis berdasarkan frame yang tersedia, bukan audionya." : "");
     addMessage(userText + (uploadedAttachments.length ? "\n📎 " + uploadedAttachments.map(item => item.name).join(", ") : ""), "user");
     promptInput.value = ""; xenPendingAttachments = []; renderXenAttachments();
 
