@@ -816,7 +816,15 @@ async function sendMessage() {
       if (upload.error) throw new Error("Upload " + file.name + " gagal: " + upload.error.message);
       const signed = await xenSupabase.storage.from("xen-attachments").createSignedUrl(storagePath, 600);
       if (signed.error) throw new Error("Link lampiran gagal dibuat: " + signed.error.message);
-      uploadedAttachments.push({ name: file.name, type: file.type || "", size: file.size, url: signed.data.signedUrl });
+      const textFile = /\.(txt|md|markdown|csv|json|xml|html|css|js|ts|jsx|tsx|py|lua|java|c|cpp|h|hpp|cs|php|rb|go|rs|sql|sh|bat|yml|yaml|toml|ini|log)$/i.test(file.name) || (file.type || "").startsWith("text/");
+      let extractedText;
+      if (textFile) {
+        if (file.size > 300 * 1024) throw new Error(file.name + " terlalu besar untuk dibaca langsung (maksimal 300 KB).");
+        extractedText = await file.text();
+        if (!extractedText.trim()) throw new Error(file.name + " kosong atau tidak berisi teks yang terbaca.");
+        extractedText = extractedText.slice(0, 24000);
+      }
+      uploadedAttachments.push({ name: file.name, type: file.type || "", size: file.size, url: signed.data.signedUrl, ...(extractedText ? { text: extractedText } : {}) });
       if (/\.(mp4|webm|mov)$/i.test(file.name) || (file.type || "").startsWith("video/")) {
         const frames = await xenExtractVideoFrames(file, 3);
         for (let frameIndex = 0; frameIndex < frames.length; frameIndex++) {
