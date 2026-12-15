@@ -2163,5 +2163,4 @@ body::before {
   white-space: pre;
   overflow-wrap: normal;
   word-break: normal;
-  -webkit-user-modify: read-write;
 }
