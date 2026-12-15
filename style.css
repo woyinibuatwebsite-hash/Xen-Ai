@@ -2138,3 +2138,5 @@ body::before {
 
 
 .xen-attachment-preview{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 9px;max-height:100px;overflow:auto}.xen-attachment-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:7px 10px;border:1px solid rgba(0,220,255,.28);border-radius:10px;background:rgba(0,180,220,.08);color:var(--text-color,#dceaf5);font-size:12px;overflow-wrap:anywhere}.xen-attachment-chip button{border:0;background:transparent;color:inherit;font-size:18px;cursor:pointer}.xen-attach-button{flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(0,220,255,.35);border-radius:12px;background:rgba(0,180,220,.1);color:inherit;font-size:25px;cursor:pointer}
+
+.xen-delete-message{display:block;margin:8px 0 0 auto;padding:4px 10px;border:1px solid rgba(255,110,130,.35);border-radius:8px;background:rgba(255,75,100,.08);color:#ff9aaa;font:inherit;font-size:11px;cursor:pointer;opacity:.8}.xen-delete-message:active{transform:scale(.97);opacity:1}
