@@ -134,6 +134,7 @@
     root.dataset.xinTheme = "midnight";
     root.dataset.xinWallpaper = "";
     root.style.removeProperty("--xin-wallpaper");
+    root.removeAttribute("data-xin-wallpaper-active");
     root.style.removeProperty("--cyan");
     root.style.removeProperty("--blue");
     root.style.removeProperty("--xin-accent");
