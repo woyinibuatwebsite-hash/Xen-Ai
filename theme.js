@@ -69,7 +69,7 @@
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
     });
-    if (status) status.textContent = name === "midnight" ? "Midnight aktif." : name.replace("-", " ") + " aktif.";
+    if (status) status.textContent = name === "midnight" ? "Anime BG original aktif." : name.replace("-", " ") + " aktif.";
   }
 
   function load() {
@@ -146,7 +146,7 @@
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
     });
-    if (status) status.textContent = "Tampilan asli website dipulihkan.";
+    if (status) status.textContent = "Anime BG dan tampilan asli website dipulihkan.";
   });
 
   load();
