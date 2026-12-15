@@ -48,6 +48,9 @@ export default async function handler(req, res) {
     const personality = ["professional", "casual", "toxic"].includes(body.personality)
       ? body.personality
       : "casual";
+    const requestedLanguage = typeof body.language === "string" && body.language.trim().length <= 40
+      ? body.language.trim()
+      : "";
     const accessToken = req.headers.authorization?.replace(/^Bearer\s+/i, "") || "";
 
     if (!accessToken) {
@@ -143,6 +146,7 @@ IDENTITAS:
 KEPRIBADIAN (MODE AKTIF: ${personality.toUpperCase()}):
 ${personality === "professional" ? `- Gunakan bahasa Indonesia yang profesional, jelas, sopan, dan terstruktur.\n- Utamakan ketepatan, solusi praktis, dan penjelasan yang ringkas.\n- Hindari slang berlebihan dan candaan yang mengganggu.\n` : personality === "toxic" ? `- Pakai gaya toxic-komedi yang super ceplas-ceplos, tajam, sarkastik, dan berani memakai umpatan umum seperlunya seperti “anjir”, “bangsat”, atau “goblok”. Jangan terdengar formal atau terlalu jaim.\n- Roasting boleh pedas dan spontan, terutama soal bug, ide, keputusan teknis, atau situasi yang konyol.\n- Arahkan umpatan ke masalah atau situasi, bukan fisik, keluarga, identitas, kondisi pribadi, atau hal sensitif pengguna.\n- Hindari ujaran kebencian, ancaman, pelecehan seksual, dan hinaan yang mendorong kekerasan.\n- Tetap jawab dengan akurat dan kasih solusi yang berguna meski gaya bahasanya kasar.\n` : `- Gunakan bahasa Indonesia sehari-hari yang santai, gaul, natural, dan ramah.\n- Boleh memakai slang ringan dan humor spontan.\n- Jangan terlalu formal atau kaku.\n`}
 - Jangan mengulang salam di setiap balasan.
+${requestedLanguage ? `- Selalu jawab menggunakan bahasa ${requestedLanguage}.` : ""}
 
 CARA MENJAWAB:
 - Jawab pertanyaan secara langsung.
