@@ -17,9 +17,9 @@ export default async function handler(req, res) {
   }
 
   try {
-    const accessToken = req.headers.authorization?.replace(/^Bearer\\s+/i, "") || "";
+    const accessToken = req.headers.authorization?.replace(/^Bearer\s+/i, "") || "";
     if (!accessToken) return res.status(401).json({ error: "Login diperlukan untuk menggunakan Translator." });
-    const authResponse = await fetch(SUPABASE_URL.replace(/\\/$/, "") + "/auth/v1/user", {
+    const authResponse = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/user", {
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + accessToken }
     });
     if (!authResponse.ok) return res.status(401).json({ error: "Sesi login tidak valid. Silakan login kembali." });
