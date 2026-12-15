@@ -2164,3 +2164,10 @@ body::before {
   overflow-wrap: normal;
   word-break: normal;
 }
+
+
+/* XIN CODE STUDIO FILE IMPORT */
+.xin-code-actions #xinCodeOpenFiles{background:#123b53;color:#8df3ff;border-color:#55eaff88}
+.xin-code-editors.is-file-over{outline:2px dashed #55eaff;outline-offset:-5px;background:#0b2238}
+.xin-code-hint.has-error{color:#ff9cab}
+@media(max-width:760px){.xin-code-actions #xinCodeOpenFiles{flex-basis:100%}}
