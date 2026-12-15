@@ -768,7 +768,7 @@ async function sendMessage() {
       uploadedAttachments.push({ name: file.name, type: file.type || "", size: file.size, url: signed.data.signedUrl });
     }
     const userText = message || "Tolong periksa lampiran yang saya kirim.";
-    addMessage(userText + (uploadedAttachments.length ? nl + "📎 " + uploadedAttachments.map(item => item.name).join(", ") : ""), "user");
+    addMessage(userText + (uploadedAttachments.length ? "\n📎 " + uploadedAttachments.map(item => item.name).join(", ") : ""), "user");
     promptInput.value = ""; xenPendingAttachments = []; renderXenAttachments();
 
     conversationHistory.push({ role: "user", content: userText });
