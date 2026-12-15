@@ -45,6 +45,28 @@ function xenLoadLibrary(name, url, readyCheck) {
   });
   return xenExternalLibraries[name];
 }
+async function xenConvertAacToWav(file) {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass || !window.OfflineAudioContext) throw new Error("Browser tidak mendukung konversi AAC.");
+  const decoder = new AudioContextClass();
+  try {
+    const decoded = await decoder.decodeAudioData(await file.arrayBuffer());
+    const sampleRate = 16000;
+    const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * sampleRate), sampleRate);
+    const source = offline.createBufferSource(); source.buffer = decoded; source.connect(offline.destination); source.start(0);
+    const rendered = await offline.startRendering();
+    const samples = rendered.getChannelData(0);
+    const buffer = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(buffer);
+    const write = (offset, value) => { for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i)); };
+    write(0, "RIFF"); view.setUint32(4, 36 + samples.length * 2, true); write(8, "WAVE"); write(12, "fmt ");
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true); write(36, "data"); view.setUint32(40, samples.length * 2, true);
+    for (let i = 0; i < samples.length; i++) { const value = Math.max(-1, Math.min(1, samples[i])); view.setInt16(44 + i * 2, value < 0 ? value * 32768 : value * 32767, true); }
+    return new File([buffer], file.name.replace(/\.aac$/i, ".wav"), { type: "audio/wav" });
+  } finally { await decoder.close().catch(() => {}); }
+}
 async function xenReadPdf(file) {
   await xenLoadLibrary("pdfjs", "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", () => !!window.pdfjsLib);
   window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -883,12 +905,22 @@ async function sendMessage() {
       }
       if (extractedText) extractedText = extractedText.slice(0, 60000);
       uploadedAttachments.push({ name: file.name, type: file.type || "", size: file.size, url: signed.data.signedUrl, storagePath, ...(extractedText ? { text: extractedText } : {}) });
-      if (/\.(mp3|m4a|mp4|mpeg|mpga|wav|ogg|webm)$/i.test(file.name) || ["audio/mpeg","audio/mp4","audio/wav","audio/ogg","audio/webm"].includes(file.type || "")) {
+      if (/\.(mp3|m4a|mp4|mpeg|mpga|wav|ogg|webm|aac)$/i.test(file.name) || ["audio/mpeg","audio/mp4","audio/wav","audio/ogg","audio/webm","audio/aac"].includes(file.type || "")) {
         try {
+          let transcriptionPath = storagePath;
+          let transcriptionName = file.name;
+          if (/\.aac$/i.test(file.name) || file.type === "audio/aac") {
+            const wavFile = await xenConvertAacToWav(file);
+            if (wavFile.size > 25 * 1024 * 1024) throw new Error("Hasil konversi AAC melebihi 25 MB.");
+            transcriptionPath = session.user.id + "/" + Date.now() + "-aac-transcode-" + Math.random().toString(36).slice(2) + ".wav";
+            const wavUpload = await xenSupabase.storage.from("xen-attachments").upload(transcriptionPath, wavFile, { contentType: "audio/wav", upsert: false });
+            if (wavUpload.error) throw new Error("Konversi AAC gagal diunggah: " + wavUpload.error.message);
+            transcriptionName = wavFile.name;
+          }
           const transcriptionResponse = await fetch("/api/transcribe", {
             method: "POST",
             headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
-            body: JSON.stringify({ storagePath, fileName: file.name })
+            body: JSON.stringify({ storagePath: transcriptionPath, fileName: transcriptionName })
           });
           const transcriptionData = await transcriptionResponse.json().catch(() => ({}));
           if (!transcriptionResponse.ok) throw new Error(transcriptionData.error || "Transkripsi gagal.");
