@@ -28,7 +28,11 @@
       ...(body ? { body: JSON.stringify(body) } : {})
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || "Permintaan admin gagal.");
+    if (!response.ok) {
+      const error = new Error(result.error || "Permintaan admin gagal.");
+      error.status = response.status;
+      throw error;
+    }
     return result;
   }
 
@@ -175,12 +179,16 @@
       renderUsers();
       showStatus(`Data berhasil dimuat · ${userCache.length.toLocaleString("id-ID")} akun.`);
     } catch (error) {
-      section.hidden = true;
-      nav.hidden = true;
-      const controls = document.getElementById("xinAdminControls");
-      if (controls) controls.hidden = true;
-      list.replaceChildren();
-      showStatus(error.message || "Gagal memverifikasi akses admin.", true);
+      // Keep an already-open admin panel available after transient network/server failures.
+      // Only hide it when the server explicitly rejects the session or role.
+      if (error.status === 401 || error.status === 403) {
+        section.hidden = true;
+        nav.hidden = true;
+        const controls = document.getElementById("xinAdminControls");
+        if (controls) controls.hidden = true;
+        list.replaceChildren();
+      }
+      showStatus(error.message || "Gagal memuat data admin. Coba refresh lagi.", true);
     }
   }
 
