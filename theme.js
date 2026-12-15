@@ -76,7 +76,7 @@
     if (!settings || !presets[settings.theme]) {
       root.dataset.xinTheme = "midnight";
       root.dataset.xinWallpaper = "";
-      setAccent(presets.midnight.accent, presets.midnight.blue);
+      applyTheme("midnight", false);
       return;
     }
     root.dataset.xinWallpaper = settings.wallpaper || "";
