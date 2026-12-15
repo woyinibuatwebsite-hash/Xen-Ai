@@ -582,8 +582,8 @@ function renderConversation() {
     return;
   }
 
-  conversationHistory.forEach(message => {
-    addMessage(message.content, message.role);
+  conversationHistory.forEach((message, index) => {
+    addMessage(message.content, message.role, index);
   });
 }
 
@@ -605,7 +605,7 @@ function newConversation() {
 }
 
 // ADD MESSAGE
-function addMessage(text, sender) {
+function addMessage(text, sender, messageIndex = null) {
   if (!chat) return null;
 
   const message = document.createElement("div");
@@ -618,6 +618,26 @@ function addMessage(text, sender) {
   content.className = "message-content";
   content.textContent = text;
   message.appendChild(content);
+
+  if (sender === "user") {
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "xen-delete-message";
+    deleteButton.textContent = "Hapus";
+    deleteButton.setAttribute("aria-label", "Hapus pesan ini");
+    deleteButton.addEventListener("click", async () => {
+      if (isTyping || isSaving) return;
+      let targetIndex = Number.isInteger(messageIndex) ? messageIndex : -1;
+      if (targetIndex < 0 || !conversationHistory[targetIndex]) {
+        targetIndex = conversationHistory.findIndex(item => item.role === "user" && (item.content === text || String(text).startsWith(String(item.content))));
+      }
+      if (targetIndex < 0) return;
+      conversationHistory.splice(targetIndex, 1);
+      renderConversation();
+      await saveConversation();
+    });
+    message.appendChild(deleteButton);
+  }
 
   if (sender !== "user" && typeof text === "string") {
     const blocks = [...text.matchAll(/```([\w-]*)\s*\n([\s\S]*?)```/g)];
