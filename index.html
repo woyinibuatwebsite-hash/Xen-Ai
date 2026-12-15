@@ -458,12 +458,12 @@
     <h2>XIN <span>CODE STUDIO.</span></h2>
     <p class="xin-section-intro">Tulis HTML, CSS, dan JavaScript, jalankan, lalu perbaiki error dengan Xen AI.</p>
     <div class="xin-code-shell">
-      <div class="xin-code-toolbar"><div><strong>✦ XIN CODE STUDIO</strong><small>HTML · CSS · JAVASCRIPT</small></div><div class="xin-code-actions"><button id="xinCodeRun" type="button">▶ RUN</button><button id="xinCodeFix" type="button">✦ FIX WITH XEN</button><button id="xinCodeReset" type="button">RESET</button></div></div>
+      <div class="xin-code-toolbar"><div><strong>✦ XIN CODE STUDIO</strong><small>HTML · CSS · JAVASCRIPT · IMPORT FILES</small></div><div class="xin-code-actions"><button id="xinCodeOpenFiles" type="button">＋ OPEN FILES</button><input id="xinCodeFileInput" type="file" multiple hidden accept=".html,.htm,.css,.js,.mjs,.cjs,.txt,.json,.xml,.svg,.md,.py,.lua,.ts,.jsx,.tsx,.php,.java,.c,.cpp,.h,.sql,.yml,.yaml,.toml,.sh,.csv"><button id="xinCodeRun" type="button">▶ RUN</button><button id="xinCodeFix" type="button">✦ FIX WITH XEN</button><button id="xinCodeReset" type="button">RESET</button></div></div>
       <div class="xin-code-workspace">
         <div class="xin-code-editors"><div class="xin-code-tabs"><button class="active" data-code-tab="html" type="button">HTML</button><button data-code-tab="css" type="button">CSS</button><button data-code-tab="js" type="button">JS</button></div>
           <label class="xin-code-editor-label" id="xinCodeEditorLabel" for="xinCodeHtml">HTML EDITOR</label>
           <textarea id="xinCodeHtml" class="xin-code-editor" spellcheck="false" aria-label="HTML editor"></textarea><textarea id="xinCodeCss" class="xin-code-editor" spellcheck="false" aria-label="CSS editor" hidden></textarea><textarea id="xinCodeJs" class="xin-code-editor" spellcheck="false" aria-label="JavaScript editor" hidden></textarea>
-          <div class="xin-code-hint">Ctrl + Enter untuk menjalankan kode.</div></div>
+          <div class="xin-code-hint" id="xinCodeFileHint">Pilih OPEN FILES atau tarik file HTML/CSS/JS ke editor. Maksimal 2 MB per file. Ctrl + Enter untuk RUN.</div></div>
         <div class="xin-code-preview-wrap"><div class="xin-code-pane-title"><span>LIVE PREVIEW</span><span id="xinCodeRunStatus">READY</span></div><iframe id="xinCodePreview" title="Code preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><div class="xin-code-console-head"><strong>CONSOLE</strong><button id="xinCodeClearConsole" type="button">CLEAR</button></div><pre id="xinCodeConsole" class="xin-code-console" aria-live="polite">Belum ada error. Jalankan kode untuk melihat hasilnya.</pre></div>
       </div><div class="xin-code-footer"><span id="xinCodeMessage">Workspace siap digunakan.</span><button id="xinCodeExplain" type="button">EXPLAIN ERROR</button></div>
     </div>
