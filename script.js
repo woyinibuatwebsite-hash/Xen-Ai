@@ -1019,8 +1019,8 @@ async function sendMessage() {
       const providerBadge = document.createElement("div");
       providerBadge.className = "xen-provider-badge";
       providerBadge.textContent = providerInfo.provider === "zai"
-        ? "● Z.AI FALLBACK"
-        : "● GROK ACTIVE";
+        ? "● Z.AI ACTIVE"
+        : "● " + String(providerInfo.provider).toUpperCase() + " ACTIVE";
       providerBadge.style.cssText = "display:inline-block;margin:8px 0 0 2px;padding:4px 8px;border:1px solid rgba(85,234,255,.35);border-radius:999px;color:#8defff;font:600 10px Rajdhani,sans-serif;letter-spacing:.7px;background:rgba(8,20,35,.75)";
       providerBadge.title = "Model: " + String(providerInfo.model || "unknown");
       assistantBubble.appendChild(providerBadge);
