@@ -712,6 +712,37 @@ function showTyping() {
   return typing;
 }
 
+async function xenExtractVideoFrames(file, count = 3) {
+  const source = URL.createObjectURL(file);
+  const video = document.createElement('video');
+  video.preload = 'metadata'; video.muted = true; video.playsInline = true; video.src = source;
+  try {
+    await new Promise((resolve, reject) => {
+      video.onloadedmetadata = resolve;
+      video.onerror = () => reject(new Error('Video tidak dapat dibaca oleh browser.'));
+    });
+    if (!Number.isFinite(video.duration) || video.duration <= 0) throw new Error('Durasi video tidak valid.');
+    const width = video.videoWidth, height = video.videoHeight;
+    if (!width || !height) throw new Error('Resolusi video tidak terbaca.');
+    const scale = Math.min(1, 960 / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
+    const ctx = canvas.getContext('2d');
+    const frames = [];
+    for (let i = 0; i < count; i++) {
+      const time = count === 1 ? 0 : video.duration * (0.08 + 0.84 * i / (count - 1));
+      await new Promise((resolve, reject) => {
+        video.onseeked = resolve;
+        video.onerror = () => reject(new Error('Gagal membaca frame video.'));
+        video.currentTime = Math.min(time, Math.max(0, video.duration - 0.05));
+      });
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.78));
+      if (blob) frames.push({ blob, time });
+    }
+    return frames;
+  } finally { video.removeAttribute('src'); video.load(); URL.revokeObjectURL(source); }
+}
 // SEND MESSAGE
 async function sendMessage() {
   if (!promptInput || !chat || isTyping) return;
@@ -766,6 +797,19 @@ async function sendMessage() {
       const signed = await xenSupabase.storage.from("xen-attachments").createSignedUrl(storagePath, 600);
       if (signed.error) throw new Error("Link lampiran gagal dibuat: " + signed.error.message);
       uploadedAttachments.push({ name: file.name, type: file.type || "", size: file.size, url: signed.data.signedUrl });
+      if (/\.(mp4|webm|mov)$/i.test(file.name) || (file.type || "").startsWith("video/")) {
+        const frames = await xenExtractVideoFrames(file, 3);
+        for (let frameIndex = 0; frameIndex < frames.length; frameIndex++) {
+          const frame = frames[frameIndex];
+          const frameName = "video-frame-" + (frameIndex + 1) + ".jpg";
+          const framePath = session.user.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2) + "-" + frameName;
+          const frameUpload = await xenSupabase.storage.from("xen-attachments").upload(framePath, frame.blob, { contentType: "image/jpeg", upsert: false });
+          if (frameUpload.error) throw new Error("Gagal memproses cuplikan video: " + frameUpload.error.message);
+          const frameSigned = await xenSupabase.storage.from("xen-attachments").createSignedUrl(framePath, 600);
+          if (frameSigned.error) throw new Error("Gagal membuat tautan cuplikan video.");
+          uploadedAttachments.push({ name: file.name + " · frame " + (frameIndex + 1) + " (" + frame.time.toFixed(1) + "s)", type: "image/jpeg", size: frame.blob.size, url: frameSigned.data.signedUrl });
+        }
+      }
     }
     const userText = message || "Tolong periksa lampiran yang saya kirim.";
     addMessage(userText + (uploadedAttachments.length ? "\n📎 " + uploadedAttachments.map(item => item.name).join(", ") : ""), "user");
