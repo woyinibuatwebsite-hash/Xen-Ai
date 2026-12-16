@@ -1054,6 +1054,73 @@ async function sendMessage() {
   }
 }
 
+// DIRECT CLAUDE CONNECTIVITY TEST (does not change the primary provider)
+const xenTestClaudeButton = document.createElement("button");
+xenTestClaudeButton.type = "button";
+xenTestClaudeButton.id = "xenTestClaude";
+xenTestClaudeButton.textContent = "✦ TEST CLAUDE";
+xenTestClaudeButton.style.cssText = "display:block;margin:10px 0 0 auto;padding:9px 14px;border:1px solid rgba(180,120,255,.55);border-radius:8px;background:rgba(90,45,140,.18);color:#d9b8ff;font:600 11px Rajdhani,sans-serif;letter-spacing:1px;cursor:pointer";
+const xenTestClaudeStatus = document.createElement("span");
+xenTestClaudeStatus.id = "xenTestClaudeStatus";
+xenTestClaudeStatus.setAttribute("role", "status");
+xenTestClaudeStatus.style.cssText = "display:block;margin-top:6px;text-align:right;color:#aab4c5;font:11px Rajdhani,sans-serif";
+const xenInputWrapper = document.querySelector(".ai-input-wrapper");
+if (xenInputWrapper) {
+  xenInputWrapper.appendChild(xenTestClaudeButton);
+  xenInputWrapper.appendChild(xenTestClaudeStatus);
+}
+
+xenTestClaudeButton.addEventListener("click", async () => {
+  if (!xenSupabase) {
+    xenTestClaudeStatus.textContent = "Supabase belum tersedia.";
+    return;
+  }
+
+  xenTestClaudeButton.disabled = true;
+  xenTestClaudeButton.textContent = "TESTING CLAUDE...";
+  xenTestClaudeStatus.textContent = "Menghubungi TokenMurah · Claude Opus 5.5...";
+
+  try {
+    let session = window.xinCurrentSession || null;
+    if (!session?.access_token) {
+      const { data, error } = await xenSupabase.auth.getSession();
+      if (error) throw error;
+      session = data?.session || null;
+    }
+    if (!session?.access_token) throw new Error("Login dulu untuk mengetes Claude.");
+
+    const response = await fetch("/api/test-claude", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: \`Bearer \${session.access_token}\`
+      },
+      body: JSON.stringify({ test: true })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.detail ? \`\${data.error}: \${data.detail}\` : (data.error || \`HTTP \${response.status}\`));
+    }
+
+    const bubble = addMessage(data.reply || "Claude berhasil merespons.", "assistant");
+    if (bubble) {
+      const badge = document.createElement("div");
+      badge.className = "xen-provider-badge";
+      badge.textContent = "● TOKENMURAH ACTIVE · CLAUDE OPUS 5.5 · TEST";
+      badge.style.cssText = "display:inline-block;margin:8px 0 0 2px;padding:4px 8px;border:1px solid rgba(180,120,255,.45);border-radius:999px;color:#d9b8ff;font:600 10px Rajdhani,sans-serif;letter-spacing:.7px;background:rgba(45,20,75,.55)";
+      bubble.appendChild(badge);
+    }
+    xenTestClaudeStatus.textContent = "✓ Claude berhasil dihubungi. Provider utama Groq tidak berubah.";
+  } catch (error) {
+    xenTestClaudeStatus.textContent = "✕ Tes gagal: " + (error.message || "Koneksi gagal.");
+    addMessage("Tes Claude gagal: " + (error.message || "Koneksi gagal."), "ai");
+    console.error("XEN CLAUDE TEST ERROR:", error);
+  } finally {
+    xenTestClaudeButton.disabled = false;
+    xenTestClaudeButton.textContent = "✦ TEST CLAUDE";
+  }
+});
+
 // CHAT EVENTS
 sendBtn?.addEventListener("click", sendMessage);
 
