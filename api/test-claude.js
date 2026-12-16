@@ -17,6 +17,12 @@ export default async function handler(req, res) {
     });
     if (!authResponse.ok) return res.status(401).json({ error: "Sesi login tidak valid. Silakan login kembali." });
 
+    const authenticatedUser = await authResponse.json();
+    const allowedEmail = "nelzzzstore@gmail.com";
+    if (String(authenticatedUser.email || "").toLowerCase() !== allowedEmail) {
+      return res.status(403).json({ error: "Fitur TEST CLAUDE hanya tersedia untuk akun pemilik." });
+    }
+
     const response = await fetch("https://tokenmurah.net/v1/chat/completions", {
       method: "POST",
       headers: {
