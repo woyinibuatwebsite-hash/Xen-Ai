@@ -1070,6 +1070,18 @@ if (xenInputWrapper) {
   xenInputWrapper.appendChild(xenTestClaudeStatus);
 }
 
+const XEN_CLAUDE_TEST_OWNER = "nelzzzstore@gmail.com";
+function updateClaudeTestVisibility(session) {
+  const email = String(session?.user?.email || "").trim().toLowerCase();
+  const allowed = email === XEN_CLAUDE_TEST_OWNER;
+  xenTestClaudeButton.hidden = !allowed;
+  xenTestClaudeStatus.hidden = !allowed;
+}
+updateClaudeTestVisibility(window.xinCurrentSession || null);
+window.addEventListener("xin-auth-session", event => {
+  updateClaudeTestVisibility(event.detail?.session || null);
+});
+
 xenTestClaudeButton.addEventListener("click", async () => {
   if (!xenSupabase) {
     xenTestClaudeStatus.textContent = "Supabase belum tersedia.";
