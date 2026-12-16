@@ -12,8 +12,8 @@ export default async function handler(req, res) {
   if (!accessToken) return res.status(401).json({ error: "Login diperlukan." });
 
   try {
-    const authResponse = await fetch(\`\${SUPABASE_URL.replace(/\/$/, "")}/auth/v1/user\`, {
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: \`Bearer \${accessToken}\` }
+    const authResponse = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/user", {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + accessToken }
     });
     if (!authResponse.ok) return res.status(401).json({ error: "Sesi login tidak valid. Silakan login kembali." });
 
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: \`Bearer \${TOKENMURAH_API_KEY}\`
+        Authorization: "Bearer " + TOKENMURAH_API_KEY
       },
       body: JSON.stringify({
         model: "claude-opus-5.5",
@@ -44,7 +44,7 @@ export default async function handler(req, res) {
       console.error("CLAUDE CONNECTIVITY TEST FAILED:", response.status, data.error?.message || raw);
       return res.status(502).json({
         error: "Tes Claude gagal.",
-        detail: data.error?.message || \`TokenMurah mengembalikan HTTP \${response.status}.\`
+        detail: data.error?.message || ("TokenMurah mengembalikan HTTP " + response.status + ".")
       });
     }
 
