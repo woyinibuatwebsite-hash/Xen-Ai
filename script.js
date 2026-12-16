@@ -1093,13 +1093,13 @@ xenTestClaudeButton.addEventListener("click", async () => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: \`Bearer \${session.access_token}\`
+        Authorization: "Bearer " + session.access_token
       },
       body: JSON.stringify({ test: true })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      throw new Error(data.detail ? \`\${data.error}: \${data.detail}\` : (data.error || \`HTTP \${response.status}\`));
+      throw new Error(data.detail ? (data.error + ": " + data.detail) : (data.error || ("HTTP " + response.status)));
     }
 
     const bubble = addMessage(data.reply || "Claude berhasil merespons.", "assistant");
