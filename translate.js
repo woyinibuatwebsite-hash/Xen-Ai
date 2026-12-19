@@ -1,4 +1,3 @@
-
 /* ==========================================
    XIN TRANSLATOR - FRONTEND ENGINE
    Connected to /api/translate
@@ -39,16 +38,20 @@
       if (isTranslating) return;
 
       if (!text) {
-        result.textContent = "Please enter text to translate.";
-        if (status) status.textContent = "TEXT REQUIRED";
+        result.textContent = "Tulis teks dulu untuk diterjemahkan.";
+        if (status) status.textContent = "Teks masih kosong";
         return;
       }
 
+      if (!window.xinCurrentSession?.access_token) {
+        document.getElementById("authLoginBtn").click();
+        return;
+      }
       isTranslating = true;
       button.disabled = true;
-      button.textContent = "TRANSLATING...";
-      result.textContent = "Translating your text...";
-      if (status) status.textContent = "CONNECTING TO XIN TRANSLATOR...";
+      button.textContent = "Menerjemahkan…";
+      result.textContent = "Sedang menerjemahkan teks…";
+      if (status) status.textContent = "Menghubungkan ke penerjemah…";
 
       try {
         const session = window.xinCurrentSession || null;
@@ -57,13 +60,13 @@
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + session.access_token
+            Authorization: "Bearer " + session.access_token,
           },
           body: JSON.stringify({
             text,
             source: from.value,
-            target: to.value
-          })
+            target: to.value,
+          }),
         });
 
         const data = await response.json();
@@ -79,22 +82,20 @@
         result.textContent = data.translation;
 
         if (status) {
-          status.textContent = "TRANSLATION COMPLETED";
+          status.textContent = "Terjemahan selesai";
         }
-
       } catch (error) {
         console.error("XIN TRANSLATOR ERROR:", error);
 
-        result.textContent = "Translation failed: " + error.message;
+        result.textContent = "Terjemahan gagal. " + error.message;
 
         if (status) {
-          status.textContent = "TRANSLATION ERROR";
+          status.textContent = "Terjemahan gagal";
         }
-
       } finally {
         isTranslating = false;
         button.disabled = false;
-        button.innerHTML = "<span>✦</span> TRANSLATE NOW";
+        button.innerHTML = "<span>✦</span> Terjemahkan";
       }
     });
 
@@ -103,22 +104,21 @@
       copyButton.addEventListener("click", async () => {
         const translated = result.textContent.trim();
 
-        if (!translated || translated === "Your translation will appear here...") {
-          if (status) status.textContent = "NOTHING TO COPY";
+        if (!translated || translated === "Hasil terjemahan muncul di sini.") {
+          if (status) status.textContent = "Belum ada hasil untuk disalin";
           return;
         }
 
         try {
           await navigator.clipboard.writeText(translated);
-          if (status) status.textContent = "COPIED SUCCESSFULLY";
-          copyButton.textContent = "COPIED";
+          if (status) status.textContent = "Terjemahan disalin";
+          copyButton.textContent = "Disalin";
 
           setTimeout(() => {
-            copyButton.textContent = "COPY";
+            copyButton.textContent = "Salin";
           }, 1500);
-
         } catch {
-          if (status) status.textContent = "COPY FAILED";
+          if (status) status.textContent = "Gagal menyalin";
         }
       });
     }
@@ -127,7 +127,7 @@
     if (swapButton) {
       swapButton.addEventListener("click", () => {
         if (from.value === "auto") {
-          if (status) status.textContent = "DETECT LANGUAGE CANNOT BE SWAPPED";
+          if (status) status.textContent = "Pilih bahasa sumber sebelum menukar bahasa";
           return;
         }
 
@@ -135,12 +135,12 @@
         from.value = to.value;
         to.value = previous;
 
-        if (status) status.textContent = "LANGUAGES SWAPPED";
+        if (status) status.textContent = "Bahasa ditukar";
       });
     }
 
-    console.log("XIN TRANSLATOR READY");
-    if (status) status.textContent = "XIN TRANSLATOR READY";
+    console.log("Siap menerjemahkan");
+    if (status) status.textContent = "Siap menerjemahkan";
   }
 
   if (document.readyState === "loading") {

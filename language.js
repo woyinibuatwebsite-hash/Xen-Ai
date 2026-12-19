@@ -131,7 +131,7 @@ window.XIN_LANGUAGES = [
   ["ti", "Tigrinya"],
   ["ts", "Tsonga"],
   ["ug", "Uyghur"],
-  ["wo", "Wolof"]
+  ["wo", "Wolof"],
 ];
 
 (() => {
@@ -146,7 +146,7 @@ window.XIN_LANGUAGES = [
     if (includeAuto) {
       const auto = document.createElement("option");
       auto.value = "auto";
-      auto.textContent = "Detect Language";
+      auto.textContent = "Otomatis";
       select.appendChild(auto);
     }
 
@@ -171,28 +171,35 @@ window.XIN_LANGUAGES = [
     fillSelect(to, false, "id");
 
     if (globalSelect) {
-      const saved = localStorage.getItem("xin-global-language") || "id";
+      let saved = "id";
+      try {
+        saved = localStorage.getItem("xin-global-language") || "id";
+      } catch {}
       fillSelect(globalSelect, false, names[saved] ? saved : "id");
 
       function setGlobalLanguage(code) {
         const name = byCode.get(code) || "Indonesian";
-        localStorage.setItem("xin-global-language", code);
-        document.documentElement.setAttribute("lang", code);
+        try {
+          localStorage.setItem("xin-global-language", code);
+        } catch {}
+        document.getElementById("chat")?.setAttribute("lang", code);
         window.XIN_LANGUAGE = code;
         window.XIN_LANGUAGE_NAME = name;
-        if (globalStatus) globalStatus.textContent = "XEN AI LANGUAGE: " + name.toUpperCase();
+        if (globalStatus)
+          globalStatus.textContent =
+            "Xen akan membalas dalam bahasa " + (code === "id" ? "Indonesia" : name) + ".";
       }
 
       globalSelect.addEventListener("change", () => setGlobalLanguage(globalSelect.value));
       setGlobalLanguage(globalSelect.value);
     }
 
-    window.getXinLanguage = function() {
+    window.getXinLanguage = function () {
       const code = window.XIN_LANGUAGE || "id";
       return { code, name: byCode.get(code) || "Indonesian" };
     };
 
-    window.getXinLanguagePrompt = function() {
+    window.getXinLanguagePrompt = function () {
       const current = window.getXinLanguage();
       return "Always respond in " + current.name + ".";
     };

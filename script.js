@@ -1,1268 +1,1223 @@
-
-/* =========================================
-   XIN PERSONAL PORTFOLIO
-   XEN AI + SUPABASE + CHAT HISTORY
-   REQUEST / SESSION LOOP FIX
-========================================= */
-
-// NAVBAR
-const menuBtn = document.getElementById("menuBtn");
-const navMenu = document.getElementById("navMenu");
-
-if (menuBtn && navMenu) {
-  menuBtn.addEventListener("click", () => {
-    menuBtn.classList.toggle("active");
-    navMenu.classList.toggle("open");
-  });
-
-  document.querySelectorAll("#navMenu a").forEach(link => {
-    link.addEventListener("click", () => {
-      menuBtn.classList.remove("active");
-      navMenu.classList.remove("open");
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const { icon, toast, go, download, assemble, closePop } = window.XenUI;
+  const chat = document.getElementById("chat");
+  const promptInput = document.getElementById("prompt");
+  const sendBtn = document.getElementById("send");
+  const xenSupabase = window.supabaseClient || null;
+  const xenAttachmentInput = document.getElementById("xenAttachmentInput");
+  const xenAttachButton = document.getElementById("xenAttachButton");
+  const xenAttachmentPreview = document.getElementById("xenAttachmentPreview");
+  let xenPendingAttachments = [];
+  const xenExternalLibraries = {};
+  function xenLoadLibrary(name, url, readyCheck) {
+    if (readyCheck()) return Promise.resolve();
+    if (xenExternalLibraries[name]) return xenExternalLibraries[name];
+    xenExternalLibraries[name] = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = url;
+      script.async = true;
+      script.onload = () => (readyCheck() ? resolve() : reject(new Error("Library " + name + " gagal dimuat.")));
+      script.onerror = () => reject(new Error("Gagal memuat pemroses " + name + "."));
+      document.head.appendChild(script);
     });
-  });
-}
-
-// XEN AI ELEMENTS
-const chat = document.getElementById("chat");
-const promptInput = document.getElementById("prompt");
-const sendBtn = document.getElementById("send");
-const xenSupabase = window.supabaseClient || null;
-const xenAttachmentInput = document.getElementById("xenAttachmentInput");
-const xenAttachButton = document.getElementById("xenAttachButton");
-const xenAttachmentPreview = document.getElementById("xenAttachmentPreview");
-let xenPendingAttachments = [];
-const xenExternalLibraries = {};
-function xenLoadLibrary(name, url, readyCheck) {
-  if (readyCheck()) return Promise.resolve();
-  if (xenExternalLibraries[name]) return xenExternalLibraries[name];
-  xenExternalLibraries[name] = new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = url; script.async = true;
-    script.onload = () => readyCheck() ? resolve() : reject(new Error("Library " + name + " gagal dimuat."));
-    script.onerror = () => reject(new Error("Gagal memuat pemroses " + name + "."));
-    document.head.appendChild(script);
-  });
-  return xenExternalLibraries[name];
-}
-async function xenConvertAacToWav(file) {
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass || !window.OfflineAudioContext) throw new Error("Browser tidak mendukung konversi AAC.");
-  const decoder = new AudioContextClass();
-  try {
-    const decoded = await decoder.decodeAudioData(await file.arrayBuffer());
-    const sampleRate = 16000;
-    const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * sampleRate), sampleRate);
-    const source = offline.createBufferSource(); source.buffer = decoded; source.connect(offline.destination); source.start(0);
-    const rendered = await offline.startRendering();
-    const samples = rendered.getChannelData(0);
-    const buffer = new ArrayBuffer(44 + samples.length * 2);
-    const view = new DataView(buffer);
-    const write = (offset, value) => { for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i)); };
-    write(0, "RIFF"); view.setUint32(4, 36 + samples.length * 2, true); write(8, "WAVE"); write(12, "fmt ");
-    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true); view.setUint16(34, 16, true); write(36, "data"); view.setUint32(40, samples.length * 2, true);
-    for (let i = 0; i < samples.length; i++) { const value = Math.max(-1, Math.min(1, samples[i])); view.setInt16(44 + i * 2, value < 0 ? value * 32768 : value * 32767, true); }
-    return new File([buffer], file.name.replace(/\.aac$/i, ".wav"), { type: "audio/wav" });
-  } finally { await decoder.close().catch(() => {}); }
-}
-async function xenReadPdf(file) {
-  await xenLoadLibrary("pdfjs", "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", () => !!window.pdfjsLib);
-  window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-  const pages = [];
-  for (let pageNo = 1; pageNo <= Math.min(pdf.numPages, 25); pageNo++) {
-    const page = await pdf.getPage(pageNo);
-    const content = await page.getTextContent();
-    pages.push("PAGE " + pageNo + ": " + content.items.map(item => item.str || "").join(" "));
+    return xenExternalLibraries[name];
   }
-  return "PDF · " + pdf.numPages + " pages" + (pdf.numPages > 25 ? " (first 25 pages extracted)" : "") + "\n" + pages.join("\n");
-}
-async function xenReadDocx(file) {
-  await xenLoadLibrary("mammoth", "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js", () => !!window.mammoth);
-  const result = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
-  return result.value || "";
-}
-async function xenReadArchive(file) {
-  await xenLoadLibrary("jszip", "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js", () => !!window.JSZip);
-  const archive = await window.JSZip.loadAsync(file, { checkCRC32: false });
-  const names = Object.keys(archive.files);
-  const output = ["ARCHIVE CONTENTS (" + names.length + " entries):", ...names.slice(0, 250).map(name => "- " + name)];
-  let total = 0, readCount = 0;
-  const textExt = /\.(txt|md|csv|json|xml|html|css|js|ts|jsx|tsx|py|lua|java|c|cpp|h|hpp|cs|php|rb|go|rs|sql|sh|bat|yml|yaml|toml|ini|log|svg|properties|gradle|kt|java)$/i;
-  for (const name of names) {
-    const entry = archive.files[name];
-    if (entry.dir || !textExt.test(name) || entry._data?.uncompressedSize > 300000) continue;
-    if (readCount >= 20 || total >= 50000) break;
+  async function xenConvertAacToWav(file) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass || !window.OfflineAudioContext)
+      throw new Error("Browser tidak mendukung konversi AAC.");
+    const decoder = new AudioContextClass();
     try {
-      const content = await entry.async("string");
-      const piece = content.slice(0, Math.max(0, 50000 - total));
-      if (piece.trim()) { output.push("\nFILE: " + name + "\n" + piece); total += piece.length; readCount++; }
-    } catch (_) {}
+      const decoded = await decoder.decodeAudioData(await file.arrayBuffer());
+      const sampleRate = 16000;
+      const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * sampleRate), sampleRate);
+      const source = offline.createBufferSource();
+      source.buffer = decoded;
+      source.connect(offline.destination);
+      source.start(0);
+      const rendered = await offline.startRendering();
+      const samples = rendered.getChannelData(0);
+      const buffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buffer);
+      const write = (offset, value) => {
+        for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
+      };
+      write(0, "RIFF");
+      view.setUint32(4, 36 + samples.length * 2, true);
+      write(8, "WAVE");
+      write(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      write(36, "data");
+      view.setUint32(40, samples.length * 2, true);
+      for (let i = 0; i < samples.length; i++) {
+        const value = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(44 + i * 2, value < 0 ? value * 32768 : value * 32767, true);
+      }
+      return new File([buffer], file.name.replace(/\.aac$/i, ".wav"), { type: "audio/wav" });
+    } finally {
+      await decoder.close().catch(() => {});
+    }
   }
-  if (/\.apk$/i.test(file.name)) {
-    output.push("\nAPK STATIC STRINGS (not executable code):");
-    for (const name of names.filter(n => /(^|\/)(AndroidManifest\.xml|classes\d*\.dex|resources\.arsc)$/i.test(n)).slice(0, 12)) {
+  async function xenReadPdf(file) {
+    await xenLoadLibrary(
+      "pdfjs",
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+      () => !!window.pdfjsLib,
+    );
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    const pages = [];
+    for (let pageNo = 1; pageNo <= Math.min(pdf.numPages, 25); pageNo++) {
+      const page = await pdf.getPage(pageNo);
+      const content = await page.getTextContent();
+      pages.push("PAGE " + pageNo + ": " + content.items.map((item) => item.str || "").join(" "));
+    }
+    return (
+      "PDF · " +
+      pdf.numPages +
+      " pages" +
+      (pdf.numPages > 25 ? " (first 25 pages extracted)" : "") +
+      "\n" +
+      pages.join("\n")
+    );
+  }
+  async function xenReadDocx(file) {
+    await xenLoadLibrary(
+      "mammoth",
+      "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js",
+      () => !!window.mammoth,
+    );
+    const result = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+    return result.value || "";
+  }
+  async function xenReadArchive(file) {
+    await xenLoadLibrary(
+      "jszip",
+      "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",
+      () => !!window.JSZip,
+    );
+    const archive = await window.JSZip.loadAsync(file, { checkCRC32: false });
+    const names = Object.keys(archive.files);
+    const output = [
+      "ARCHIVE CONTENTS (" + names.length + " entries):",
+      ...names.slice(0, 250).map((name) => "- " + name),
+    ];
+    let total = 0,
+      readCount = 0;
+    const textExt =
+      /\.(txt|md|csv|json|xml|html|css|js|ts|jsx|tsx|py|lua|java|c|cpp|h|hpp|cs|php|rb|go|rs|sql|sh|bat|yml|yaml|toml|ini|log|svg|properties|gradle|kt|java)$/i;
+    for (const name of names) {
+      const entry = archive.files[name];
+      if (entry.dir || !textExt.test(name) || entry._data?.uncompressedSize > 300000) continue;
+      if (readCount >= 20 || total >= 50000) break;
       try {
-        const bytes = await archive.files[name].async("uint8array");
-        let run = "", found = [];
-        for (const byte of bytes) {
-          if (byte >= 32 && byte <= 126) run += String.fromCharCode(byte);
-          else { if (run.length >= 5) found.push(run); run = ""; }
-          if (found.length >= 400) break;
+        const content = await entry.async("string");
+        const piece = content.slice(0, Math.max(0, 50000 - total));
+        if (piece.trim()) {
+          output.push("\nFILE: " + name + "\n" + piece);
+          total += piece.length;
+          readCount++;
         }
-        if (run.length >= 5) found.push(run);
-        output.push("\n" + name + " strings:\n" + found.slice(0, 180).join("\n"));
       } catch (_) {}
     }
-    output.push("\nAPK note: static file listing and readable strings only; this does not run the app or fully decode binary Android resources.");
-  }
-  return output.join("\n").slice(0, 60000);
-}
-
-function renderXenAttachments() {
-  if (!xenAttachmentPreview) return;
-  xenAttachmentPreview.replaceChildren();
-  xenPendingAttachments.forEach((file, index) => {
-    const chip = document.createElement("span"); chip.className = "xen-attachment-chip";
-    chip.append(document.createTextNode(((file.type || "").startsWith("image/") ? "🖼 " : (file.type || "").startsWith("video/") ? "🎬 " : "📎 ") + file.name));
-    const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "×";
-    remove.addEventListener("click", () => { xenPendingAttachments.splice(index, 1); renderXenAttachments(); });
-    chip.appendChild(remove); xenAttachmentPreview.appendChild(chip);
-  });
-}
-xenAttachButton?.addEventListener("click", () => xenAttachmentInput?.click());
-xenAttachmentInput?.addEventListener("change", () => {
-  for (const file of Array.from(xenAttachmentInput.files || [])) {
-    if (file.size > 25 * 1024 * 1024) { addMessage("Ukuran " + file.name + " melebihi batas 25 MB per file.", "ai"); continue; }
-    if (xenPendingAttachments.length >= 5) { addMessage("Maksimal 5 lampiran per pesan.", "ai"); break; }
-    if (xenPendingAttachments.some(item => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified)) continue;
-    xenPendingAttachments.push(file);
-  }
-  renderXenAttachments(); xenAttachmentInput.value = "";
-});
-
-let conversationHistory = [];
-let currentConversationId = null;
-let currentUserId = null;
-let isTyping = false;
-let isSaving = false;
-let saveQueue = Promise.resolve();
-let authSyncVersion = 0;
-let lastAuthEventUserId = undefined;
-
-// XIN PERSONALITY SWITCH
-const XIN_PERSONALITIES = {
-  professional: { label: "Professional", hint: "Rapi · Terstruktur & serius" },
-  casual: { label: "Santai", hint: "Santai · Natural & ramah" },
-  toxic: { label: "Toxic", hint: "Sarkas · Ceplas-ceplos & pedas" }
-};
-let xinPersonality = localStorage.getItem("xin-ai-personality") || "casual";
-if (!XIN_PERSONALITIES[xinPersonality]) xinPersonality = "casual";
-
-function setXinPersonality(mode) {
-  if (!XIN_PERSONALITIES[mode]) return;
-  xinPersonality = mode;
-  localStorage.setItem("xin-ai-personality", mode);
-  document.querySelectorAll("[data-personality]").forEach(button => {
-    const active = button.dataset.personality === mode;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
-  const hint = document.getElementById("xinPersonalityHint");
-  if (hint) hint.textContent = XIN_PERSONALITIES[mode].hint;
-  const model = document.querySelector(".ai-model");
-  if (model) model.textContent = "XEN · " + XIN_PERSONALITIES[mode].label.toUpperCase();
-}
-
-function handleXenModeCommand(rawMessage) {
-  const command = rawMessage.trim().toLowerCase();
-  const commands = {
-    "/professional": "professional",
-    "/santai": "casual",
-    "/toxic": "toxic"
-  };
-  const mode = commands[command];
-  if (!mode) return false;
-
-  setXinPersonality(mode);
-  if (promptInput) promptInput.value = "";
-  promptInput?.focus();
-  return true;
-}
-
-document.querySelectorAll("[data-personality]").forEach(button => {
-  button.addEventListener("click", () => setXinPersonality(button.dataset.personality));
-});
-setXinPersonality(xinPersonality);
-
-// SESSION
-// Supabase handles token refresh automatically.
-// Avoid manually refreshing on every request.
-async function getCurrentSession() {
-  if (!xenSupabase) throw new Error("Supabase belum berhasil dimuat.");
-  const session = window.xinCurrentSession || null;
-  if (!session?.access_token || !session?.user?.id) {
-    throw new Error("Sesi login belum siap atau sudah berakhir. Coba login kembali.");
-  }
-  return session;
-}
-
-// HISTORY STYLE
-const historyStyle = document.createElement("style");
-
-historyStyle.textContent = `
-.ai-history-toolbar {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  padding:12px 16px;
-  border-bottom:1px solid rgba(255,255,255,.09);
-}
-.ai-history-toolbar button,
-.ai-history-actions button {
-  background:#172033;
-  border:1px solid rgba(255,255,255,.1);
-  color:#e2e8f0;
-  padding:8px 12px;
-  border-radius:7px;
-  cursor:pointer;
-  font:inherit;
-  font-size:12px;
-}
-.ai-history-toolbar button:hover,
-.ai-history-actions button:hover {
-  border-color:#55eaff;
-  color:#55eaff;
-}
-.ai-history-panel {
-  display:none;
-  padding:14px;
-  background:#0b1222;
-  border-bottom:1px solid rgba(255,255,255,.1);
-  max-height:320px;
-  overflow-y:auto;
-}
-.ai-history-panel.active {
-  display:block;
-}
-.ai-history-heading {
-  color:#94a3b8;
-  font-size:11px;
-  letter-spacing:1px;
-  margin-bottom:10px;
-  font-weight:700;
-}
-.ai-history-item {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  padding:10px;
-  margin-bottom:7px;
-  border-radius:8px;
-  background:#111c30;
-  border:1px solid transparent;
-}
-.ai-history-item.active {
-  border-color:#55eaff;
-}
-.ai-history-open {
-  flex:1;
-  min-width:0;
-  color:#e2e8f0;
-  background:none;
-  border:0;
-  text-align:left;
-  cursor:pointer;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-  font:inherit;
-  font-size:13px;
-}
-.ai-history-actions {
-  display:flex;
-  gap:5px;
-}
-.ai-history-actions button {
-  padding:5px 7px;
-}
-.ai-history-empty {
-  color:#94a3b8;
-  font-size:13px;
-  padding:12px 0;
-}
-.ai-history-status {
-  color:#94a3b8;
-  font-size:11px;
-  padding:5px 16px 10px;
-}
-`;
-
-document.head.appendChild(historyStyle);
-
-
-const xenLivePreviewStyle = document.createElement("style");
-xenLivePreviewStyle.textContent = `
-.xen-live-preview{margin-top:14px;border:1px solid rgba(85,234,255,.25);border-radius:13px;overflow:hidden;background:#08111f}
-.xen-live-preview-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#101d30;color:#bcefff;font-size:11px;letter-spacing:.8px}
-.xen-live-preview-actions{display:flex;gap:6px;flex-wrap:wrap}
-.xen-live-preview button{border:1px solid rgba(85,234,255,.28);background:#13253a;color:#dffaff;border-radius:7px;padding:7px 10px;font:inherit;font-size:11px;cursor:pointer}
-.xen-live-preview button:hover{background:#17405a}
-.xen-live-preview-frame{display:block;width:100%;height:420px;border:0;background:#fff}
-.xen-live-preview-frame.mobile{width:min(390px,100%);height:680px;margin:12px auto;border:1px solid #55eaff;border-radius:16px}
-.xen-live-preview-status{padding:7px 12px;color:#91a6ba;font-size:11px}
-`;
-document.head.appendChild(xenLivePreviewStyle);
-
-
-// HISTORY ELEMENTS
-let historyPanel = document.getElementById("historyPanel");
-let historyList = document.getElementById("historyList");
-let historyStatus = null;
-
-const container = chat?.closest(".ai-container");
-
-if (container) {
-  const header = container.querySelector(".ai-header");
-
-  let historyToggle = document.getElementById("historyToggle");
-  let newChatButton = document.getElementById("newConversation");
-
-  if (!historyToggle || !newChatButton) {
-    const toolbar = document.createElement("div");
-    toolbar.className = "ai-history-toolbar";
-
-    toolbar.innerHTML = `
-      <button type="button" id="historyToggle">
-        ☰ Riwayat
-      </button>
-
-      <button type="button" id="newConversation">
-        ＋ Chat Baru
-      </button>
-    `;
-
-    if (header) {
-      header.insertAdjacentElement("afterend", toolbar);
-    }
-
-    historyToggle = toolbar.querySelector("#historyToggle");
-    newChatButton = toolbar.querySelector("#newConversation");
-  }
-
-  if (!historyPanel) {
-    historyPanel = document.createElement("div");
-    historyPanel.id = "historyPanel";
-    historyPanel.className = "ai-history-panel";
-
-    historyPanel.innerHTML = `
-      <div class="ai-history-heading">
-        RIWAYAT PERCAKAPAN
-      </div>
-
-      <div id="historyList"></div>
-    `;
-
-    historyToggle?.parentElement?.insertAdjacentElement(
-      "afterend",
-      historyPanel
-    );
-  }
-
-  historyPanel?.classList.add("ai-history-panel");
-
-  if (!historyList && historyPanel) {
-    historyList = document.createElement("div");
-    historyList.id = "historyList";
-    historyPanel.appendChild(historyList);
-  }
-
-  historyStatus = document.querySelector(".ai-history-status");
-
-  if (!historyStatus) {
-    historyStatus = document.createElement("div");
-    historyStatus.className = "ai-history-status";
-
-    historyPanel?.insertAdjacentElement(
-      "afterend",
-      historyStatus
-    );
-  }
-
-  historyToggle?.addEventListener("click", async () => {
-    const opening = !historyPanel?.classList.contains("active");
-
-    historyPanel?.classList.toggle("active");
-
-    if (opening && currentUserId) {
-      await loadHistoryList();
-    }
-  });
-
-  newChatButton?.addEventListener("click", newConversation);
-}
-
-// HISTORY API
-async function historyRequest(method, body = {}, id = "") {
-  const session = await getCurrentSession();
-
-  if (!session?.access_token) {
-    throw new Error("Sesi login tidak ditemukan.");
-  }
-
-  const url = id
-    ? `/api/conversations?id=${encodeURIComponent(id)}`
-    : "/api/conversations";
-
-  const response = await fetch(url, {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${session.access_token}`
-    },
-    ...(method === "GET" || method === "DELETE"
-      ? {}
-      : { body: JSON.stringify(body) })
-  });
-
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(
-      data.error || "Gagal mengakses riwayat percakapan."
-    );
-  }
-
-  return data;
-}
-
-// LOAD HISTORY
-async function loadHistoryList() {
-  if (!historyList || !currentUserId) return [];
-
-  try {
-    const data = await historyRequest("GET");
-
-    historyList.innerHTML = "";
-
-    if (!Array.isArray(data) || data.length === 0) {
-      historyList.innerHTML = `
-        <div class="ai-history-empty">
-          Belum ada riwayat percakapan.
-        </div>
-      `;
-
-      return [];
-    }
-
-    data.forEach(item => {
-      const row = document.createElement("div");
-      row.className = "ai-history-item";
-
-      if (item.id === currentConversationId) {
-        row.classList.add("active");
-      }
-
-      const openButton = document.createElement("button");
-      openButton.className = "ai-history-open";
-      openButton.textContent = item.title || "Chat Baru";
-      openButton.title = item.title || "Chat Baru";
-
-      openButton.addEventListener("click", () => {
-        openConversation(item.id);
-      });
-
-      const actions = document.createElement("div");
-      actions.className = "ai-history-actions";
-
-      const renameButton = document.createElement("button");
-      renameButton.textContent = "✎";
-      renameButton.title = "Ganti nama";
-
-      renameButton.addEventListener("click", async () => {
-        const newTitle = prompt(
-          "Masukkan judul baru:",
-          item.title || "Chat Baru"
-        );
-
-        if (!newTitle?.trim()) return;
-
+    if (/\.apk$/i.test(file.name)) {
+      output.push("\nAPK STATIC STRINGS (not executable code):");
+      for (const name of names
+        .filter((n) => /(^|\/)(AndroidManifest\.xml|classes\d*\.dex|resources\.arsc)$/i.test(n))
+        .slice(0, 12)) {
         try {
-          await historyRequest(
-            "PATCH",
-            { title: newTitle.trim() },
-            item.id
-          );
-
-          await loadHistoryList();
-        } catch (error) {
-          alert(error.message);
-        }
-      });
-
-      const deleteButton = document.createElement("button");
-      deleteButton.textContent = "×";
-      deleteButton.title = "Hapus percakapan";
-
-      deleteButton.addEventListener("click", async () => {
-        if (!confirm(
-          `Hapus percakapan "${item.title || "Chat Baru"}"?`
-        )) return;
-
-        try {
-          await historyRequest("DELETE", {}, item.id);
-
-          if (currentConversationId === item.id) {
-            currentConversationId = null;
-            conversationHistory = [];
-            renderConversation();
+          const bytes = await archive.files[name].async("uint8array");
+          let run = "",
+            found = [];
+          for (const byte of bytes) {
+            if (byte >= 32 && byte <= 126) run += String.fromCharCode(byte);
+            else {
+              if (run.length >= 5) found.push(run);
+              run = "";
+            }
+            if (found.length >= 400) break;
           }
-
-          await loadHistoryList();
-        } catch (error) {
-          alert(error.message);
-        }
-      });
-
-      actions.append(renameButton, deleteButton);
-      row.append(openButton, actions);
-      historyList.appendChild(row);
-    });
-
-    return data;
-
-  } catch (error) {
-    console.error("LOAD HISTORY ERROR:", error);
-
-    historyList.innerHTML = "";
-
-    const errorMessage = document.createElement("div");
-    errorMessage.className = "ai-history-empty";
-    errorMessage.textContent = error.message;
-
-    historyList.appendChild(errorMessage);
-
-    return [];
+          if (run.length >= 5) found.push(run);
+          output.push("\n" + name + " strings:\n" + found.slice(0, 180).join("\n"));
+        } catch (_) {}
+      }
+      output.push(
+        "\nAPK note: static file listing and readable strings only; this does not run the app or fully decode binary Android resources.",
+      );
+    }
+    return output.join("\n").slice(0, 60000);
   }
-}
 
-// SAVE CONVERSATION
-// One save after AI response. No automatic history GET after every save.
-async function saveConversation() {
-  if (!currentUserId || (!conversationHistory.length && !currentConversationId)) return;
-
-  const messagesToSave = conversationHistory.map(message => ({
-    role: message.role,
-    content: message.content
-  }));
-
-  const userIdAtSave = currentUserId;
-
-  saveQueue = saveQueue.then(async () => {
-    if (userIdAtSave !== currentUserId) return;
-
-    isSaving = true;
-
+  async function xenExtractVideoFrames(file, count = 3) {
+    const source = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.muted = true;
+    video.playsInline = true;
+    video.src = source;
     try {
-      const firstUserMessage = messagesToSave.find(
-        message => message.role === "user"
-      );
-
-      const title = firstUserMessage
-        ? firstUserMessage.content.slice(0, 55)
-        : "Chat Baru";
-
-      const data = await historyRequest("POST", {
-        id: currentConversationId,
-        title,
-        messages: messagesToSave
-      });
-
-      if (userIdAtSave !== currentUserId) return;
-
-      if (data?.id) {
-        currentConversationId = data.id;
-      }
-
-      if (historyStatus) {
-        historyStatus.textContent = "✓ Percakapan tersimpan";
-      }
-
-      if (historyPanel?.classList.contains("active")) {
-        await loadHistoryList();
-      }
-
-    } catch (error) {
-      console.error("SAVE CONVERSATION ERROR:", error);
-
-      if (historyStatus) {
-        historyStatus.textContent =
-          "Gagal menyimpan: " + error.message;
-      }
-
-    } finally {
-      isSaving = false;
-    }
-  });
-
-  return saveQueue;
-}
-
-// OPEN CONVERSATION
-async function openConversation(id) {
-  if (isTyping || isSaving) return;
-
-  try {
-    if (historyStatus) {
-      historyStatus.textContent = "Membuka percakapan...";
-    }
-
-    const data = await historyRequest("GET", {}, id);
-
-    if (!data) {
-      throw new Error("Percakapan tidak ditemukan.");
-    }
-
-    currentConversationId = data.id;
-
-    conversationHistory = Array.isArray(data.messages)
-      ? data.messages
-      : [];
-
-    renderConversation();
-
-    if (historyStatus) {
-      historyStatus.textContent = "Percakapan berhasil dibuka.";
-    }
-
-    await loadHistoryList();
-
-    historyPanel?.classList.remove("active");
-
-  } catch (error) {
-    console.error("OPEN CONVERSATION ERROR:", error);
-    alert(error.message);
-  }
-}
-
-// RENDER CONVERSATION
-function renderConversation() {
-  if (!chat) return;
-
-  chat.innerHTML = "";
-
-  if (!conversationHistory.length) {
-    chat.innerHTML = `
-      <div class="welcome-message" id="welcome">
-        <div class="welcome-icon">✦</div>
-        <h3>Hello, I'm Xen AI.</h3>
-        <p>
-          I'm ready to help you.
-          What would you like to know today?
-        </p>
-      </div>
-    `;
-
-    return;
-  }
-
-  conversationHistory.forEach((message, index) => {
-    addMessage(message.content, message.role, index);
-  });
-}
-
-// NEW CHAT
-function newConversation() {
-  if (isTyping || isSaving) return;
-
-  currentConversationId = null;
-  conversationHistory = [];
-
-  renderConversation();
-
-  if (historyStatus) {
-    historyStatus.textContent = "Chat baru siap dimulai.";
-  }
-
-  historyPanel?.classList.remove("active");
-  promptInput?.focus();
-}
-
-// ADD MESSAGE
-function addMessage(text, sender, messageIndex = null) {
-  if (!chat) return null;
-
-  const message = document.createElement("div");
-
-  message.classList.add(
-    sender === "user" ? "user-message" : "ai-message"
-  );
-
-  const content = document.createElement("div");
-  content.className = "message-content";
-  content.textContent = text;
-  message.appendChild(content);
-
-  if (sender === "user") {
-    const deleteButton = document.createElement("button");
-    deleteButton.type = "button";
-    deleteButton.className = "xen-delete-message";
-    deleteButton.textContent = "Hapus";
-    deleteButton.setAttribute("aria-label", "Hapus pesan ini");
-    deleteButton.addEventListener("click", async () => {
-      if (isTyping || isSaving) return;
-      let targetIndex = Number.isInteger(messageIndex) ? messageIndex : -1;
-      if (targetIndex < 0 || !conversationHistory[targetIndex]) {
-        targetIndex = conversationHistory.findIndex(item => item.role === "user" && (item.content === text || String(text).startsWith(String(item.content))));
-      }
-      if (targetIndex < 0) return;
-      conversationHistory.splice(targetIndex, 1);
-      renderConversation();
-      await saveConversation();
-    });
-    message.appendChild(deleteButton);
-  }
-
-  if (sender !== "user" && typeof text === "string") {
-    const blocks = [...text.matchAll(/```([\w-]*)\s*\n([\s\S]*?)```/g)];
-    const pick = lang => blocks.find(match => match[1].toLowerCase() === lang);
-    const htmlBlock = pick("html") || pick("htm");
-    const cssBlock = pick("css");
-    const jsBlock = pick("js") || pick("javascript");
-    if (htmlBlock) {
-      const previewCard = document.createElement("section");
-      previewCard.className = "xen-live-preview";
-      const bar = document.createElement("div");
-      bar.className = "xen-live-preview-bar";
-      const label = document.createElement("strong");
-      label.textContent = "✦ XEN LIVE PREVIEW";
-      const actions = document.createElement("div");
-      actions.className = "xen-live-preview-actions";
-      const run = document.createElement("button");
-      run.type = "button";
-      run.textContent = "▶ RUN";
-      const size = document.createElement("button");
-      size.type = "button";
-      size.textContent = "▣ MOBILE";
-      actions.append(run, size);
-      bar.append(label, actions);
-      const frame = document.createElement("iframe");
-      frame.className = "xen-live-preview-frame";
-      frame.title = "Interactive Xen code preview";
-      frame.setAttribute("sandbox", "allow-scripts allow-forms");
-      frame.setAttribute("referrerpolicy", "no-referrer");
-      const statusLine = document.createElement("div");
-      statusLine.className = "xen-live-preview-status";
-      statusLine.textContent = "Preview siap dijalankan. Interaksi di dalam preview aktif.";
-      const html = htmlBlock[2];
-      const css = cssBlock ? cssBlock[2] : "";
-      const js = jsBlock ? jsBlock[2] : "";
-      const makeDocument = () => {
-        const safeCss = css.replace(/<\/style/gi, "</sty"+"le>");
-        const safeJs = js.replace(/<\/script/gi, "</scr"+"ipt>");
-        const hasDocument = /<html[\s>]/i.test(html) || /<!doctype/i.test(html);
-        if (hasDocument) {
-          let doc = html;
-          if (css && !/<style[\s>]/i.test(doc)) doc = doc.replace(/<\/head>/i, "<style>"+safeCss+"</style></head>");
-          if (js && !/<script[\s>]/i.test(doc)) doc = doc.replace(/<\/body>/i, "<script>"+safeJs+"</scr"+"ipt></body>");
-          return doc;
-        }
-        return "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><style>"+safeCss+"</style></head><body>"+html+"<script>"+safeJs+"</scr"+"ipt></body></html>";
-      };
-      const renderPreview = () => {
-        frame.srcdoc = makeDocument();
-        statusLine.textContent = "Preview aktif — tombol, input, animasi, dan JavaScript dapat dicoba langsung.";
-      };
-      run.addEventListener("click", renderPreview);
-      size.addEventListener("click", () => {
-        frame.classList.toggle("mobile");
-        size.textContent = frame.classList.contains("mobile") ? "▣ DESKTOP" : "▣ MOBILE";
-      });
-      previewCard.append(bar, frame, statusLine);
-      message.appendChild(previewCard);
-      renderPreview();
-    }
-  }
-  chat.appendChild(message);
-
-  chat.scrollTop = chat.scrollHeight;
-
-  return message;
-}
-
-// TYPING INDICATOR
-function showTyping() {
-  if (!chat) return null;
-
-  const typing = document.createElement("div");
-
-  typing.classList.add(
-    "ai-message",
-    "typing-message"
-  );
-
-  const indicator = document.createElement("div");
-  indicator.className = "typing-indicator";
-
-  for (let i = 0; i < 3; i++) {
-    indicator.appendChild(document.createElement("span"));
-  }
-
-  typing.appendChild(indicator);
-  chat.appendChild(typing);
-
-  chat.scrollTop = chat.scrollHeight;
-
-  return typing;
-}
-
-async function xenExtractVideoFrames(file, count = 3) {
-  const source = URL.createObjectURL(file);
-  const video = document.createElement('video');
-  video.preload = 'metadata'; video.muted = true; video.playsInline = true; video.src = source;
-  try {
-    await new Promise((resolve, reject) => {
-      video.onloadedmetadata = resolve;
-      video.onerror = () => reject(new Error('Video tidak dapat dibaca oleh browser.'));
-    });
-    if (!Number.isFinite(video.duration) || video.duration <= 0) throw new Error('Durasi video tidak valid.');
-    const width = video.videoWidth, height = video.videoHeight;
-    if (!width || !height) throw new Error('Resolusi video tidak terbaca.');
-    const scale = Math.min(1, 960 / Math.max(width, height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
-    const ctx = canvas.getContext('2d');
-    const frames = [];
-    for (let i = 0; i < count; i++) {
-      const time = count === 1 ? 0 : video.duration * (0.08 + 0.84 * i / (count - 1));
       await new Promise((resolve, reject) => {
-        video.onseeked = resolve;
-        video.onerror = () => reject(new Error('Gagal membaca frame video.'));
-        video.currentTime = Math.min(time, Math.max(0, video.duration - 0.05));
+        video.onloadedmetadata = resolve;
+        video.onerror = () => reject(new Error("Video tidak dapat dibaca oleh browser."));
       });
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.78));
-      if (blob) frames.push({ blob, time });
+      if (!Number.isFinite(video.duration) || video.duration <= 0) throw new Error("Durasi video tidak valid.");
+      const width = video.videoWidth,
+        height = video.videoHeight;
+      if (!width || !height) throw new Error("Resolusi video tidak terbaca.");
+      const scale = Math.min(1, 960 / Math.max(width, height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      const ctx = canvas.getContext("2d");
+      const frames = [];
+      for (let i = 0; i < count; i++) {
+        const time = count === 1 ? 0 : video.duration * (0.08 + (0.84 * i) / (count - 1));
+        await new Promise((resolve, reject) => {
+          video.onseeked = resolve;
+          video.onerror = () => reject(new Error("Gagal membaca frame video."));
+          video.currentTime = Math.min(time, Math.max(0, video.duration - 0.05));
+        });
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.78));
+        if (blob) frames.push({ blob, time });
+      }
+      return frames;
+    } finally {
+      video.removeAttribute("src");
+      video.load();
+      URL.revokeObjectURL(source);
     }
-    return frames;
-  } finally { video.removeAttribute('src'); video.load(); URL.revokeObjectURL(source); }
-}
-// SEND MESSAGE
-async function sendMessage() {
-  if (!promptInput || !chat || isTyping) return;
-
-  const message = promptInput.value.trim();
-
-  if (!message && xenPendingAttachments.length === 0) return;
-
-  // Hidden slash commands switch personality locally; they never enter chat/history/API.
-  if (handleXenModeCommand(message)) return;
-
-  if (!xenSupabase) {
-    addMessage("Supabase belum terhubung.", "ai");
-    return;
   }
 
-  isTyping = true;
-
-  if (sendBtn) {
-    sendBtn.disabled = true;
-  }
-
-  let typing = null;
-
-  try {
-    const session = await getCurrentSession();
-
-    if (!session?.access_token || !session.user?.id) {
-      addMessage(
-        "Sesi login belum terbaca. Silakan login kembali.",
-        "ai"
-      );
-
-      document.getElementById("authLoginBtn")?.click();
-      return;
-    }
-
-    if (currentUserId !== session.user.id) {
-      currentUserId = session.user.id;
-      currentConversationId = null;
-      conversationHistory = [];
-
-      await loadHistoryList();
-    }
-
+  async function upload(files, session, signal) {
     const uploadedAttachments = [];
-    for (const file of xenPendingAttachments) {
-      const safeName = file.name.split(" ").join("_");
-      const storagePath = session.user.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2) + "-" + safeName;
-      const upload = await xenSupabase.storage.from("xen-attachments").upload(storagePath, file, { contentType: file.type || "application/octet-stream", upsert: false });
+    for (const file of files) {
+      signal.throwIfAborted();
+      const safeName = file.name.replace(/[^a-zA-Z0-9_.-]+/g, "_");
+      const storagePath =
+        session.user.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2) + "-" + safeName;
+      const upload = await xenSupabase.storage
+        .from("xen-attachments")
+        .upload(storagePath, file, { contentType: file.type || "application/octet-stream", upsert: false });
       if (upload.error) throw new Error("Upload " + file.name + " gagal: " + upload.error.message);
+      signal.throwIfAborted();
       const signed = await xenSupabase.storage.from("xen-attachments").createSignedUrl(storagePath, 600);
       if (signed.error) throw new Error("Link lampiran gagal dibuat: " + signed.error.message);
-      const textFile = /\.(txt|md|markdown|csv|json|xml|html|css|js|ts|jsx|tsx|py|lua|java|c|cpp|h|hpp|cs|php|rb|go|rs|sql|sh|bat|yml|yaml|toml|ini|log|svg)$/i.test(file.name) || (file.type || "").startsWith("text/");
+      const textFile =
+        /\.(txt|md|markdown|csv|json|xml|html|css|js|ts|jsx|tsx|py|lua|java|c|cpp|h|hpp|cs|php|rb|go|rs|sql|sh|bat|yml|yaml|toml|ini|log|svg)$/i.test(
+          file.name,
+        ) || (file.type || "").startsWith("text/");
+      signal.throwIfAborted();
       let extractedText;
       if (textFile) {
-        if (file.size > 300 * 1024) throw new Error(file.name + " terlalu besar untuk dibaca langsung (maksimal 300 KB).");
+        if (file.size > 300 * 1024)
+          throw new Error(file.name + " terlalu besar untuk dibaca langsung (maksimal 300 KB).");
         extractedText = await file.text();
         if (!extractedText.trim()) throw new Error(file.name + " kosong atau tidak berisi teks yang terbaca.");
         extractedText = extractedText.slice(0, 24000);
       }
       if (/\.pdf$/i.test(file.name)) {
-        try { extractedText = await xenReadPdf(file); } catch (e) { extractedText = "PDF tidak dapat diekstrak: " + e.message; }
+        try {
+          extractedText = await xenReadPdf(file);
+        } catch (e) {
+          extractedText = "PDF tidak dapat diekstrak: " + e.message;
+        }
       } else if (/\.docx$/i.test(file.name)) {
-        try { extractedText = await xenReadDocx(file); } catch (e) { extractedText = "DOCX tidak dapat diekstrak: " + e.message; }
+        try {
+          extractedText = await xenReadDocx(file);
+        } catch (e) {
+          extractedText = "DOCX tidak dapat diekstrak: " + e.message;
+        }
       } else if (/\.(zip|apk)$/i.test(file.name)) {
-        try { extractedText = await xenReadArchive(file); } catch (e) { extractedText = "Arsip tidak dapat dibaca: " + e.message; }
+        try {
+          extractedText = await xenReadArchive(file);
+        } catch (e) {
+          extractedText = "Arsip tidak dapat dibaca: " + e.message;
+        }
       }
       if (extractedText) extractedText = extractedText.slice(0, 60000);
-      uploadedAttachments.push({ name: file.name, type: file.type || "", size: file.size, url: signed.data.signedUrl, storagePath, ...(extractedText ? { text: extractedText } : {}) });
-      if (/\.(mp3|m4a|mp4|mpeg|mpga|wav|ogg|webm|aac)$/i.test(file.name) || ["audio/mpeg","audio/mp4","audio/wav","audio/ogg","audio/webm","audio/aac"].includes(file.type || "")) {
+      uploadedAttachments.push({
+        name: file.name,
+        type: file.type || "",
+        size: file.size,
+        url: signed.data.signedUrl,
+        storagePath,
+        ...(extractedText ? { text: extractedText } : {}),
+      });
+      if (
+        /\.(mp3|m4a|mp4|mpeg|mpga|wav|ogg|webm|aac)$/i.test(file.name) ||
+        ["audio/mpeg", "audio/mp4", "audio/wav", "audio/ogg", "audio/webm", "audio/aac"].includes(file.type || "")
+      ) {
         try {
+          signal.throwIfAborted();
           let transcriptionPath = storagePath;
           let transcriptionName = file.name;
           if (/\.aac$/i.test(file.name) || file.type === "audio/aac") {
             const wavFile = await xenConvertAacToWav(file);
             if (wavFile.size > 25 * 1024 * 1024) throw new Error("Hasil konversi AAC melebihi 25 MB.");
-            transcriptionPath = session.user.id + "/" + Date.now() + "-aac-transcode-" + Math.random().toString(36).slice(2) + ".wav";
-            const wavUpload = await xenSupabase.storage.from("xen-attachments").upload(transcriptionPath, wavFile, { contentType: "audio/wav", upsert: false });
+            transcriptionPath =
+              session.user.id +
+              "/" +
+              Date.now() +
+              "-aac-transcode-" +
+              Math.random().toString(36).slice(2) +
+              ".wav";
+            const wavUpload = await xenSupabase.storage
+              .from("xen-attachments")
+              .upload(transcriptionPath, wavFile, { contentType: "audio/wav", upsert: false });
             if (wavUpload.error) throw new Error("Konversi AAC gagal diunggah: " + wavUpload.error.message);
             transcriptionName = wavFile.name;
           }
           const transcriptionResponse = await fetch("/api/transcribe", {
             method: "POST",
+            signal,
             headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
-            body: JSON.stringify({ storagePath: transcriptionPath, fileName: transcriptionName })
+            body: JSON.stringify({ storagePath: transcriptionPath, fileName: transcriptionName }),
           });
           const transcriptionData = await transcriptionResponse.json().catch(() => ({}));
           if (!transcriptionResponse.ok) throw new Error(transcriptionData.error || "Transkripsi gagal.");
-          if (transcriptionData.text) uploadedAttachments[uploadedAttachments.length - 1].text = "TRANSKRIP AUDIO/VIDEO:\n" + transcriptionData.text.slice(0, 24000);
+          if (transcriptionData.text)
+            uploadedAttachments[uploadedAttachments.length - 1].text =
+              "TRANSKRIP AUDIO/VIDEO:\n" + transcriptionData.text.slice(0, 24000);
         } catch (transcriptionError) {
-          uploadedAttachments[uploadedAttachments.length - 1].text = "File audio/video berhasil diunggah, tetapi transkripsi gagal: " + transcriptionError.message;
+          uploadedAttachments[uploadedAttachments.length - 1].text =
+            "File audio/video berhasil diunggah, tetapi transkripsi gagal: " + transcriptionError.message;
         }
       }
       if (/\.(mp4|webm|mov)$/i.test(file.name) || (file.type || "").startsWith("video/")) {
+        signal.throwIfAborted();
         let frames = [];
-        try { frames = await xenExtractVideoFrames(file, 3); }
-        catch (frameError) { uploadedAttachments[uploadedAttachments.length - 1].text = (uploadedAttachments[uploadedAttachments.length - 1].text || "") + "\nFrame video tidak dapat diekstrak di browser ini: " + frameError.message; }
+        try {
+          frames = await xenExtractVideoFrames(file, 3);
+        } catch (frameError) {
+          uploadedAttachments[uploadedAttachments.length - 1].text =
+            (uploadedAttachments[uploadedAttachments.length - 1].text || "") +
+            "\nFrame video tidak dapat diekstrak di browser ini: " +
+            frameError.message;
+        }
         for (let frameIndex = 0; frameIndex < frames.length; frameIndex++) {
+          signal.throwIfAborted();
           const frame = frames[frameIndex];
           const frameName = "video-frame-" + (frameIndex + 1) + ".jpg";
-          const framePath = session.user.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2) + "-" + frameName;
-          const frameUpload = await xenSupabase.storage.from("xen-attachments").upload(framePath, frame.blob, { contentType: "image/jpeg", upsert: false });
+          const framePath =
+            session.user.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2) + "-" + frameName;
+          const frameUpload = await xenSupabase.storage
+            .from("xen-attachments")
+            .upload(framePath, frame.blob, { contentType: "image/jpeg", upsert: false });
           if (frameUpload.error) throw new Error("Gagal memproses cuplikan video: " + frameUpload.error.message);
           const frameSigned = await xenSupabase.storage.from("xen-attachments").createSignedUrl(framePath, 600);
           if (frameSigned.error) throw new Error("Gagal membuat tautan cuplikan video.");
-          uploadedAttachments.push({ name: file.name + " · frame " + (frameIndex + 1) + " (" + frame.time.toFixed(1) + "s)", type: "image/jpeg", size: frame.blob.size, url: frameSigned.data.signedUrl });
+          uploadedAttachments.push({
+            name: file.name + " · frame " + (frameIndex + 1) + " (" + frame.time.toFixed(1) + "s)",
+            type: "image/jpeg",
+            size: frame.blob.size,
+            url: frameSigned.data.signedUrl,
+          });
         }
       }
     }
-    const hasVideo = uploadedAttachments.some(item => (item.type || "").startsWith("video/"));
-    const userText = (message || "Tolong periksa lampiran yang saya kirim.") + (hasVideo ? " Video disertakan dengan beberapa cuplikan frame visual; analisis berdasarkan frame yang tersedia, bukan audionya." : "");
-    addMessage(userText + (uploadedAttachments.length ? "\n📎 " + uploadedAttachments.map(item => item.name).join(", ") : ""), "user");
-    promptInput.value = ""; xenPendingAttachments = []; renderXenAttachments();
 
-    conversationHistory.push({ role: "user", content: userText });
+    signal.throwIfAborted();
+    return uploadedAttachments;
+  }
+  // DIRECT CLAUDE CONNECTIVITY TEST (does not change the primary provider)
+  const xenTestClaudeButton = document.createElement("button");
+  xenTestClaudeButton.type = "button";
+  xenTestClaudeButton.id = "xenTestClaude";
+  xenTestClaudeButton.textContent = "✦ TEST CLAUDE";
+  xenTestClaudeButton.style.cssText =
+    "display:block;margin:10px 0 0 auto;padding:9px 14px;border:1px solid rgba(180,120,255,.55);border-radius:8px;background:rgba(90,45,140,.18);color:#d9b8ff;font:600 11px Rajdhani,sans-serif;letter-spacing:1px;cursor:pointer";
+  const xenTestClaudeStatus = document.createElement("span");
+  xenTestClaudeStatus.id = "xenTestClaudeStatus";
+  xenTestClaudeStatus.setAttribute("role", "status");
+  xenTestClaudeStatus.style.cssText =
+    "display:block;margin-top:6px;text-align:right;color:#aab4c5;font:11px Rajdhani,sans-serif";
+  const xenInputWrapper = document.querySelector(".ai-input-wrapper");
+  if (xenInputWrapper) {
+    xenInputWrapper.appendChild(xenTestClaudeButton);
+    xenInputWrapper.appendChild(xenTestClaudeStatus);
+  }
 
-    typing = showTyping();
+  const XEN_CLAUDE_TEST_OWNER = "nelzzzstore@gmail.com";
+  function updateClaudeTestVisibility(session) {
+    const email = String(session?.user?.email || "")
+      .trim()
+      .toLowerCase();
+    const allowed = email === XEN_CLAUDE_TEST_OWNER;
+    xenTestClaudeButton.hidden = !allowed;
+    xenTestClaudeStatus.hidden = !allowed;
+  }
+  updateClaudeTestVisibility(window.xinCurrentSession || null);
+  window.addEventListener("xin-auth-session", (event) => {
+    updateClaudeTestVisibility(event.detail?.session || null);
+  });
 
-    const messages = [
-      ...(window.getXinLanguagePrompt
-        ? [{
-            role: "system",
-            content: window.getXinLanguagePrompt()
-          }]
-        : []),
+  xenTestClaudeButton.addEventListener("click", async () => {
+    if (!xenSupabase) {
+      xenTestClaudeStatus.textContent = "Supabase belum tersedia.";
+      return;
+    }
 
-      ...conversationHistory.slice(-30)
-    ];
+    xenTestClaudeButton.disabled = true;
+    xenTestClaudeButton.textContent = "TESTING CLAUDE...";
+    xenTestClaudeStatus.textContent = "Menghubungi TokenMurah · Claude Opus 5.5...";
 
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`
-      },
-      body: JSON.stringify({
-        messages,
-        personality: xinPersonality,
-        language: window.getXinLanguage?.().name || "",
-        attachments: uploadedAttachments
-      })
+    try {
+      let session = window.xinCurrentSession || null;
+      if (!session?.access_token) {
+        const { data, error } = await xenSupabase.auth.getSession();
+        if (error) throw error;
+        session = data?.session || null;
+      }
+      if (!session?.access_token) throw new Error("Login dulu untuk mengetes Claude.");
+
+      const response = await fetch("/api/test-claude", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + session.access_token,
+        },
+        body: JSON.stringify({ test: true }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.detail ? data.error + ": " + data.detail : data.error || "HTTP " + response.status);
+      }
+
+      xenTestClaudeStatus.textContent =
+        "✓ Claude terhubung. " + (data.reply || "Groq tetap menjadi provider utama.");
+    } catch (error) {
+      xenTestClaudeStatus.textContent = "✕ Tes gagal: " + (error.message || "Koneksi gagal.");
+
+      console.error("XEN CLAUDE TEST ERROR:", error);
+    } finally {
+      xenTestClaudeButton.disabled = false;
+      xenTestClaudeButton.textContent = "✦ TEST CLAUDE";
+    }
+  });
+
+  const modeNames = { casual: "Santai", professional: "Profesional", toxic: "Toxic" };
+  let mode = "casual";
+  const panel = $("historyPanel"),
+    list = $("historyList"),
+    hint = $("historyHint"),
+    search = $("findHistory");
+  const note = document.querySelector(".history-note");
+  const blank = () => ({ messages: [], id: null, title: "Chat baru", dirty: false, saving: false });
+  let thread = blank(),
+    rows = [],
+    userId = null,
+    epoch = 0,
+    listVersion = 0,
+    pending = null,
+    recognition = null;
+  let follow = true;
+  function node(tag, cls = "", text = "") {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  }
+  function action(label, symbol, fn, show = false) {
+    const b = node("button", show ? "text-action" : "icbtn");
+    b.type = "button";
+    b.title = label;
+    b.setAttribute("aria-label", label);
+    b.innerHTML = icon(symbol);
+    if (show) b.append(document.createTextNode(label));
+    b.onclick = fn;
+    return b;
+  }
+  function setMode(value) {
+    mode = Object.hasOwn(modeNames, value) ? value : "casual";
+    $("modeName").textContent = modeNames[mode];
+    document.querySelectorAll("[data-personality]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.personality === mode);
+      b.setAttribute("aria-pressed", String(b.dataset.personality === mode));
     });
+    try {
+      localStorage.setItem("xin-ai-personality", mode);
+    } catch {}
+  }
+  try {
+    mode = localStorage.getItem("xin-ai-personality");
+  } catch {}
+  setMode(mode);
+  document
+    .querySelectorAll("[data-personality]")
+    .forEach((b) => (b.onclick = () => setMode(b.dataset.personality)));
+  function notice(message = "") {
+    $("requestInfo").textContent = message;
+    $("requestInfo").hidden = !message;
+  }
+  function resize() {
+    promptInput.style.height = "0px";
+    promptInput.style.height = promptInput.scrollHeight + "px";
+    const n = promptInput.value.length;
+    $("charCount").textContent = n + "/4000";
+    $("charCount").hidden = n < 3400;
+  }
+  function fill(value, focus = false) {
+    promptInput.value = value;
+    resize();
+    if (focus) {
+      promptInput.focus();
+      promptInput.setSelectionRange(value.length, value.length);
+    }
+  }
+  function renderFiles() {
+    xenAttachmentPreview.replaceChildren();
+    xenPendingAttachments.forEach((file, i) => {
+      const chip = node("div", "file-chip");
+      chip.innerHTML = icon(file.type.startsWith("image/") ? "image" : "file");
+      const name = node("span", "", file.name);
+      name.title = file.name;
+      const remove = action("Lepas " + file.name, "x", () => {
+        xenPendingAttachments.splice(i, 1);
+        renderFiles();
+      });
+      chip.append(name, remove);
+      xenAttachmentPreview.append(chip);
+    });
+  }
+  function attach(files) {
+    if (pending) return;
+    for (const f of files) {
+      if (xenPendingAttachments.length >= 5) {
+        toast("Maksimal 5 lampiran sekali kirim.");
+        break;
+      }
+      if (f.size > 25 * 1024 * 1024) {
+        toast(f.name + " melebihi 25 MB.");
+        continue;
+      }
+      if (!f.size) {
+        toast("File ini kosong.");
+        continue;
+      }
+      xenPendingAttachments.push(f);
+    }
+    renderFiles();
+  }
+  xenAttachButton.onclick = () => xenAttachmentInput.click();
+  xenAttachmentInput.onchange = () => {
+    attach(xenAttachmentInput.files);
+    xenAttachmentInput.value = "";
+  };
+  promptInput.addEventListener("paste", (e) => {
+    if (e.clipboardData.files.length) {
+      e.preventDefault();
+      attach(e.clipboardData.files);
+    }
+  });
+  $("compose").ondragover = (e) => {
+    if (e.dataTransfer.types.includes("Files")) {
+      e.preventDefault();
+      $("compose").classList.add("dropping");
+    }
+  };
+  $("compose").ondragleave = () => $("compose").classList.remove("dropping");
+  $("compose").ondrop = (e) => {
+    if (e.dataTransfer.files.length) {
+      e.preventDefault();
+      $("compose").classList.remove("dropping");
+      attach(e.dataTransfer.files);
+    }
+  };
+  document.querySelectorAll("[data-template]").forEach((b) => {
+    b.onclick = () => {
+      const prefill = b.dataset.template.replaceAll("\\n", "\n");
+      const draft = promptInput.value;
+      if (draft && !draft.startsWith(prefill) && draft.length + prefill.length > 4000) {
+        promptInput.focus();
+        return;
+      }
+      fill(draft.startsWith(prefill) ? draft : prefill + draft, true);
+    };
+  });
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  $("speak").hidden = !Speech;
+  $("speak").onclick = () => {
+    if (recognition) {
+      recognition.stop();
+      return;
+    }
+    const mic = new Speech();
+    recognition = mic;
+    mic.lang = window.getXinLanguage?.().code || "id-ID";
+    mic.onresult = (e) => {
+      if (recognition === mic && !pending)
+        fill((promptInput.value + " " + e.results[0][0].transcript).trim().slice(0, 4000), true);
+    };
+    mic.onerror = (e) => {
+      if (e.error !== "aborted") toast("Dikte gagal. Cek izin mikrofon dan koneksi.");
+    };
+    mic.onend = () => {
+      if (recognition === mic) recognition = null;
+      $("speak").classList.remove("recording");
+      $("speak").setAttribute("aria-label", "Dikte suara");
+    };
+    try {
+      mic.start();
+      $("speak").classList.add("recording");
+      $("speak").setAttribute("aria-label", "Berhenti merekam");
+    } catch {
+      mic.onend();
+      toast("Dikte belum tersedia di browser ini.");
+    }
+  };
+  async function copy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast("Disalin");
+    } catch {
+      const tmp = node("textarea");
+      tmp.value = text;
+      document.body.append(tmp);
+      tmp.select();
+      try {
+        toast(document.execCommand("copy") ? "Disalin" : "Pilih dan salin teks secara manual.");
+      } catch {
+        toast("Pilih dan salin teks secara manual.");
+      }
+      tmp.remove();
+    }
+  }
+  const md = window.markdownit?.({ html: false, breaks: true, linkify: false });
+  if (md) {
+    md.renderer.rules.image = (tokens, i) => md.utils.escapeHtml(tokens[i].content || "[gambar]");
+  }
+  function renderAnswer(el, content) {
+    if (!md) {
+      el.textContent = content;
+      return;
+    }
+    // Raw HTML is disabled. Generated pages only run on explicit request in sandboxed frames.
+    el.innerHTML = md.render(content);
+    el.querySelectorAll("a").forEach((a) => {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer nofollow";
+    });
+    const code = { html: "", css: "", js: "" };
+    el.querySelectorAll("pre > code").forEach((block) => {
+      const lang = (block.className.split("language-")[1] || "").toLowerCase();
+      const value = block.textContent;
+      if (["html", "htm"].includes(lang) || (!lang && /^\s*<(!doctype|html|body)\b/i.test(value)))
+        code.html += value + "\n";
+      if (lang === "css") code.css += value + "\n";
+      if (["js", "javascript"].includes(lang)) code.js += value + "\n";
+      const bar = node("div", "code-bar");
+      bar.append(
+        node("span", "", lang || "Kode"),
+        action("Salin", "copy", () => copy(value), true),
+      );
+      block.parentElement.before(bar);
+    });
+    el.querySelectorAll("table").forEach((table) => {
+      const wrapper = node("div", "scroll-table");
+      table.before(wrapper);
+      wrapper.append(table);
+    });
+    if (code.html.trim()) {
+      const bar = node("div", "run-bar");
+      const preview = node("div", "html-output");
+      const open = action(
+        "Pratinjau",
+        "circle-play",
+        () => {
+          if (preview.childElementCount) {
+            preview.replaceChildren();
+            open.lastChild.textContent = "Pratinjau";
+            return;
+          }
+          const frame = node("iframe");
+          frame.title = "Pratinjau HTML";
+          frame.setAttribute("sandbox", "allow-scripts");
+          frame.referrerPolicy = "no-referrer";
+          frame.srcdoc = assemble(code);
+          preview.append(frame);
+          open.lastChild.textContent = "Tutup pratinjau";
+        },
+        true,
+      );
+      bar.append(
+        open,
+        action("Code Studio", "code-xml", () => XenUI.editCode(code), true),
+      );
+      el.append(bar, preview);
+    }
+  }
+  function atEnd() {
+    follow = true;
+    chat.scrollTop = chat.scrollHeight;
+    $("toLatest").hidden = true;
+  }
+  $("toLatest").onclick = atEnd;
+  chat.addEventListener(
+    "scroll",
+    () => {
+      follow = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 65;
+      $("toLatest").hidden = follow;
+    },
+    { passive: true },
+  );
+  function syncView(active = thread.messages.length > 0 || !!pending) {
+    document.body.classList.toggle("in-chat", active);
+    $("welcome").hidden = $("starters").hidden = active;
+    $("threadTop").hidden = $("quickNew").hidden = chat.hidden = !active;
+    $("threadTitle").textContent = thread.title;
+    if (!active) $("toLatest").hidden = true;
+    note.replaceChildren();
+    if (thread.saving) note.textContent = "Menyimpan…";
+    else if (thread.dirty) note.append(action("Simpan lagi", "rotate-ccw", saveThread, true));
+    else if (thread.id) note.textContent = "Tersimpan";
+    $("exportChat").disabled = !thread.messages.length;
+  }
+  function drawMessage(m, index) {
+    const user = m.role === "user";
+    const row = node("article", user ? "msg user-message" : "msg ai-message");
+    if (!user) {
+      const by = node("div", "ai-label");
+      const logo = node("img");
+      logo.src = "assets/xen.svg";
+      logo.alt = "";
+      logo.width = 22;
+      logo.height = 22;
+      by.append(logo, node("strong", "", "Xen"));
+      if (m.source?.provider) by.append(node("small", "", m.source.provider + " · " + (m.source.model || "")));
+      row.append(by);
+    }
+    const el = node("div", "msg-text");
+    el.dir = "auto";
+    row.append(el);
+    if (user) el.textContent = m.content;
+    else if (m.waiting) {
+      el.classList.add("waiting");
+      el.setAttribute("aria-label", "Xen sedang menjawab");
+      el.append(node("span", "", m.waiting), node("i"), node("i"), node("i"));
+    } else renderAnswer(el, m.content);
+    if (index !== undefined) {
+      const bar = node("div", "msg-actions");
+      bar.append(action("Salin pesan", "copy", () => copy(m.content)));
+      if (user) {
+        bar.append(
+          action("Pakai lagi", "pencil", () => {
+            if (pending) return;
+            if (!promptInput.value || confirm("Ganti draf saat ini dengan pesan ini?"))
+              fill(m.content.slice(0, 4000), true);
+          }),
+        );
+      } else if (
+        index === thread.messages.length - 1 &&
+        thread.messages[index - 1]?.role === "user" &&
+        !thread.messages[index - 1].files
+      ) {
+        bar.append(action("Jawab ulang", "rotate-ccw", () => sendMessage(true)));
+      }
+      bar.append(
+        action("Hapus pesan", "trash-2", () => {
+          if (pending || thread.saving || !confirm("Hapus pesan ini dari obrolan?")) return;
+          thread.messages.splice(index, 1);
+          thread.dirty = true;
+          render(false);
+          saveThread();
+        }),
+      );
+      row.append(bar);
+    }
+    chat.append(row);
+    return el;
+  }
+  function render(scroll = true) {
+    const top = chat.scrollTop;
+    chat.replaceChildren();
+    thread.messages.forEach((m, i) => drawMessage(m, i));
+    syncView();
+    if (scroll) atEnd();
+    else chat.scrollTop = top;
+  }
+  function exportChat() {
+    if (!thread.messages.length) return;
+    const body = thread.messages
+      .map((m) => "## " + (m.role === "user" ? "Kamu" : "Xen") + "\n\n" + m.content)
+      .join("\n\n");
+    download(
+      "Xen-" + thread.title.replace(/[\\/:*?"<>|]/g, "-").slice(0, 60) + ".md",
+      "# " + thread.title + "\n\n" + body,
+      "text/markdown",
+    );
+  }
+  $("exportChat").onclick = exportChat;
 
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
+  async function historyRequest(method = "GET", body, id = "") {
+    const token = window.xinCurrentSession?.access_token;
+    if (!token) throw new Error("Masuk untuk membuka riwayat.");
+    const query = id ? "?id=" + encodeURIComponent(id) : method === "GET" ? "?summary=1" : "";
+    const res = await fetch("/api/conversations" + query, {
+      method,
+      cache: "no-store",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(18000),
+    });
+    if (!res.ok)
       throw new Error(
-        data.detail
-          ? `${data.error} (${data.stage || "Server"}): ${data.detail}`
-          : data.error || `Server error: ${response.status}`
+        res.status === 401 ? "Sesi kedaluwarsa. Masuk lagi." : "Riwayat belum bisa diakses. Coba lagi.",
+      );
+    return await res.json();
+  }
+  async function saveThread() {
+    const target = thread;
+    if (!userId || !target.dirty || target.saving || pending) return;
+    target.saving = true;
+    syncView();
+    try {
+      const saved = await historyRequest("POST", {
+        id: target.id,
+        title: target.title,
+        messages: target.messages,
+      });
+      if (!saved?.id) throw new Error("Obrolan belum tersimpan.");
+      target.id = saved.id;
+      target.title = saved.title || target.title;
+      target.dirty = false;
+    } catch {
+      if (target === thread) toast("Riwayat belum tersimpan. Tekan Simpan lagi.");
+    } finally {
+      target.saving = false;
+      if (target === thread) syncView();
+    }
+  }
+  function canLeave() {
+    if (pending) {
+      toast("Hentikan balasan dulu untuk berganti obrolan.");
+      return false;
+    }
+    if (thread.saving) {
+      toast("Tunggu sampai obrolan tersimpan.");
+      return false;
+    }
+    return !thread.dirty || confirm("Obrolan ini belum tersimpan. Tetap tinggalkan?");
+  }
+  function resetDraft() {
+    fill("");
+    xenPendingAttachments = [];
+    renderFiles();
+    notice();
+  }
+  function newThread() {
+    if (!canLeave()) return;
+    if (
+      (promptInput.value || xenPendingAttachments.length) &&
+      !window.confirm("Buka chat baru dan hapus draf saat ini?")
+    )
+      return;
+    ++epoch;
+    thread = blank();
+    resetDraft();
+    panel.close();
+    render();
+    go("ai");
+    if (matchMedia("(pointer:fine)").matches)
+      requestAnimationFrame(() => promptInput.focus({ preventScroll: true }));
+  }
+  $("newConversation").onclick = $("quickNew").onclick = newThread;
+  function setThread(data) {
+    thread = {
+      ...blank(),
+      id: data.id,
+      title: data.title || "Chat baru",
+      messages: (Array.isArray(data.messages) ? data.messages : []).filter(
+        (m) => m && ["user", "assistant"].includes(m.role) && typeof m.content === "string",
+      ),
+    };
+    render();
+  }
+  async function openThread(id, restore = false) {
+    if (!restore && !canLeave()) return;
+    const version = ++epoch;
+    if (!restore) hint.textContent = "Membuka…";
+    try {
+      const data = await historyRequest("GET", null, id);
+      if (
+        version !== epoch ||
+        pending ||
+        (restore && (promptInput.value || xenPendingAttachments.length || panel.open))
+      )
+        return;
+      if (!data?.id) throw new Error("Obrolan tidak ditemukan.");
+      if (!restore) {
+        panel.close();
+        go("ai");
+      }
+      notice();
+      setThread(data);
+    } catch (e) {
+      if (version === epoch && !restore) hint.textContent = e.message;
+    }
+  }
+  async function modifyThread(item, remove) {
+    if (pending || thread.saving || panel.dataset.working) return;
+    const version = epoch;
+    let title = "";
+    if (remove) {
+      if (!confirm("Hapus obrolan “" + item.title + "” dari riwayat?")) return;
+    } else {
+      title = window.prompt("Judul obrolan", item.title)?.trim().slice(0, 90);
+      if (!title || title === item.title) return;
+    }
+    panel.dataset.working = "true";
+    hint.textContent = "Menyimpan…";
+    try {
+      const saved = await historyRequest(remove ? "DELETE" : "PATCH", remove ? null : { title }, item.id);
+      if (version !== epoch) return;
+      if (remove) {
+        rows = rows.filter((r) => r.id !== item.id);
+        if (item.id === thread.id) {
+          thread = blank();
+          render();
+        }
+      } else {
+        if (!saved?.id) throw new Error("Judul belum tersimpan.");
+        item.title = saved.title || title;
+        if (item.id === thread.id) {
+          thread.title = item.title;
+          syncView();
+        }
+      }
+      drawList();
+    } catch (e) {
+      if (version === epoch) hint.textContent = e.message;
+    } finally {
+      delete panel.dataset.working;
+    }
+  }
+  function drawList() {
+    list.replaceChildren();
+    const q = search.value.toLocaleLowerCase().trim();
+    const visible = rows.filter((r) => String(r.title).toLocaleLowerCase().includes(q));
+    hint.textContent = visible.length ? "" : q ? "Tidak ada judul yang cocok." : "Belum ada obrolan tersimpan.";
+    for (const item of visible) {
+      const row = node("div", "hist-row" + (item.id === thread.id ? " active" : ""));
+      const b = action(item.title || "Chat baru", "message-square", () => {
+        if (!panel.dataset.working) openThread(item.id);
+      });
+      b.className = "hist-open";
+      const inner = node("span", "", item.title || "Chat baru");
+      const d = new Date(item.updated_at || item.created_at);
+      if (!Number.isNaN(d.valueOf()))
+        inner.append(
+          node("small", "", d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })),
+        );
+      b.append(inner);
+      row.append(
+        b,
+        action("Ubah judul", "pencil", () => modifyThread(item, false)),
+        action("Hapus obrolan", "trash-2", () => modifyThread(item, true)),
+      );
+      list.append(row);
+    }
+  }
+  search.oninput = drawList;
+  async function showHistory() {
+    if (panel.open || pending || thread.saving) {
+      if (!panel.open) toast("Tunggu sampai balasan selesai atau hentikan dulu.");
+      return;
+    }
+    if (!userId) {
+      $("authLoginBtn").click();
+      return;
+    }
+    const seq = ++listVersion;
+    rows = [];
+    ++epoch;
+    search.value = "";
+    list.replaceChildren();
+    hint.textContent = "Memuat obrolan…";
+    panel.showModal();
+    search.focus();
+    try {
+      const result = await historyRequest();
+      if (seq !== listVersion || !panel.open) return;
+      rows = Array.isArray(result) ? result : [];
+      drawList();
+    } catch (e) {
+      if (seq === listVersion) hint.textContent = e.message;
+    }
+  }
+  panel.addEventListener("click", (e) => {
+    if (e.target.closest("[data-closehist]") || e.target === panel) panel.close();
+  });
+  panel.addEventListener("close", () => {
+    ++listVersion;
+    ++epoch;
+  });
+  $("historyToggle").onclick = showHistory;
+  async function syncSession(session) {
+    const next = session?.user?.id || null;
+    if (next === userId) return;
+    const previous = userId;
+    userId = next;
+    const version = ++epoch;
+    ++listVersion;
+    pending?.abort();
+    pending = null;
+    recognition?.abort();
+    recognition = null;
+    closePop();
+    panel.close();
+    rows = [];
+    list.replaceChildren();
+    hint.textContent = "";
+    thread = blank();
+    setBusy(false);
+    if (previous) resetDraft();
+    render();
+    if (!userId || promptInput.value || xenPendingAttachments.length) return;
+    try {
+      const results = await historyRequest();
+      if (version === epoch && results?.[0]?.id && !promptInput.value && !pending && !panel.open)
+        await openThread(results[0].id, true);
+    } catch {
+      /* History is optional. A fresh chat stays available. */
+    }
+  }
+  window.addEventListener("xin-auth-session", (e) => syncSession(e.detail?.session));
+
+  async function readReply(response, onText) {
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 401) $("authLoginBtn").click();
+      throw new Error(
+        response.status === 429
+          ? "Terlalu banyak permintaan. Coba lagi sebentar."
+          : data.error || "Balasan belum tersedia. Coba lagi.",
       );
     }
-
-    const aiReply =
-      data.choices?.[0]?.message?.content ||
-      data.reply ||
-      "Maaf, Xen belum bisa menjawab.";
-
-    typing?.remove();
-    typing = null;
-
-    const assistantBubble = addMessage(aiReply, "assistant");
-    const providerInfo = data._xenProvider || {};
-    if (assistantBubble && providerInfo.provider) {
-      const providerBadge = document.createElement("div");
-      providerBadge.className = "xen-provider-badge";
-      const providerName = String(providerInfo.provider || "unknown").toUpperCase();
-      const modelName = String(providerInfo.model || "unknown").toUpperCase();
-      providerBadge.textContent = `● ${providerName} ACTIVE · ${modelName}`;
-      providerBadge.style.cssText = "display:inline-block;margin:8px 0 0 2px;padding:4px 8px;border:1px solid rgba(85,234,255,.35);border-radius:999px;color:#8defff;font:600 10px Rajdhani,sans-serif;letter-spacing:.7px;background:rgba(8,20,35,.75)";
-      providerBadge.title = "Model: " + String(providerInfo.model || "unknown");
-      assistantBubble.appendChild(providerBadge);
+    if (!response.headers.get("content-type")?.includes("application/x-ndjson")) {
+      const data = await response.json();
+      const content = data.choices?.[0]?.message?.content || data.reply;
+      if (!content) throw new Error("Balasan kosong. Coba lagi.");
+      return { role: "assistant", content, source: data._xenProvider };
     }
-
-    conversationHistory.push({
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let content = "",
+      buffer = "";
+    try {
+      while (true) {
+        const part = await reader.read();
+        buffer += decoder.decode(part.value, { stream: !part.done });
+        const lines = buffer.split("\n");
+        buffer = part.done ? "" : lines.pop();
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          const packet = JSON.parse(line);
+          if (packet.error) throw new Error(packet.error);
+          if (typeof packet.delta === "string") {
+            content += packet.delta;
+            onText(content);
+          }
+          if (packet.done && content.trim()) {
+            if (packet.finishReason === "length")
+              toast("Balasan mencapai batas panjang. Kamu bisa minta Xen melanjutkan.");
+            return { role: "assistant", content, source: packet._xenProvider };
+          }
+        }
+        if (part.done) break;
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    throw new Error("Koneksi terputus saat Xen menjawab. Coba kirim lagi.");
+  }
+  function setBusy(busy) {
+    promptInput.readOnly = busy;
+    sendBtn.classList.toggle("busy", busy);
+    sendBtn.title = busy ? "Hentikan balasan" : "Kirim pesan";
+    sendBtn.setAttribute("aria-label", sendBtn.title);
+    chat.setAttribute("aria-busy", String(busy));
+    $("speak").disabled = xenAttachButton.disabled = $("modeBtn").disabled = busy;
+  }
+  async function sendMessage(retry = false) {
+    if (pending) {
+      pending.abort();
+      return;
+    }
+    if (thread.saving) {
+      toast("Tunggu sampai obrolan tersimpan.");
+      return;
+    }
+    const draft = promptInput.value;
+    const files = retry ? [] : [...xenPendingAttachments];
+    const message = draft.trim();
+    if (!retry) {
+      if (!message && !files.length) {
+        promptInput.focus();
+        return;
+      }
+      const command = { "/santai": "casual", "/professional": "professional", "/toxic": "toxic" }[
+        message.toLowerCase()
+      ];
+      if (typeof command === "string") {
+        setMode(command);
+        fill("", true);
+        toast("Mode " + modeNames[mode] + " aktif");
+        return;
+      }
+    }
+    const session = window.xinCurrentSession;
+    if (!session?.access_token || !session.user?.id) {
+      $("authLoginBtn").click();
+      return;
+    }
+    if (!navigator.onLine) {
+      notice("Kamu sedang offline. Draf tetap ada di sini.");
+      return;
+    }
+    recognition?.abort();
+    recognition = null;
+    const controller = new AbortController();
+    const signal = controller.signal;
+    const target = thread;
+    const previousTitle = thread.title;
+    ++epoch;
+    pending = controller;
+    const history = retry ? thread.messages.slice(0, -1) : thread.messages.slice();
+    if (!retry)
+      history.push({
+        role: "user",
+        content:
+          (message || "Tolong periksa lampiran ini.") +
+          (files.length ? "\n📎 " + files.map((f) => f.name).join(", ") : ""),
+        ...(files.length ? { files: true } : {}),
+      });
+    if (!thread.id && !thread.messages.length) thread.title = history[0].content.replace(/\s+/g, " ").slice(0, 55);
+    notice();
+    closePop();
+    setBusy(true);
+    if (!retry) resetDraft();
+    $("ai").scrollTop = 0;
+    syncView(true);
+    if (retry) chat.lastElementChild?.remove();
+    else drawMessage(history.at(-1));
+    const output = drawMessage({
       role: "assistant",
-      content: aiReply
+      waiting: files.length ? "Menyiapkan lampiran" : "Xen mengetik",
     });
-
-    await saveConversation();
-
-  } catch (error) {
-    typing?.remove();
-
-    addMessage(
-      `Xen AI error: ${error.message || "Koneksi gagal."}`,
-      "ai"
+    atEnd();
+    let paint = 0,
+      lastText = "",
+      success = false;
+    const timer = setTimeout(
+      () => controller.abort(new DOMException("Timeout", "TimeoutError")),
+      files.length ? 240000 : 158000,
     );
-
-    console.error("XEN AI ERROR:", error);
-
-  } finally {
-    isTyping = false;
-
-    if (sendBtn) {
-      sendBtn.disabled = false;
+    const stopped = new Promise((_, reject) =>
+      signal.addEventListener("abort", () => reject(signal.reason), { once: true }),
+    );
+    try {
+      const attachments = await Promise.race([upload(files, session, signal), stopped]);
+      signal.throwIfAborted();
+      output.firstElementChild.textContent = "Xen mengetik";
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        signal,
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+        body: JSON.stringify({
+          messages: history.slice(-30).map(({ role, content }) => ({ role, content })),
+          personality: mode,
+          language: window.getXinLanguage?.().name || "Indonesian",
+          attachments,
+          stream: true,
+        }),
+      });
+      const answer = await readReply(response, (text) => {
+        lastText = text;
+        if (!paint)
+          paint = requestAnimationFrame(() => {
+            output.className = "msg-text streaming";
+            output.textContent = lastText;
+            if (follow) atEnd();
+            paint = 0;
+          });
+      });
+      signal.throwIfAborted();
+      if (thread !== target) return;
+      thread.messages = [...history, answer];
+      thread.dirty = true;
+      success = true;
+    } catch (e) {
+      if (thread !== target) return;
+      thread.title = previousTitle;
+      if (!retry) {
+        fill(draft);
+        xenPendingAttachments = files;
+        renderFiles();
+      }
+      if (signal.aborted)
+        notice(
+          signal.reason?.name === "TimeoutError" ? "Waktu tunggu habis. Coba kirim lagi." : "Balasan dihentikan.",
+        );
+      else
+        notice(
+          e instanceof TypeError || e instanceof SyntaxError
+            ? "Koneksi ke Xen terganggu. Coba kirim lagi."
+            : e.message || "Pesan belum terkirim.",
+        );
+    } finally {
+      cancelAnimationFrame(paint);
+      clearTimeout(timer);
+      if (controller === pending) {
+        pending = null;
+        setBusy(false);
+        render(follow);
+        resize();
+        if (success) saveThread();
+      }
     }
-
-    promptInput?.focus();
   }
-}
-
-// DIRECT CLAUDE CONNECTIVITY TEST (does not change the primary provider)
-const xenTestClaudeButton = document.createElement("button");
-xenTestClaudeButton.type = "button";
-xenTestClaudeButton.id = "xenTestClaude";
-xenTestClaudeButton.textContent = "✦ TEST CLAUDE";
-xenTestClaudeButton.style.cssText = "display:block;margin:10px 0 0 auto;padding:9px 14px;border:1px solid rgba(180,120,255,.55);border-radius:8px;background:rgba(90,45,140,.18);color:#d9b8ff;font:600 11px Rajdhani,sans-serif;letter-spacing:1px;cursor:pointer";
-const xenTestClaudeStatus = document.createElement("span");
-xenTestClaudeStatus.id = "xenTestClaudeStatus";
-xenTestClaudeStatus.setAttribute("role", "status");
-xenTestClaudeStatus.style.cssText = "display:block;margin-top:6px;text-align:right;color:#aab4c5;font:11px Rajdhani,sans-serif";
-const xenInputWrapper = document.querySelector(".ai-input-wrapper");
-if (xenInputWrapper) {
-  xenInputWrapper.appendChild(xenTestClaudeButton);
-  xenInputWrapper.appendChild(xenTestClaudeStatus);
-}
-
-const XEN_CLAUDE_TEST_OWNER = "nelzzzstore@gmail.com";
-function updateClaudeTestVisibility(session) {
-  const email = String(session?.user?.email || "").trim().toLowerCase();
-  const allowed = email === XEN_CLAUDE_TEST_OWNER;
-  xenTestClaudeButton.hidden = !allowed;
-  xenTestClaudeStatus.hidden = !allowed;
-}
-updateClaudeTestVisibility(window.xinCurrentSession || null);
-window.addEventListener("xin-auth-session", event => {
-  updateClaudeTestVisibility(event.detail?.session || null);
-});
-
-xenTestClaudeButton.addEventListener("click", async () => {
-  if (!xenSupabase) {
-    xenTestClaudeStatus.textContent = "Supabase belum tersedia.";
-    return;
-  }
-
-  xenTestClaudeButton.disabled = true;
-  xenTestClaudeButton.textContent = "TESTING CLAUDE...";
-  xenTestClaudeStatus.textContent = "Menghubungi TokenMurah · Claude Opus 5.5...";
-
-  try {
-    let session = window.xinCurrentSession || null;
-    if (!session?.access_token) {
-      const { data, error } = await xenSupabase.auth.getSession();
-      if (error) throw error;
-      session = data?.session || null;
-    }
-    if (!session?.access_token) throw new Error("Login dulu untuk mengetes Claude.");
-
-    const response = await fetch("/api/test-claude", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + session.access_token
-      },
-      body: JSON.stringify({ test: true })
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      throw new Error(data.detail ? (data.error + ": " + data.detail) : (data.error || ("HTTP " + response.status)));
-    }
-
-    const bubble = addMessage(data.reply || "Claude berhasil merespons.", "assistant");
-    if (bubble) {
-      const badge = document.createElement("div");
-      badge.className = "xen-provider-badge";
-      badge.textContent = "● TOKENMURAH ACTIVE · CLAUDE OPUS 5.5 · TEST";
-      badge.style.cssText = "display:inline-block;margin:8px 0 0 2px;padding:4px 8px;border:1px solid rgba(180,120,255,.45);border-radius:999px;color:#d9b8ff;font:600 10px Rajdhani,sans-serif;letter-spacing:.7px;background:rgba(45,20,75,.55)";
-      bubble.appendChild(badge);
-    }
-    xenTestClaudeStatus.textContent = "✓ Claude berhasil dihubungi. Provider utama Groq tidak berubah.";
-  } catch (error) {
-    xenTestClaudeStatus.textContent = "✕ Tes gagal: " + (error.message || "Koneksi gagal.");
-    addMessage("Tes Claude gagal: " + (error.message || "Koneksi gagal."), "ai");
-    console.error("XEN CLAUDE TEST ERROR:", error);
-  } finally {
-    xenTestClaudeButton.disabled = false;
-    xenTestClaudeButton.textContent = "✦ TEST CLAUDE";
-  }
-});
-
-// CHAT EVENTS
-sendBtn?.addEventListener("click", sendMessage);
-
-promptInput?.addEventListener("keydown", event => {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
+  $("compose").onsubmit = (e) => {
+    e.preventDefault();
     sendMessage();
-  }
-});
-
-// CLEAR / EXPORT
-function clearChat() {
-  newConversation();
-}
-
-function exportChat() {
-  if (!conversationHistory.length) {
-    alert("Belum ada percakapan untuk diekspor.");
-    return;
-  }
-
-  const content = conversationHistory
-    .map(message =>
-      `${message.role.toUpperCase()}: ${message.content}`
-    )
-    .join("\n\n");
-
-  const blob = new Blob(
-    [content],
-    { type: "text/plain;charset=utf-8" }
-  );
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = "Xen-AI-Chat.txt";
-
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-
-  URL.revokeObjectURL(url);
-}
-
-window.clearChat = clearChat;
-window.exportChat = exportChat;
-window.sendMessage = sendMessage;
-
-// AUTH STATE + AUTO RESTORE
-async function syncXenSession(session, restoreLatest = false) {
-  const version = ++authSyncVersion;
-  const newUserId = session?.user?.id || null;
-
-  if (currentUserId !== newUserId) {
-    currentUserId = newUserId;
-    currentConversationId = null;
-    conversationHistory = [];
-
-    renderConversation();
-  }
-
-  if (!newUserId) {
-    if (historyList) {
-      historyList.innerHTML = `
-        <div class="ai-history-empty">
-          Login untuk melihat riwayat.
-        </div>
-      `;
+  };
+  promptInput.addEventListener("input", () => {
+    resize();
+    notice();
+  });
+  promptInput.addEventListener("keydown", (e) => {
+    if (
+      !e.isComposing &&
+      e.key === "Enter" &&
+      !e.shiftKey &&
+      (e.ctrlKey || e.metaKey || matchMedia("(pointer:fine)").matches)
+    ) {
+      e.preventDefault();
+      if (!pending) sendMessage();
     }
-
-    if (historyStatus) {
-      historyStatus.textContent = "Belum login.";
+  });
+  window.addEventListener("resize", () => {
+    resize();
+    if (follow && !chat.hidden) atEnd();
+  });
+  window.addEventListener("xin-route", (e) => {
+    if (e.detail === "ai") {
+      resize();
+      if (follow) atEnd();
     }
-
-    return;
-  }
-
-  if (historyStatus) {
-    historyStatus.textContent = "Memuat riwayat...";
-  }
-
-  const conversations = await loadHistoryList();
-
-  if (version !== authSyncVersion) return;
-  if (currentUserId !== newUserId) return;
-
-  if (
-    restoreLatest &&
-    !currentConversationId &&
-    conversations.length > 0
-  ) {
-    await openConversation(conversations[0].id);
-
-  } else if (historyStatus) {
-    historyStatus.textContent = "Xen AI siap.";
-  }
-}
-
-// CENTRAL AUTH EVENTS — index.html owns the only Supabase auth listener.
-window.addEventListener("xin-auth-session", event => {
-  const detail = event.detail || {};
-  const session = detail.session || null;
-  const eventName = detail.event || "SESSION_UPDATED";
-  const userId = session?.user?.id || null;
-
-  if (eventName === "INITIAL_SESSION" && lastAuthEventUserId !== undefined) return;
-  if (eventName === "SIGNED_IN" && lastAuthEventUserId === userId) return;
-  if (!["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT", "TOKEN_REFRESHED", "USER_UPDATED", "SESSION_UPDATED"].includes(eventName)) return;
-
-  lastAuthEventUserId = userId;
-  window.setTimeout(() => {
-    syncXenSession(session, eventName === "INITIAL_SESSION" || eventName === "SIGNED_IN")
-      .catch(error => console.error("XEN AUTH SYNC ERROR:", error));
-  }, 0);
-});
-
-// Handle the case where the central auth controller restored the session
-// before this module registered its event listener.
-if (window.xinCurrentSession) {
-  window.setTimeout(() => {
-    syncXenSession(window.xinCurrentSession, true).catch(error => {
-      console.error("XEN INITIAL SESSION SYNC ERROR:", error);
-    });
-  }, 0);
-} else if (!xenSupabase && historyList) {
-  historyList.innerHTML = '<div class="ai-history-empty">Supabase belum terhubung.</div>';
-}
-
-// INITIAL MESSAGE
-if (chat && !chat.children.length) {
-  renderConversation();
-}
+  });
+  window.sendMessage = () => sendMessage();
+  window.clearChat = newThread;
+  window.exportChat = exportChat;
+  syncSession(window.xinCurrentSession);
+  resize();
+})();

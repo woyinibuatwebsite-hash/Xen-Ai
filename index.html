@@ -1,717 +1,1038 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#070b16">
-  <title>XEN AI + XIN TOOLS</title>
-  <meta name="description" content="Xen AI personal assistant and Xin Tools workspace.">
-  <link rel="stylesheet" href="style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <style>
-    /* AUTHENTICATION */
-    .auth-actions{display:flex;align-items:center;gap:8px;margin-left:12px}
-    .auth-actions button{padding:9px 14px;border:1px solid #55eaff66;border-radius:8px;background:#10243a;color:#55eaff;font-weight:700;cursor:pointer;font-family:inherit}
-    .auth-actions button:hover{background:#087cff;color:white}
-    #authUserEmail{color:#55eaff;font-size:12px;max-width:140px;overflow:hidden;text-overflow:ellipsis}
-    .auth-modal{display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px}
-    .auth-modal.active{display:flex}
-    .auth-box{position:relative;width:100%;max-width:400px;padding:28px;border:1px solid #55eaff66;border-radius:16px;background:#0b1526;box-shadow:0 0 35px #00bfff22}
-    .auth-box h2{color:#55eaff;font-family:Orbitron,sans-serif;font-size:22px;margin-bottom:8px}
-    .auth-box p{color:#a9b9cc;margin-bottom:20px}
-    .auth-close{position:absolute;top:12px;right:15px;border:0;background:transparent;color:white;font-size:25px;cursor:pointer}
-    .auth-box input{display:block;width:100%;padding:13px;margin:12px 0;border:1px solid #55eaff44;border-radius:8px;outline:none;background:#101f34;color:white;font-family:inherit;font-size:15px}
-    .auth-submit{width:100%;padding:13px;margin-top:10px;border:none;border-radius:8px;background:#087cff;color:white;font-weight:800;cursor:pointer;font-family:inherit}
-    .auth-switch{margin-top:18px;text-align:center;color:#a9b9cc;font-size:13px}
-    .auth-switch button{border:none;background:none;color:#55eaff;cursor:pointer;font-weight:bold}
-    #authMessage{min-height:20px;margin-top:12px;color:#55eaff;font-size:13px;overflow-wrap:anywhere}
-
-    /* XEN AI HISTORY */
-    .ai-header{position:relative}
-    .ai-header-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
-    .ai-header-actions button{padding:9px 13px;border:1px solid #55eaff55;border-radius:9px;background:#10243a;color:#55eaff;font-family:inherit;font-weight:700;cursor:pointer;transition:.2s}
-    .ai-header-actions button:hover{background:#087cff;color:white;border-color:#087cff}
-    .history-panel{display:none;background:#101d30;border:1px solid #55eaff55;padding:15px;max-height:300px;overflow-y:auto}
-    .history-panel.active{display:block}
-    .history-panel h3{color:#55eaff;margin:0 0 12px;font-size:16px}
-    .history-list{display:flex;flex-direction:column;gap:8px}
-    .history-empty{color:#9baec2;font-size:13px;padding:12px 0}
-    .history-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid #ffffff18;border-radius:8px;background:#172940;color:white;cursor:pointer}
-    .history-item:hover{border-color:#55eaff}
-    .history-item-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-    .history-item button{background:transparent;border:0;color:#55eaff;cursor:pointer}
-
-    /* RESPONSIVE */
-    @media(max-width:650px){
-      .ai-header{flex-wrap:wrap}
-      .ai-header-actions{width:100%;margin-left:0}
-      .ai-header-actions button{flex:1;font-size:11px}
-      .ai-model{display:none}
-      .auth-actions{margin:10px 0;flex-wrap:wrap}
-      #authUserEmail{max-width:100px}
-    }
-  </style>
-</head>
-
-<body>
-  <!-- BACKGROUND VIDEO -->
-  <video class="bg-video" autoplay muted loop playsinline>
-    <source src="assets/anime-bg.mp4" type="video/mp4">
-  </video>
-  <div class="overlay"></div>
-
-  <!-- BACKGROUND MUSIC -->
-  <audio id="xinMusic" preload="auto" playsinline>
-    <source src="assets/about-you.mp3" type="audio/mpeg">
-  </audio>
-
-
-
-  <!-- NAVBAR -->
-  <header class="navbar">
-    <a href="#home" class="logo">XIN<span>.</span></a>
-    <button class="menu-btn" id="menuBtn" aria-label="Buka menu">
-      <span></span><span></span><span></span>
-    </button>
-
-    <nav id="navMenu">
-      <a href="#home">HOME</a>
-      <a href="#about">ABOUT</a>
-      <a href="#games">GAMES</a>
-      <a href="#ai">XEN AI</a>
-      <a href="#xin-dashboard">DASHBOARD</a>
-<a href="#xin-community">COMMUNITY</a>
-      <a href="#xin-admin" id="xinAdminNav" hidden>ADMIN</a>
-      <a href="#xin-website-builder">WEBSITE BUILDER</a>
-      <a href="#xin-code-studio">CODE STUDIO</a>
-      <a href="#xin-image-studio">IMAGE STUDIO</a>
-      <a href="#xin-video-studio">VIDEO STUDIO</a>
-      <a href="#xin-tools-launch">XIN TOOLS</a>
-    </nav>
-
-    <div class="auth-actions">
-      <button id="xinNotifyButton" class="xin-notify-button" type="button" aria-label="Open notifications">♢<span id="xinNotifyBadge" hidden>0</span></button>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#0a0c14" />
+    <title>Xen AI · Ruang kreatif Xin</title>
+    <meta
+      name="description"
+      content="Ngobrol dengan Xen AI, tulis kode, buat website, gambar, dan video di ruang kreatif Xin."
+    />
+    <link rel="icon" href="assets/xen.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href="assets/horizon-mobile.webp" media="(max-width:660px)" />
+    <link rel="preload" as="image" href="assets/horizon.webp" media="(min-width:661px)" />
+    <link rel="preload" as="font" type="font/woff2" href="assets/dm-sans.woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="workspace.css" />
+  </head>
+  <body data-route="ai">
+    <video class="bg-video" muted playsinline loop preload="none" data-src="assets/anime-bg.mp4"></video>
+    <audio id="xinMusic" preload="none" playsinline></audio>
+    <a class="skip-nav" href="#prompt">Ke kolom chat</a>
+    <button type="button" id="scrim" tabindex="-1" aria-label="Tutup menu" hidden></button>
+    <aside id="sidebar" aria-label="Menu utama">
+      <div class="identity">
+        <a href="#ai" class="x-brand"><img src="assets/xen.svg" alt="" width="35" height="35" />Xen AI</a
+        ><button id="collapseRail" title="Tutup menu" aria-label="Tutup menu" class="icbtn">
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#panel-left" /></svg>
+        </button>
+      </div>
+      <button id="newConversation" class="new-chat">
+        <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#plus" /></svg> Chat baru
+        <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#square-pen" /></svg>
+      </button>
+      <nav id="navMenu">
+        <a href="#ai"
+          ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#message-square-text" /></svg
+          ><span>Obrolan</span></a
+        >
+        <button id="historyToggle">
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#history" /></svg><span>Riwayat</span
+          ><kbd>Ctrl K</kbd>
+        </button>
+        <h3>Studio</h3>
+        <a href="#xin-code-studio" class="studio-link"
+          ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#code-xml" /></svg
+          ><span>Code Studio</span></a
+        ><a href="#xin-website-builder" class="studio-link"
+          ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#panels-top-left" /></svg
+          ><span>Web Builder</span></a
+        ><a href="#xin-image-studio" class="studio-link"
+          ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#image" /></svg
+          ><span>Image Studio</span></a
+        ><a href="#xin-video-studio" class="studio-link"
+          ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#clapperboard" /></svg
+          ><span>Video Studio</span></a
+        >
+        <h3>Jelajahi</h3>
+        <button id="openXinTools">
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#blocks" /></svg><span>Xin Tools</span
+          ><small id="toolCount"></small>
+        </button>
+        <a href="#translator"
+          ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#languages" /></svg
+          ><span>Penerjemah</span></a
+        >
+        <a href="#calculator"
+          ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#calculator" /></svg
+          ><span>Kalkulator</span></a
+        >
+        <a href="#xin-community"
+          ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#users-round" /></svg
+          ><span>Komunitas</span></a
+        >
+        <a href="#xin-dashboard"
+          ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#layout-dashboard" /></svg
+          ><span>Dashboard</span></a
+        >
+        <a href="#xin-admin" id="xinAdminNav" hidden
+          ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#shield-check" /></svg
+          ><span>Admin</span></a
+        >
+      </nav>
+      <div class="rail-footer">
+        <a href="#home"
+          ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#circle-user-round" /></svg
+          ><span>Tentang Xin</span
+          ><span class="rail-end"
+            ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg></span
+        ></a>
+        <button type="button" id="xinThemeOpen" aria-haspopup="dialog" aria-controls="xinThemePanel">
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#settings-2" /></svg
+          ><span>Pengaturan</span>
+        </button>
+      </div>
+    </aside>
+    <header class="x-top">
+      <div class="bar-start">
+        <button id="menuBtn" class="icbtn" aria-controls="sidebar" aria-label="Buka menu">
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#panel-left" /></svg></button
+        ><a href="#ai" class="x-brand"><img src="assets/xen.svg" alt="" width="35" height="35" />Xen AI</a
+        ><span id="routeName"></span>
+      </div>
+      <div class="bar-end">
+        <button id="quickNew" class="icbtn" aria-label="Chat baru" title="Chat baru" hidden>
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#square-pen" /></svg>
+        </button>
+        <button id="musicPanelOpen" title="Musik" aria-label="Musik" aria-expanded="false" data-pop="musicPanel">
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#audio-lines" /></svg><span>Musik</span>
+        </button>
+        <button id="xinNotifyButton" class="icbtn" type="button" title="Notifikasi" aria-label="Notifikasi">
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#bell" /></svg
+          ><span id="xinNotifyBadge" hidden>0</span>
+        </button>
+        <i class="divider"></i>
+        <button id="authLoginBtn">
+          Masuk <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#log-in" /></svg>
+        </button>
+        <button id="accountOpen" aria-label="Akun saya" data-pop="accountPanel" hidden>
+          <span id="accountInitial">X</span
+          ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#chevron-down" /></svg>
+        </button>
+      </div>
+    </header>
+    <div class="pop pinned" id="accountPanel" hidden>
       <span id="authUserEmail" hidden></span>
-      <button id="authLoginBtn" type="button">LOGIN</button>
-      <button id="authLogoutBtn" type="button" hidden>LOGOUT</button>
-
+      <a href="#xin-dashboard"
+        ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#layout-dashboard" /></svg>Dashboard</a
+      >
+      <button id="authLogoutBtn" hidden>
+        <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#log-out" /></svg>Keluar
+      </button>
     </div>
-  </header>
-
-  <section class="xin-top-music" aria-label="XIN music player">
-    <div class="xin-top-music-info">
-      <span class="xin-top-music-label">♫ XIN MUSIC</span>
-      <strong id="xinMusicTitle">About You</strong>
-      <small id="xinMusicArtist">THE 1975</small>
-    </div>
-    <select id="musicTrackSelect" aria-label="Pilih lagu">
-      <option value="0">EEEA — DIA</option>
-      <option value="1">ABOUT YOU — THE 1975</option>
-      <option value="2">DOA — KB31</option>
-      <option value="3">AMNESIA — AL GHAZALI</option>
-      <option value="4">WISH YOU WERE HERE — NECK DEEP</option>
-      <option value="5">DECEMBER — NECK DEEP</option>
-      <option value="6">SADRAH — FOR REVENGE</option>
-      <option value="7">THE ONE THAT GOT AWAY — KATY PERRY</option>
-      <option value="8">THAT SHOULD BE ME — JUSTIN BIEBER</option>
-      <option value="9">HOPE — XXXTENTACION</option>
-    </select>
-    <button id="musicToggle" type="button" aria-label="Play music">▶ PLAY</button>
-    <button id="musicStop" type="button" aria-label="Stop music">■</button>
-  </section>
-  <div id="xinYoutubePlayerWrap" class="xin-youtube-player-wrap" hidden>
-    <div id="xinYoutubePlayer"></div>
-  </div>
-
-  <aside class="xin-notify-panel" id="xinNotifyPanel" aria-label="Notification center">
-    <div class="xin-notify-head"><div><span class="section-label">// ACTIVITY</span><h3>NOTIFICATIONS</h3></div><button id="xinClearNotices" type="button">CLEAR</button></div>
-    <div id="xinNotifyList" class="xin-notify-list"></div>
-  </aside>
-
-  <!-- AUTH MODAL -->
-  <div class="auth-modal" id="authModal">
-    <div class="auth-box">
-      <button class="auth-close" id="authClose" type="button">×</button>
-      <h2 id="authTitle">WELCOME BACK</h2>
-      <p id="authSubtitle">Login to your Xin account.</p>
-
-      <form id="authForm">
-        <input type="email" id="authEmail" placeholder="Email address" autocomplete="email" required>
-        <input type="password" id="authPassword" placeholder="Password" autocomplete="current-password" minlength="6" required>
-        <button class="auth-submit" id="authSubmit" type="submit">LOGIN</button>
-      </form>
-
-      <div class="auth-switch">
-        <span id="authSwitchText">Don't have an account?</span>
-        <button id="authSwitchBtn" type="button">REGISTER</button>
+    <div id="musicPanel" class="pop pinned" hidden>
+      <div class="song-title">
+        <div class="cover">
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#audio-lines" /></svg>
+        </div>
+        <div><strong id="xinMusicTitle">EEEA</strong><small id="xinMusicArtist">DIA</small></div>
+        <button class="icbtn" data-closepop aria-label="Tutup musik">
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#x" /></svg>
+        </button>
       </div>
-      <div id="authMessage" role="status" aria-live="polite"></div>
-    </div>
-  </div>
+      <select id="musicTrackSelect" aria-label="Pilih lagu">
+        <option value="0">EEEA — DIA</option>
+        <option value="1">ABOUT YOU — THE 1975</option>
+        <option value="2">DOA — KB31</option>
+        <option value="3">AMNESIA — AL GHAZALI</option>
+        <option value="4">WISH YOU WERE HERE — NECK DEEP</option>
+        <option value="5">DECEMBER — NECK DEEP</option>
+        <option value="6">SADRAH — FOR REVENGE</option>
+        <option value="7">THE ONE THAT GOT AWAY — KATY PERRY</option>
+        <option value="8">THAT SHOULD BE ME — JUSTIN BIEBER</option>
+        <option value="9">HOPE — XXXTENTACION</option>
+      </select>
 
-  <!-- HOME -->
-  <main id="home" class="hero">
-    <div class="hero-content">
-      <div class="status"><span class="dot"></span>PERSONAL PORTFOLIO</div>
-      <p class="hello">HELLO, I'M</p>
-      <h1>XIN<span class="outline">.</span></h1>
-      <h2>WELCOME TO MY PORTFOLIO.</h2>
-      <p class="description">Satu ruang digital untuk ngobrol dengan Xen AI, menjelajahi tools praktis, dan mengenal project Xin.</p>
-      <div class="hero-buttons">
-        <a href="#ai" class="btn primary">OPEN XEN AI ↗</a>
-        <a href="#xin-tools-launch" class="btn secondary">EXPLORE XIN TOOLS</a>
+      <div class="song-row time-row">
+        <span id="xinMusicCurrent">0:00</span
+        ><input type="range" id="xinMusicSeek" value="0" min="0" max="1000" aria-label="Posisi lagu" /><span
+          id="xinMusicDuration"
+          >0:00</span
+        >
+      </div>
+      <div class="song-row">
+        <button id="xinMusicPrev" aria-label="Lagu sebelumnya">
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#skip-back" /></svg></button
+        ><button id="xinMusicPlay" aria-label="Putar musik">▶</button
+        ><button id="xinMusicNext" aria-label="Lagu berikutnya">
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#skip-forward" /></svg></button
+        ><button id="musicStop" aria-label="Hentikan musik">
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#square" /></svg>
+        </button>
+        <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#volume-2" /></svg
+        ><input id="xinMusicVolume" type="range" min="0" max="100" value="50" aria-label="Volume" />
+      </div>
+      <div id="xinYoutubePlayerWrap" hidden><div id="xinYoutubePlayer"></div></div>
+      <small id="musicStatus" role="status"></small>
+    </div>
+    <aside class="xin-notify-panel" id="xinNotifyPanel" aria-label="Notification center">
+      <div class="xin-notify-head">
+        <div>
+          <span class="section-label">// ACTIVITY</span>
+          <h3>Notifikasi</h3>
+        </div>
+        <button id="xinClearNotices" type="button">Bersihkan</button>
+      </div>
+      <div id="xinNotifyList" class="xin-notify-list"></div>
+    </aside>
+
+    <div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <div class="auth-box">
+        <img src="assets/xen.svg" width="44" height="44" alt="" />
+        <button class="auth-close" id="authClose" aria-label="Tutup" type="button">×</button>
+        <h2 id="authTitle">Selamat datang</h2>
+        <p id="authSubtitle">Masuk untuk mengirim pesan dan membuka riwayat.</p>
+
+        <form id="authForm">
+          <input
+            type="email"
+            id="authEmail"
+            placeholder="Email"
+            aria-label="Email"
+            autocomplete="email"
+            required
+          />
+          <input
+            type="password"
+            id="authPassword"
+            placeholder="Kata sandi"
+            aria-label="Kata sandi"
+            autocomplete="current-password"
+            minlength="6"
+            required
+          />
+          <button class="auth-submit" id="authSubmit" type="submit">Masuk</button>
+        </form>
+
+        <div class="auth-switch">
+          <span id="authSwitchText">Belum punya akun?</span>
+          <button id="authSwitchBtn" type="button">Daftar</button>
+        </div>
+        <div id="authMessage" role="status" aria-live="polite"></div>
       </div>
     </div>
-  </main>
 
-  <!-- ABOUT -->
-  <section id="about" class="section">
-    <div class="section-label">// GET TO KNOW ME</div>
-    <h2>ABOUT <span>ME.</span></h2>
-    <div class="about-card">
-      <div class="about-icon">X.</div>
-      <div>
-        <h3>HELLO, I'M XIN</h3>
-        <p>Saya adalah seseorang yang tertarik dengan dunia teknologi, game, dan hal-hal kreatif. Website ini merupakan tempat sederhana untuk memperkenalkan diri saya.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- XIN DASHBOARD -->
-  <section class="section xin-dashboard-section" id="xin-dashboard">
-    <div class="section-label">// PERSONAL CONTROL CENTER</div>
-    <h2>XIN <span>DASHBOARD.</span></h2>
-    <p class="xin-section-intro">Your personal space, live at a glance.</p>
-    <div class="xin-dashboard-grid">
-      <article class="xin-dash-card xin-clock-card"><span class="xin-card-label">LOCAL TIME</span><strong id="xinClock">--:--:--</strong><p id="xinDate">Memuat tanggal...</p></article>
-      <article class="xin-dash-card xin-weather-card"><div class="xin-weather-top"><span class="xin-card-label">WEATHER</span><button id="xinWeatherRefresh" type="button" aria-label="Refresh weather">↻</button></div><strong id="xinWeatherTemp">--°C</strong><p id="xinWeatherPlace">Mencari lokasi...</p><small id="xinWeatherDesc">Memuat cuaca terkini...</small></article>
-      <article class="xin-dash-card xin-status-card"><span class="xin-card-label">SYSTEM STATUS</span><strong><i></i> ALL SYSTEMS READY</strong><p>Xen AI · Xin Tools · Supabase</p></article>
-    </div>
-  </section>
-  
-
-  <!-- XIN COMMUNITY -->
-  <section class="section xin-community-section" id="xin-community">
-    <div class="section-label">// CONNECT WITH EVERYONE</div><h2>XIN <span>COMMUNITY.</span></h2><p class="xin-section-intro">A global live chat room for Xin users.</p>
-    <div class="xin-community-card">
-      <div class="xin-community-top"><div><strong>GLOBAL ROOM</strong><small id="xinCommunityStatus">Connecting...</small></div><span class="xin-live-pill">● LIVE</span></div>
-      <div id="xinCommunityMessages" class="xin-community-messages" aria-live="polite"><p class="xin-empty">Menghubungkan ke room...</p></div>
-      <form id="xinCommunityForm" class="xin-community-form"><input id="xinCommunityInput" maxlength="500" autocomplete="off" placeholder="Tulis pesan ke komunitas..." aria-label="Community message"><button id="xinCommunitySend" type="submit">SEND ↗</button></form>
-      <p id="xinCommunityLoginHint" class="xin-community-hint">Login diperlukan untuk chat.</p>
-    </div>
-  </section>
-
-
-  <!-- XIN ADMIN PANEL -->
-  <section class="section xin-admin-section" id="xin-admin" hidden>
-    <div class="section-label">// XIN CONTROL CENTER</div>
-    <h2>XIN <span>ADMIN COMMAND.</span></h2>
-    <p class="xin-section-intro">Pusat kontrol pengguna, moderasi, dan manajemen akses Xen-Ai.</p>
-    <div class="xin-admin-card">
-      <div class="xin-admin-heading">
-        <div><strong id="xinAdminRoleBadge">ADMIN ACCESS</strong><small id="xinAdminRoleNote">Memverifikasi hak akses...</small></div>
-        <button id="xinAdminRefresh" type="button">↻ REFRESH DATA</button>
-      </div>
-
-      <div class="xin-admin-stats">
-        <article><small>TOTAL USERS</small><strong id="xinAdminStatUsers">0</strong></article>
-        <article><small>ADMIN</small><strong id="xinAdminStatAdmins">0</strong></article>
-        <article><small>AKUN DIBATASI</small><strong id="xinAdminStatBanned">0</strong></article>
-        <article><small>EMAIL VERIFIED</small><strong id="xinAdminStatVerified">0</strong></article>
-        <article><small>EMAIL UNVERIFIED</small><strong id="xinAdminStatUnverified">0</strong></article>
-      </div>
-
-      <div id="xinAdminControls" hidden>
-        <form id="xinAdminForm" class="xin-admin-form">
-          <label for="xinAdminEmail">SUPER ADMIN · PROMOTE USER BY EMAIL</label>
-          <div class="xin-admin-input-row">
-            <input id="xinAdminEmail" type="email" placeholder="user@example.com" autocomplete="off" required>
-            <button id="xinAdminSubmit" type="submit">MAKE ADMIN ↗</button>
+    <main id="ai" data-page="ai" class="is-current" aria-label="Xen AI">
+      <div class="landing-art" aria-hidden="true"></div>
+      <div class="chat-shell">
+        <div id="welcome" class="opening">
+          <h1>
+            Halo, aku <em>Xen</em
+            ><svg class="bling" aria-hidden="true" viewBox="0 0 40 42">
+              <path d="M16 7Q17 21 31 23Q17 25 16 40Q14 25 1 23Q14 21 16 7" fill="#c5baff" />
+              <path d="M31 0Q32 8 40 9Q32 10 31 18Q30 10 22 9Q30 8 31 0" fill="#fff" />
+            </svg>
+          </h1>
+          <p>Mau bikin apa hari ini?</p>
+        </div>
+        <div id="threadTop" hidden>
+          <span id="threadTitle">Chat baru</span>
+          <div class="history-note" role="status"></div>
+          <button id="exportChat" class="icbtn" title="Unduh percakapan" aria-label="Unduh percakapan">
+            <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#download" /></svg>
+          </button>
+        </div>
+        <div id="chat" role="log" aria-label="Percakapan" hidden></div>
+        <div class="compose-wrap">
+          <button id="toLatest" class="icbtn" title="Ke pesan terbaru" aria-label="Ke pesan terbaru" hidden>
+            <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-down" /></svg>
+          </button>
+          <form id="compose">
+            <div id="xenAttachmentPreview" aria-live="polite"></div>
+            <textarea
+              rows="2"
+              id="prompt"
+              maxlength="4000"
+              aria-label="Pesan untuk Xen"
+              placeholder="Tanya apa saja ke Xen..."
+              autocomplete="off"
+              dir="auto"
+            ></textarea>
+            <div class="compose-bar">
+              <button
+                type="button"
+                id="xenAttachButton"
+                class="icbtn"
+                title="Lampirkan file"
+                aria-label="Lampirkan file"
+              >
+                <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#plus" /></svg>
+              </button>
+              <input id="xenAttachmentInput" type="file" multiple hidden />
+              <div class="mode-box">
+                <button
+                  id="modeBtn"
+                  type="button"
+                  data-pop="modePanel"
+                  aria-label="Gaya jawaban"
+                  aria-expanded="false"
+                >
+                  <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#sparkles" /></svg
+                  ><span id="modeName">Santai</span
+                  ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#chevron-down" /></svg>
+                </button>
+                <div class="pop" id="modePanel" hidden>
+                  <h4>Gaya jawaban</h4>
+                  <button type="button" data-personality="casual">
+                    <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#coffee" /></svg
+                    ><span>Santai<small>Ringan dan akrab</small></span
+                    ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#check" /></svg>
+                  </button>
+                  <button type="button" data-personality="professional">
+                    <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#briefcase-business" /></svg
+                    ><span>Profesional<small>Rapi dan terstruktur</small></span
+                    ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#check" /></svg>
+                  </button>
+                  <a href="#language"
+                    ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#languages" /></svg
+                    ><span>Bahasa jawaban<small id="modeLanguage">Indonesian</small></span
+                    ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#chevron-right" /></svg
+                  ></a>
+                </div>
+              </div>
+              <span id="charCount" hidden></span>
+              <button type="button" class="icbtn" id="speak" aria-label="Dikte suara" title="Dikte suara">
+                <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#mic" /></svg>
+              </button>
+              <button id="send" type="submit" aria-label="Kirim pesan" title="Kirim pesan">
+                <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-up" /></svg
+                ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#square" /></svg>
+              </button>
+            </div>
+          </form>
+          <div id="requestInfo" role="status" hidden></div>
+        </div>
+        <div id="starters">
+          <div id="ideas">
+            <button type="button" data-template="Beri aku 5 ide kreatif tentang ">
+              <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#lightbulb" /></svg>Cari ide</button
+            ><button type="button" data-template="Bantu aku bikin kode untuk ">
+              <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#code-xml" /></svg>Tulis kode</button
+            ><button type="button" data-template="Ringkas teks berikut jadi 3 poin utama.\n\n">
+              <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#text-align-start" /></svg
+              >Ringkas</button
+            ><button type="button" data-template="Jelaskan dengan contoh sederhana tentang ">
+              <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#graduation-cap" /></svg>Belajar
+            </button>
           </div>
-          <p>Hanya SUPER ADMIN yang bisa mengubah role akun.</p>
+          <div class="studio-heading">
+            <h2>Studio kreatif</h2>
+            <button id="moreTools">
+              <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#layout-grid" /></svg>Semua tools
+              <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg>
+            </button>
+          </div>
+          <div class="studio-tiles">
+            <a class="studio-tile" href="#xin-code-studio"
+              ><div class="tile-art"></div>
+              <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg
+              ><strong>Code Studio</strong><span>Tulis & uji kode</span></a
+            ><a class="studio-tile" href="#xin-website-builder"
+              ><div class="tile-art"></div>
+              <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg
+              ><strong>Web Builder</strong><span>Rancang website</span></a
+            ><a class="studio-tile" href="#xin-image-studio"
+              ><div class="tile-art"></div>
+              <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg
+              ><strong>Image Studio</strong><span>Buat gambar</span></a
+            ><a class="studio-tile" href="#xin-video-studio"
+              ><div class="tile-art"></div>
+              <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg
+              ><strong>Video Studio</strong><span>Buat video</span></a
+            >
+          </div>
+        </div>
+        <p class="fine-print">Xen bisa keliru. Periksa kembali informasi penting.</p>
+      </div>
+    </main>
+    <dialog id="historyPanel" aria-labelledby="historyTitle">
+      <div class="panel-heading">
+        <h2 id="historyTitle">Riwayat obrolan</h2>
+        <button class="icbtn" data-closehist aria-label="Tutup riwayat">
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#x" /></svg>
+        </button>
+      </div>
+      <label class="finder"
+        ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#search" /></svg
+        ><input type="search" id="findHistory" placeholder="Cari judul obrolan..." aria-label="Cari riwayat"
+      /></label>
+      <div id="historyList"></div>
+      <div id="historyHint" role="status"></div>
+    </dialog>
+    <div id="toast" hidden role="status"></div>
+    <div data-page="home" id="portfolio">
+      <main id="home" class="hero">
+        <div class="hero-content">
+          <div class="status"><span class="dot"></span>PERSONAL PORTFOLIO</div>
+          <p class="hello">HELLO, I'M</p>
+          <h1>XIN<span class="outline">.</span></h1>
+          <h2>Selamat datang di portofolio saya.</h2>
+          <p class="description">
+            Saya bikin Xen AI dan Xin Tools untuk teman-teman yang suka ngoding, main game, dan bereksperimen
+            dengan teknologi.
+          </p>
+          <div class="hero-buttons">
+            <a href="#ai" class="btn primary">Buka Xen AI ↗</a>
+            <a href="#xin-tools-launch" class="btn secondary">Xin Tools</a>
+          </div>
+        </div>
+      </main>
+      <section id="about" class="section">
+        <div class="section-label">TENTANG SAYA</div>
+        <h2>Tentang <span>Xin</span></h2>
+        <div class="about-card">
+          <img src="assets/xen.svg" width="60" height="60" alt="" />
+          <div>
+            <h3>Hai, saya Xin.</h3>
+            <p>
+              Di sini saya menggabungkan hal-hal yang saya suka, dari ngoding dan desain sampai game. Kamu bisa
+              ngobrol dengan Xen, coba potongan kode, atau bikin website sendiri.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="games" class="section">
+        <div class="section-label">GAME FAVORIT</div>
+        <h2>Pilihan <span>saya</span></h2>
+        <div class="game-grid">
+          <div class="game-card ml">
+            <div class="game-number">01 / GAME</div>
+            <div class="game-icon">⚔</div>
+            <h3>MOBILE LEGENDS</h3>
+            <p>MOBA · 5V5</p>
+          </div>
+          <div class="game-card valo">
+            <div class="game-number">02 / GAME</div>
+            <div class="game-icon">◈</div>
+            <h3>VALORANT</h3>
+            <p>TACTICAL FPS</p>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <h3>XIN<span>.</span></h3>
+        <p>PERSONAL PORTFOLIO © 2026</p>
+        <p>XEN AI + XIN TOOLS</p>
+      </footer>
+    </div>
+    <section data-page="xin-dashboard" class="section xin-dashboard-section" id="xin-dashboard">
+      <div class="section-label">AKUN</div>
+      <h2>Dashboard <span>Xin</span></h2>
+      <p class="xin-section-intro">Waktu lokal, cuaca, dan status koneksi perangkat.</p>
+      <div class="xin-dashboard-grid">
+        <article class="xin-dash-card xin-clock-card">
+          <span class="xin-card-label">WAKTU LOKAL</span><strong id="xinClock">--:--:--</strong>
+          <p id="xinDate">Memuat tanggal...</p>
+        </article>
+        <article class="xin-dash-card xin-weather-card">
+          <div class="xin-weather-top">
+            <span class="xin-card-label">CUACA</span
+            ><button
+              id="xinWeatherRefresh"
+              type="button"
+              title="Cuaca di lokasi saya"
+              aria-label="Gunakan lokasi perangkat untuk cuaca"
+            >
+              ↻
+            </button>
+          </div>
+          <strong id="xinWeatherTemp">--°C</strong>
+          <p id="xinWeatherPlace">Denpasar, Bali</p>
+          <small id="xinWeatherDesc">Memuat cuaca terkini...</small>
+        </article>
+        <article class="xin-dash-card xin-status-card">
+          <span class="xin-card-label">KONEKSI</span
+          ><strong><i></i> <span id="networkStatus">Menunggu jaringan</span></strong>
+          <p><span id="connectionHint">Status perangkat</span></p>
+        </article>
+      </div>
+      <div class="profile-card">
+        <div class="profile-summary">
+          <span id="xinProfileAvatar"></span>
+          <div>
+            <strong id="xinProfileDisplayName"></strong>
+            <p id="xinProfileEmail"></p>
+            <p id="xinProfileDisplayBio"></p>
+          </div>
+        </div>
+        <form id="xinProfileForm" hidden>
+          <label>Nama tampilan<input id="xinProfileName" maxlength="32" required /></label
+          ><label>Bio<input id="xinProfileBio" maxlength="160" /></label
+          ><label>Foto profil (URL HTTPS)<input type="url" id="xinProfileAvatarUrl" maxlength="500" /></label
+          ><button id="xinProfileSave">Simpan profil</button
+          ><button id="xinProfileReset" type="button">Batal</button>
+          <p id="xinProfileStatus" role="status"></p>
         </form>
       </div>
-
-      <div class="xin-admin-users-head">
-        <div><strong>USER MANAGEMENT</strong><small>Kelola akses akun dan pantau status pengguna.</small></div>
-      </div>
-      <div class="xin-admin-toolbar">
-        <input id="xinAdminSearch" type="search" placeholder="Cari email, nama, atau ID akun..." autocomplete="off">
-        <select id="xinAdminFilter" aria-label="Filter pengguna">
-          <option value="all">Semua akun</option>
-          <option value="USER">User</option>
-          <option value="ADMIN">Admin</option>
-          <option value="SUPER ADMIN">Super Admin</option>
-          <option value="banned">Akun dibatasi</option>
-          <option value="verified">Email terverifikasi</option>
-          <option value="unverified">Email belum verifikasi</option>
-        </select>
-      </div>
-      <div id="xinAdminList" class="xin-admin-users"><p class="xin-admin-empty">Memuat daftar pengguna...</p></div>
-      <p id="xinAdminStatus" class="xin-admin-status" role="status" aria-live="polite">Memeriksa akses...</p>
-    </div>
-  </section>
-
-  <!-- XEN AI IMAGE STUDIO -->
-  <section class="section xin-image-section" id="xin-image-studio">
-    <div class="section-label">// GENERATIVE IMAGE WORKSPACE</div>
-    <h2>XEN <span>IMAGE STUDIO.</span></h2>
-    <p class="xin-section-intro">Ubah ide jadi gambar dengan Gemini Image.</p>
-    <div class="xin-image-card">
-      <div class="xin-image-top"><div><strong>✦ XEN IMAGE GENERATOR</strong><small>TEXT TO IMAGE · IMAGE EDITING</small></div><span class="xin-image-model">GEMINI IMAGE</span></div>
-      <form id="xinImageForm" class="xin-image-form">
-        <label for="xinImagePrompt">DESCRIBE YOUR IMAGE</label>
-        <textarea id="xinImagePrompt" maxlength="1800" rows="4" placeholder="Contoh: kota cyberpunk saat hujan, lampu neon merah dan biru, cinematic, highly detailed..." required></textarea>
-        <div class="xin-image-options">
-          <label>ASPECT RATIO
-            <select id="xinImageRatio"><option value="1:1">Square · 1:1</option><option value="16:9">Landscape · 16:9</option><option value="9:16">Portrait · 9:16</option><option value="4:5">Portrait · 4:5</option><option value="3:2">Photo · 3:2</option></select>
-          </label>
-          <label>STYLE
-            <select id="xinImageStyle"><option value="Photorealistic">Photorealistic</option><option value="Anime illustration">Anime</option><option value="3D render">3D Render</option><option value="Digital painting">Digital Painting</option><option value="Pixel art">Pixel Art</option><option value="Cinematic concept art">Cinematic</option><option value="Minimalist graphic design">Minimalist</option></select>
-          </label>
+    </section>
+    <section data-page="xin-community" class="section xin-community-section" id="xin-community">
+      <div class="section-label">RUANG PUBLIK</div>
+      <h2>Komunitas <span>Xin</span></h2>
+      <p class="xin-section-intro">Ngobrol langsung di ruang publik bersama pengguna Xin.</p>
+      <div class="xin-community-card">
+        <div class="xin-community-top">
+          <div><strong>GLOBAL ROOM</strong><small id="xinCommunityStatus">Menghubungkan…</small></div>
         </div>
-        <label for="xinImageReference">REFERENCE IMAGE (OPTIONAL)</label>
-        <input id="xinImageReference" type="file" accept="image/png,image/jpeg,image/webp">
-        <p class="xin-image-hint">Upload gambar untuk meminta edit atau variasi. Maksimal 5 MB.</p>
-        <button id="xinImageGenerate" type="submit">✦ GENERATE IMAGE</button>
-      </form>
-      <div id="xinImageStatus" class="xin-image-status" role="status" aria-live="polite">Login diperlukan untuk membuat gambar.</div>
-      <div id="xinImageResult" class="xin-image-result" hidden>
-        <img id="xinImagePreview" alt="Generated image preview">
-        <div class="xin-image-result-actions"><a id="xinImageDownload" download="xen-ai-image.png">↓ DOWNLOAD IMAGE</a><button id="xinImageClear" type="button">CLEAR</button></div>
+        <div id="xinCommunityMessages" class="xin-community-messages" aria-live="polite"></div>
+        <form id="xinCommunityForm" class="xin-community-form">
+          <input
+            id="xinCommunityInput"
+            maxlength="500"
+            autocomplete="off"
+            placeholder="Tulis pesan ke komunitas..."
+            aria-label="Community message"
+          /><button id="xinCommunitySend" type="submit">Kirim</button>
+        </form>
+        <p id="xinCommunityLoginHint" class="xin-community-hint">Login diperlukan untuk chat.</p>
       </div>
-    </div>
-  </section>
-
-  <!-- XEN AI VIDEO STUDIO -->
-  <section class="section xin-video-section" id="xin-video-studio">
-    <div class="section-label">// GENERATIVE VIDEO WORKSPACE</div>
-    <h2>XEN <span>VIDEO STUDIO.</span></h2>
-    <p class="xin-section-intro">Ubah prompt atau gambar referensi menjadi video animasi MP4.</p>
-    <div class="xin-video-card">
-      <div class="xin-video-top"><div><strong>▶ XEN VIDEO GENERATOR</strong><small>TEXT TO VIDEO · IMAGE TO VIDEO</small></div><span class="xin-video-model-tag">POLLINATIONS VIDEO</span></div>
-      <form id="xinVideoForm" class="xin-video-form">
-        <label for="xinVideoPrompt">DESCRIBE YOUR VIDEO</label>
-        <textarea id="xinVideoPrompt" maxlength="1400" rows="4" placeholder="Contoh: karakter anime berambut putih berjalan di kota cyberpunk saat hujan, kamera bergerak perlahan, cinematic..." required></textarea>
-        <div class="xin-video-options">
-          <label>MODEL
-            <select id="xinVideoModel">
-              <option value="bytedance/seedance-2.0">Seedance 2.0</option>
-              <option value="bytedance/seedance-2.0-fast">Seedance 2.0 Fast</option>
-              <option value="alibaba/wan-2.2-fast">Wan 2.2 Fast</option>
-              <option value="google/veo-3.1-fast">Veo 3.1 Fast</option>
-              <option value="x-ai/grok-imagine-video">Grok Imagine Video</option>
-            </select>
-          </label>
-          <label>DURATION
-            <select id="xinVideoDuration"><option value="5">5 seconds</option><option value="4">4 seconds</option><option value="6">6 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select>
-          </label>
-          <label>ASPECT RATIO
-            <select id="xinVideoRatio"><option value="16:9">Landscape · 16:9</option><option value="9:16">Portrait · 9:16</option><option value="1:1">Square · 1:1</option></select>
-          </label>
-        </div>
-        <label for="xinVideoImageUrl">REFERENCE IMAGE URL (OPTIONAL)</label>
-        <input id="xinVideoImageUrl" type="url" maxlength="1500" placeholder="https://example.com/image.jpg">
-        <p class="xin-video-hint">Masukkan URL gambar publik HTTPS untuk image-to-video. Tanpa URL, generator memakai text-to-video.</p>
-        <button id="xinVideoGenerate" type="submit">▶ GENERATE VIDEO</button>
-      </form>
-      <div id="xinVideoStatus" class="xin-video-status" role="status" aria-live="polite">Login diperlukan untuk membuat video.</div>
-      <div id="xinVideoResult" class="xin-video-result" hidden>
-        <video id="xinVideoPreview" controls playsinline preload="metadata"></video>
-        <div class="xin-video-result-actions"><a id="xinVideoDownload" download="xen-ai-video.mp4">↓ DOWNLOAD MP4</a><button id="xinVideoClear" type="button">CLEAR</button></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- GAMES -->
-  <section id="games" class="section">
-    <div class="section-label">// MY FAVORITE GAMES</div>
-    <h2>MY <span>GAMES.</span></h2>
-    <div class="game-grid">
-      <div class="game-card ml">
-        <div class="game-number">01 / GAME</div>
-        <div class="game-icon">⚔</div>
-        <h3>MOBILE LEGENDS</h3>
-        <p>MOBA · 5V5</p>
-      </div>
-      <div class="game-card valo">
-        <div class="game-number">02 / GAME</div>
-        <div class="game-icon">◈</div>
-        <h3>VALORANT</h3>
-        <p>TACTICAL FPS</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- XEN AI -->
-  <section id="ai" class="section ai-section">
-    <div class="section-label">// ARTIFICIAL INTELLIGENCE</div>
-    <h2>CHAT WITH <span>XEN AI.</span></h2>
-    <p class="ai-description">Your personal AI assistant. Ask anything, anytime.</p>
-
-    <div class="ai-container">
-      <div class="ai-header">
-        <div class="ai-avatar">X</div>
-        <div class="ai-info">
-          <h3>Xen AI</h3>
-          <p><span class="online-dot"></span>AI Assistant</p>
+    </section>
+    <section data-page="xin-admin" class="section xin-admin-section" id="xin-admin" hidden>
+      <div class="section-label">// XIN CONTROL CENTER</div>
+      <h2>XIN <span>ADMIN COMMAND.</span></h2>
+      <p class="xin-section-intro">Pusat kontrol pengguna, moderasi, dan manajemen akses Xen-Ai.</p>
+      <div class="xin-admin-card">
+        <div class="xin-admin-heading">
+          <div>
+            <strong id="xinAdminRoleBadge">ADMIN ACCESS</strong
+            ><small id="xinAdminRoleNote">Memverifikasi hak akses...</small>
+          </div>
+          <button id="xinAdminRefresh" type="button">↻ REFRESH DATA</button>
         </div>
 
-        <div class="ai-header-actions">
-          <button id="historyToggle" type="button">☰ Riwayat</button>
-          <button id="newConversation" type="button">+ Chat Baru</button>
+        <div class="xin-admin-stats">
+          <article><small>TOTAL USERS</small><strong id="xinAdminStatUsers">0</strong></article>
+          <article><small>ADMIN</small><strong id="xinAdminStatAdmins">0</strong></article>
+          <article><small>AKUN DIBATASI</small><strong id="xinAdminStatBanned">0</strong></article>
+          <article><small>EMAIL VERIFIED</small><strong id="xinAdminStatVerified">0</strong></article>
+          <article><small>EMAIL UNVERIFIED</small><strong id="xinAdminStatUnverified">0</strong></article>
         </div>
-        <div class="ai-model">AI ASSISTANT</div>
-      </div>
 
-      <div class="xin-personality" role="group" aria-label="Pilih kepribadian Xen">
-        <div class="xin-personality-heading"><strong>XIN PERSONALITY SWITCH</strong><span id="xinPersonalityHint">Santai · Natural & ramah</span></div>
-        <div class="xin-personality-options">
-          <button type="button" class="xin-personality-option" data-personality="professional" aria-pressed="false"><span>◈</span><b>Professional</b><small>Rapi & serius</small></button>
-          <button type="button" class="xin-personality-option active" data-personality="casual" aria-pressed="true"><span>☕</span><b>Santai</b><small>Gaul & natural</small></button>
-          <button type="button" class="xin-personality-option" data-personality="toxic" aria-pressed="false"><span>🔥</span><b>Toxic</b><small>Sarkas & pedas</small></button>
+        <div id="xinAdminControls" hidden>
+          <form id="xinAdminForm" class="xin-admin-form">
+            <label for="xinAdminEmail">SUPER ADMIN · PROMOTE USER BY EMAIL</label>
+            <div class="xin-admin-input-row">
+              <input id="xinAdminEmail" type="email" placeholder="user@example.com" autocomplete="off" required />
+              <button id="xinAdminSubmit" type="submit">MAKE ADMIN ↗</button>
+            </div>
+            <p>Hanya SUPER ADMIN yang bisa mengubah role akun.</p>
+          </form>
         </div>
-      </div>
 
-      <div class="history-panel" id="historyPanel">
-        <h3>Riwayat Percakapan</h3>
-        <div class="history-list" id="historyList">
-          <div class="history-empty">Belum ada percakapan tersimpan.</div>
+        <div class="xin-admin-users-head">
+          <div><strong>USER MANAGEMENT</strong><small>Kelola akses akun dan pantau status pengguna.</small></div>
         </div>
-      </div>
-
-      <div class="ai-chat" id="chat">
-        <div class="welcome-message" id="welcome">
-          <div class="welcome-icon">✦</div>
-          <h3>Hello, I'm Xen AI.</h3>
-          <p>I'm ready to help you. What would you like to know today?</p>
-        </div>
-      </div>
-
-      <div class="ai-input-wrapper">
-        <div class="xen-attachment-preview" id="xenAttachmentPreview"></div>
-        <div class="ai-input-area">
-          <button type="button" id="xenAttachButton" class="xen-attach-button" aria-label="Lampirkan file">＋</button>
-          <input type="file" id="xenAttachmentInput" accept="*/*" multiple hidden>
-          <input type="text" id="prompt" placeholder="Tanyakan Xen AI apa saja..." autocomplete="off" maxlength="4000">
-          <button id="send" aria-label="Kirim pesan">➤</button>
-        </div>
-        <p class="ai-disclaimer">Powered by AI · Xen Personal Assistant</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- CALCULATOR -->
-  <section class="calculator-section" id="calculator">
-    <div class="calculator-heading">
-      <span>MY TOOLS</span>
-      <h2>Xin Calculator</h2>
-      <p>Simple futuristic calculator.</p>
-    </div>
-
-    <div class="calculator">
-      <div class="calc-top">
-        <span>XIN CALCULATOR</span>
-        <span class="calc-status">● ONLINE</span>
-      </div>
-
-      <div class="calc-display">
-        <div id="calcHistory"></div>
-        <input id="calcDisplay" value="0" readonly>
-      </div>
-
-      <div class="calc-buttons">
-        <button class="calc-function" data-action="clear">AC</button>
-        <button class="calc-function" data-action="delete">DEL</button>
-        <button class="calc-function" data-action="percent">%</button>
-        <button class="calc-operator" data-value="/">÷</button>
-
-        <button data-value="7">7</button>
-        <button data-value="8">8</button>
-        <button data-value="9">9</button>
-        <button class="calc-operator" data-value="*">×</button>
-
-        <button data-value="4">4</button>
-        <button data-value="5">5</button>
-        <button data-value="6">6</button>
-        <button class="calc-operator" data-value="-">−</button>
-
-        <button data-value="1">1</button>
-        <button data-value="2">2</button>
-        <button data-value="3">3</button>
-        <button class="calc-operator" data-value="+">+</button>
-
-        <button data-value="0" class="calc-zero">0</button>
-        <button data-value=".">.</button>
-        <button class="calc-equal" data-action="calculate">=</button>
-      </div>
-
-      <div class="calc-footer">POWERED BY XIN</div>
-    </div>
-  </section>
-
-
-  <section class="section xin-code-section" id="xin-code-studio">
-    <div class="section-label">// ONLINE CODE PLAYGROUND</div>
-    <h2>XIN <span>CODE STUDIO.</span></h2>
-    <p class="xin-section-intro">Tulis HTML, CSS, dan JavaScript, jalankan, lalu perbaiki error dengan Xen AI.</p>
-    <div class="xin-code-shell">
-      <div class="xin-code-toolbar"><div><strong>✦ XIN CODE STUDIO</strong><small>HTML · CSS · JAVASCRIPT · IMPORT FILES</small></div><div class="xin-code-actions"><button id="xinCodeOpenFiles" type="button">＋ OPEN FILES</button><input id="xinCodeFileInput" type="file" multiple hidden accept=".html,.htm,.css,.js,.mjs,.cjs,.txt,.json,.xml,.svg,.md,.py,.lua,.ts,.jsx,.tsx,.php,.java,.c,.cpp,.h,.sql,.yml,.yaml,.toml,.sh,.csv"><button id="xinCodeRun" type="button">▶ RUN</button><button id="xinCodeFix" type="button">✦ FIX WITH XEN</button><button id="xinCodeReset" type="button">RESET</button></div></div>
-      <div class="xin-code-workspace">
-        <div class="xin-code-editors"><div class="xin-code-tabs"><button class="active" data-code-tab="html" type="button">HTML</button><button data-code-tab="css" type="button">CSS</button><button data-code-tab="js" type="button">JS</button></div>
-          <label class="xin-code-editor-label" id="xinCodeEditorLabel" for="xinCodeHtml">HTML EDITOR</label>
-          <textarea id="xinCodeHtml" class="xin-code-editor" spellcheck="false" aria-label="HTML editor"></textarea><textarea id="xinCodeCss" class="xin-code-editor" spellcheck="false" aria-label="CSS editor" hidden></textarea><textarea id="xinCodeJs" class="xin-code-editor" spellcheck="false" aria-label="JavaScript editor" hidden></textarea>
-          <div class="xin-code-hint" id="xinCodeFileHint">Pilih OPEN FILES atau tarik file HTML/CSS/JS ke editor. Tanpa batas ukuran dari editor; bergantung pada memori browser/HP. Ctrl + Enter untuk RUN.</div></div>
-        <div class="xin-code-preview-wrap"><div class="xin-code-pane-title"><span>LIVE PREVIEW</span><span id="xinCodeRunStatus">READY</span></div><iframe id="xinCodePreview" title="Code preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><div class="xin-code-console-head"><strong>CONSOLE</strong><button id="xinCodeClearConsole" type="button">CLEAR</button></div><pre id="xinCodeConsole" class="xin-code-console" aria-live="polite">Belum ada error. Jalankan kode untuk melihat hasilnya.</pre></div>
-      </div><div class="xin-code-footer"><span id="xinCodeMessage">Workspace siap digunakan.</span><button id="xinCodeExplain" type="button">EXPLAIN ERROR</button></div>
-    </div>
-  </section>
-
-
-
-  <!-- XEN WEBSITE BUILDER -->
-  <section class="section xen-builder-section" id="xin-website-builder">
-    <div class="section-label">// AI WEB CREATION WORKSPACE</div>
-    <h2>XEN <span>WEBSITE BUILDER.</span></h2>
-    <p class="xin-section-intro">Deskripsikan website yang kamu mau. Xen akan membuat kode dan live preview yang bisa kamu edit.</p>
-    <div class="xen-builder-card">
-      <div class="xen-builder-head"><div><strong>✦ XEN WEB BUILDER</strong><small>TEXT TO WEBSITE · LIVE PREVIEW</small></div><span class="xen-builder-tag">AI POWERED</span></div>
-      <form id="xenBuilderForm" class="xen-builder-form">
-        <label for="xenBuilderPrompt">DESCRIBE YOUR WEBSITE</label>
-        <textarea id="xenBuilderPrompt" rows="4" maxlength="5000" placeholder="Contoh: Buat website portfolio anime futuristik warna hitam dan merah, ada hero, about, project cards, dan contact form..." required></textarea>
-        <div class="xen-builder-options"><label>WEBSITE TYPE<select id="xenBuilderType"><option value="Landing page">Landing page</option><option value="Portfolio">Portfolio</option><option value="Business website">Business website</option><option value="Dashboard">Dashboard</option><option value="Storefront mockup">Storefront mockup</option><option value="Personal website">Personal website</option><option value="Web app prototype">Web app prototype</option></select></label><label>STYLE<select id="xenBuilderStyle"><option value="Modern futuristic dark">Modern futuristic dark</option><option value="Anime cyberpunk">Anime cyberpunk</option><option value="Minimal clean">Minimal clean</option><option value="Glassmorphism">Glassmorphism</option><option value="Colorful playful">Colorful playful</option><option value="Elegant premium">Elegant premium</option></select></label></div>
-        <button id="xenBuilderGenerate" type="submit">✦ GENERATE WEBSITE</button>
-      </form>
-      <div id="xenBuilderStatus" class="xen-builder-status" role="status" aria-live="polite">Login diperlukan untuk membuat website.</div>
-      <div class="xen-builder-workspace" id="xenBuilderWorkspace" hidden>
-        <div class="xen-builder-preview-head"><strong>LIVE PREVIEW</strong><span id="xenBuilderPreviewStatus">READY</span></div>
-        <iframe id="xenBuilderPreview" title="Xen website builder preview" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe>
-        <div class="xen-builder-actions"><button id="xenBuilderRun" type="button">↻ REFRESH PREVIEW</button><button id="xenBuilderUse" type="button">OPEN IN CODE STUDIO ↗</button><button id="xenBuilderDownload" type="button">↓ DOWNLOAD HTML</button></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- XIN TOOLS LAUNCHER -->
-  <section class="xin-tools-launcher" id="xin-tools-launch">
-    <div class="xin-launch-card">
-      <span class="section-label">// DIGITAL WORKSPACE</span>
-      <h2>NEED A <span>TOOL?</span></h2>
-      <p>100 mini tools in one place. Open the toolbox whenever you need it.</p>
-      <button class="xin-open-tools" id="openXinTools" type="button">✦ OPEN XIN TOOLS <span>100 TOOLS ↗</span></button>
-    </div>
-  </section>
-
-  <div class="xin-tools-modal" id="xinToolsModal" aria-hidden="true">
-    <div class="xin-tools-window" role="dialog" aria-modal="true" aria-labelledby="xinToolsTitle">
-      <div class="xin-tools-topbar">
-        <div><span class="section-label">// XIN DIGITAL WORKSPACE</span><h2 id="xinToolsTitle">XIN <span>TOOLS.</span></h2><p>Choose a tool to open its workspace.</p></div>
-        <button id="closeXinTools" class="xin-tools-close" type="button" aria-label="Close tools">×</button>
-      </div>
-      <div class="xin-tools-grid" id="xinToolsGrid"></div>
-      <div class="xin-tool-workspace" id="xinToolWorkspace" hidden>
-        <button class="xin-back-tools" id="backXinTools" type="button">← ALL TOOLS</button>
-        <div id="xinToolActive"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GLOBAL LANGUAGE -->
-  <section class="language-section" id="language">
-    <div class="language-heading">
-      <span>GLOBAL SYSTEM</span>
-      <h2>XIN GLOBAL</h2>
-      <p>Choose your language and explore the world.</p>
-    </div>
-
-    <div class="language-card">
-      <div class="language-icon">🌐</div>
-      <h3>Website Language</h3>
-      <p>Select your preferred language</p>
-
-      <div class="language-select-wrapper">
-        <select id="xinLanguageSelect">
-          <option value="id">🇮🇩 Indonesia</option>
-          <option value="en">🇺🇸 English</option>
-          <option value="es">🇪🇸 Spanish</option>
-          <option value="fr">🇫🇷 French</option>
-          <option value="de">🇩🇪 German</option>
-          <option value="it">🇮🇹 Italian</option>
-          <option value="pt">🇵🇹 Portuguese</option>
-          <option value="nl">🇳🇱 Dutch</option>
-          <option value="ru">🇷🇺 Russian</option>
-          <option value="ja">🇯🇵 Japanese</option>
-          <option value="ko">🇰🇷 Korean</option>
-          <option value="zh">🇨🇳 Chinese</option>
-          <option value="ar">🇸🇦 Arabic</option>
-          <option value="hi">🇮🇳 Hindi</option>
-          <option value="bn">🇧🇩 Bengali</option>
-          <option value="th">🇹🇭 Thai</option>
-          <option value="vi">🇻🇳 Vietnamese</option>
-          <option value="tr">🇹🇷 Turkish</option>
-          <option value="pl">Polish</option>
-          <option value="uk">Ukrainian</option>
-          <option value="sv">Swedish</option>
-          <option value="no">Norwegian</option>
-          <option value="da">Danish</option>
-          <option value="fi">Finnish</option>
-          <option value="el">Greek</option>
-          <option value="he">Hebrew</option>
-          <option value="fa">Persian</option>
-          <option value="ur">Urdu</option>
-          <option value="ms">Malay</option>
-          <option value="tl">Filipino</option>
-          <option value="sw">Swahili</option>
-          <option value="af">Afrikaans</option>
-          <option value="sq">Albanian</option>
-          <option value="am">Amharic</option>
-          <option value="hy">Armenian</option>
-          <option value="az">Azerbaijani</option>
-          <option value="eu">Basque</option>
-          <option value="be">Belarusian</option>
-          <option value="bs">Bosnian</option>
-          <option value="bg">Bulgarian</option>
-          <option value="my">Burmese</option>
-          <option value="ca">Catalan</option>
-          <option value="ceb">Cebuano</option>
-          <option value="ny">Chichewa</option>
-          <option value="co">Corsican</option>
-          <option value="hr">Croatian</option>
-          <option value="cs">Czech</option>
-          <option value="et">Estonian</option>
-          <option value="gl">Galician</option>
-          <option value="ka">Georgian</option>
-          <option value="gu">Gujarati</option>
-          <option value="ht">Haitian Creole</option>
-          <option value="ha">Hausa</option>
-          <option value="haw">Hawaiian</option>
-          <option value="hu">Hungarian</option>
-          <option value="is">Icelandic</option>
-          <option value="ig">Igbo</option>
-          <option value="ga">Irish</option>
-          <option value="jw">Javanese</option>
-          <option value="kn">Kannada</option>
-          <option value="kk">Kazakh</option>
-          <option value="km">Khmer</option>
-          <option value="rw">Kinyarwanda</option>
-          <option value="ku">Kurdish</option>
-          <option value="ky">Kyrgyz</option>
-          <option value="lo">Lao</option>
-          <option value="la">Latin</option>
-          <option value="lv">Latvian</option>
-          <option value="lt">Lithuanian</option>
-          <option value="lb">Luxembourgish</option>
-          <option value="mk">Macedonian</option>
-          <option value="mg">Malagasy</option>
-          <option value="ml">Malayalam</option>
-          <option value="mt">Maltese</option>
-          <option value="mi">Maori</option>
-          <option value="mr">Marathi</option>
-          <option value="mn">Mongolian</option>
-          <option value="ne">Nepali</option>
-          <option value="ps">Pashto</option>
-          <option value="pa">Punjabi</option>
-          <option value="ro">Romanian</option>
-          <option value="sm">Samoan</option>
-          <option value="gd">Scottish Gaelic</option>
-          <option value="sr">Serbian</option>
-          <option value="st">Sesotho</option>
-          <option value="sn">Shona</option>
-          <option value="sd">Sindhi</option>
-          <option value="si">Sinhala</option>
-          <option value="sk">Slovak</option>
-          <option value="sl">Slovenian</option>
-          <option value="so">Somali</option>
-          <option value="su">Sundanese</option>
-          <option value="tg">Tajik</option>
-          <option value="ta">Tamil</option>
-          <option value="te">Telugu</option>
-          <option value="uz">Uzbek</option>
-          <option value="cy">Welsh</option>
-          <option value="xh">Xhosa</option>
-          <option value="yi">Yiddish</option>
-          <option value="yo">Yoruba</option>
-          <option value="zu">Zulu</option>
-        </select>
-      </div>
-
-      <div class="language-status" id="languageStatus">SYSTEM READY</div>
-    </div>
-  </section>
-
-  <!-- TRANSLATOR -->
-  <section class="translator-section" id="translator">
-    <div class="translator-heading">
-      <span>GLOBAL LANGUAGE SYSTEM</span>
-      <h2>XIN TRANSLATOR</h2>
-      <p>Translate your words into 100 languages.</p>
-    </div>
-
-    <div class="translator-card">
-      <div class="translator-top">
-        <span>🌐 LANGUAGE TRANSLATOR</span>
-        <span class="translator-online">● ONLINE</span>
-      </div>
-
-      <div class="translator-languages">
-        <div class="translator-field">
-          <label>FROM</label>
-          <select id="translateFrom">
-            <option value="auto">Detect Language</option>
+        <div class="xin-admin-toolbar">
+          <input
+            id="xinAdminSearch"
+            type="search"
+            placeholder="Cari email, nama, atau ID akun..."
+            autocomplete="off"
+          />
+          <select id="xinAdminFilter" aria-label="Filter pengguna">
+            <option value="all">Semua akun</option>
+            <option value="USER">User</option>
+            <option value="ADMIN">Admin</option>
+            <option value="SUPER ADMIN">Super Admin</option>
+            <option value="banned">Akun dibatasi</option>
+            <option value="verified">Email terverifikasi</option>
+            <option value="unverified">Email belum verifikasi</option>
           </select>
         </div>
-
-        <button id="swapLanguages" class="swap-language" type="button">⇄</button>
-
-        <div class="translator-field">
-          <label>TO</label>
-          <select id="translateTo"></select>
+        <div id="xinAdminList" class="xin-admin-users">
+          <p class="xin-admin-empty">Memuat daftar pengguna...</p>
+        </div>
+        <p id="xinAdminStatus" class="xin-admin-status" role="status" aria-live="polite">Memeriksa akses...</p>
+      </div>
+    </section>
+    <section data-page="xin-image-studio" class="section xin-image-section" id="xin-image-studio">
+      <div class="section-label">STUDIO KREATIF</div>
+      <h2>Image <span>Studio</span></h2>
+      <p class="xin-section-intro">Buat gambar dari deskripsi atau unggah foto untuk diedit.</p>
+      <div class="xin-image-card">
+        <div class="xin-image-top">
+          <div><strong>✦ XEN IMAGE GENERATOR</strong><small>TEXT TO IMAGE · IMAGE EDITING</small></div>
+          <span class="xin-image-model">GAMBAR</span>
+        </div>
+        <form id="xinImageForm" class="xin-image-form">
+          <label for="xinImagePrompt">DESKRIPSI GAMBAR</label>
+          <textarea
+            id="xinImagePrompt"
+            maxlength="1800"
+            rows="4"
+            placeholder="Contoh: kota cyberpunk saat hujan, lampu neon merah dan biru, cinematic, highly detailed..."
+            required
+          ></textarea>
+          <div class="xin-image-options">
+            <label
+              >RASIO
+              <select id="xinImageRatio">
+                <option value="1:1">Square · 1:1</option>
+                <option value="16:9">Landscape · 16:9</option>
+                <option value="9:16">Portrait · 9:16</option>
+                <option value="4:5">Portrait · 4:5</option>
+                <option value="3:2">Photo · 3:2</option>
+              </select>
+            </label>
+            <label
+              >GAYA
+              <select id="xinImageStyle">
+                <option value="Photorealistic">Photorealistic</option>
+                <option value="Anime illustration">Anime</option>
+                <option value="3D render">3D Render</option>
+                <option value="Digital painting">Digital Painting</option>
+                <option value="Pixel art">Pixel Art</option>
+                <option value="Cinematic concept art">Cinematic</option>
+                <option value="Minimalist graphic design">Minimalist</option>
+              </select>
+            </label>
+          </div>
+          <label for="xinImageReference">GAMBAR REFERENSI (OPSIONAL)</label>
+          <input id="xinImageReference" type="file" accept="image/png,image/jpeg,image/webp" />
+          <p class="xin-image-hint">Format PNG, JPG, atau WebP. Maksimal 3 MB.</p>
+          <button id="xinImageGenerate" type="submit">Buat gambar</button>
+        </form>
+        <div id="xinImageStatus" class="xin-image-status" role="status" aria-live="polite">
+          Masuk untuk membuat gambar.
+        </div>
+        <div id="xinImageResult" class="xin-image-result" hidden>
+          <img id="xinImagePreview" alt="Generated image preview" />
+          <div class="xin-image-result-actions">
+            <a id="xinImageDownload" download="xen-ai-image.png">Unduh gambar</a
+            ><button id="xinImageClear" type="button">Bersihkan</button>
+          </div>
         </div>
       </div>
-
-      <div class="translator-input-area">
-        <label>YOUR TEXT</label>
-        <textarea id="translateInput" placeholder="Enter text to translate..." maxlength="5000"></textarea>
-        <div class="translator-counter">
-          <span>Maximum 5000 characters</span>
-          <span id="translateCount">0/5000</span>
+    </section>
+    <section data-page="xin-video-studio" class="section xin-video-section" id="xin-video-studio">
+      <div class="section-label">STUDIO KREATIF</div>
+      <h2>Video <span>Studio</span></h2>
+      <p class="xin-section-intro">Ubah prompt atau gambar referensi menjadi video animasi MP4.</p>
+      <div class="xin-video-card">
+        <div class="xin-video-top">
+          <div><strong>▶ XEN VIDEO GENERATOR</strong><small>TEXT TO VIDEO · IMAGE TO VIDEO</small></div>
+          <span class="xin-video-model-tag">POLLINATIONS VIDEO</span>
+        </div>
+        <form id="xinVideoForm" class="xin-video-form">
+          <label for="xinVideoPrompt">DESKRIPSI VIDEO</label>
+          <textarea
+            id="xinVideoPrompt"
+            maxlength="1400"
+            rows="4"
+            placeholder="Contoh: karakter anime berambut putih berjalan di kota cyberpunk saat hujan, kamera bergerak perlahan, cinematic..."
+            required
+          ></textarea>
+          <div class="xin-video-options">
+            <label
+              >MODEL
+              <select id="xinVideoModel">
+                <option value="bytedance/seedance-2.0">Seedance 2.0</option>
+                <option value="bytedance/seedance-2.0-fast">Seedance 2.0 Fast</option>
+                <option value="alibaba/wan-2.2-fast">Wan 2.2 Fast</option>
+                <option value="google/veo-3.1-fast">Veo 3.1 Fast</option>
+                <option value="x-ai/grok-imagine-video">Grok Imagine Video</option>
+              </select>
+            </label>
+            <label
+              >DURASI
+              <select id="xinVideoDuration">
+                <option value="5">5 seconds</option>
+                <option value="4">4 seconds</option>
+                <option value="6">6 seconds</option>
+                <option value="8">8 seconds</option>
+                <option value="10">10 seconds</option>
+              </select>
+            </label>
+            <label
+              >RASIO
+              <select id="xinVideoRatio">
+                <option value="16:9">Landscape · 16:9</option>
+                <option value="9:16">Portrait · 9:16</option>
+                <option value="1:1">Square · 1:1</option>
+              </select>
+            </label>
+          </div>
+          <label for="xinVideoImageUrl">URL GAMBAR REFERENSI (OPSIONAL)</label>
+          <input id="xinVideoImageUrl" type="url" maxlength="1500" placeholder="https://example.com/image.jpg" />
+          <p class="xin-video-hint">
+            Masukkan URL gambar publik HTTPS untuk image-to-video. Tanpa URL, generator memakai text-to-video.
+          </p>
+          <button id="xinVideoGenerate" type="submit">Buat video</button>
+        </form>
+        <div id="xinVideoStatus" class="xin-video-status" role="status" aria-live="polite">
+          Masuk untuk membuat video.
+        </div>
+        <div id="xinVideoResult" class="xin-video-result" hidden>
+          <video id="xinVideoPreview" controls playsinline preload="metadata"></video>
+          <div class="xin-video-result-actions">
+            <a id="xinVideoDownload" download="xen-ai-video.mp4">Unduh MP4</a
+            ><button id="xinVideoClear" type="button">Bersihkan</button>
+          </div>
         </div>
       </div>
-
-      <button id="translateButton" class="translate-button" type="button">
-        <span>✦</span> TRANSLATE NOW
-      </button>
-
-      <div class="translator-result-area">
-        <div class="translator-result-heading">
-          <label>TRANSLATED TEXT</label>
-          <button id="copyTranslation" type="button">COPY</button>
-        </div>
-        <div id="translateResult" class="translator-result">Your translation will appear here...</div>
+    </section>
+    <section data-page="calculator" class="calculator-section" id="calculator">
+      <div class="calculator-heading">
+        <span>XIN TOOLS</span>
+        <h2>Kalkulator</h2>
+        <p>Hitung langsung dengan tombol atau keyboard.</p>
       </div>
 
-      <div id="translatorStatus" class="translator-status">XIN TRANSLATOR READY</div>
+      <div class="calculator">
+        <div class="calc-top">
+          <span>XIN CALCULATOR</span>
+          <span class="calc-status">● ONLINE</span>
+        </div>
+
+        <div class="calc-display">
+          <div id="calcHistory"></div>
+          <input id="calcDisplay" value="0" readonly />
+        </div>
+
+        <div class="calc-buttons">
+          <button class="calc-function" data-action="clear">AC</button>
+          <button class="calc-function" data-action="delete">DEL</button>
+          <button class="calc-function" data-action="percent">%</button>
+          <button class="calc-operator" data-value="/">÷</button>
+
+          <button data-value="7">7</button>
+          <button data-value="8">8</button>
+          <button data-value="9">9</button>
+          <button class="calc-operator" data-value="*">×</button>
+
+          <button data-value="4">4</button>
+          <button data-value="5">5</button>
+          <button data-value="6">6</button>
+          <button class="calc-operator" data-value="-">−</button>
+
+          <button data-value="1">1</button>
+          <button data-value="2">2</button>
+          <button data-value="3">3</button>
+          <button class="calc-operator" data-value="+">+</button>
+
+          <button data-value="0" class="calc-zero">0</button>
+          <button data-value=".">.</button>
+          <button class="calc-equal" data-action="calculate">=</button>
+        </div>
+
+        <div class="calc-footer">POWERED BY XIN</div>
+      </div>
+    </section>
+    <section data-page="xin-code-studio" class="section xin-code-section" id="xin-code-studio">
+      <div class="section-label">STUDIO KREATIF</div>
+      <h2>Code <span>Studio</span></h2>
+      <p class="xin-section-intro">
+        Tulis HTML, CSS, dan JavaScript, jalankan, lalu perbaiki error dengan Xen AI.
+      </p>
+      <div class="xin-code-shell">
+        <div class="xin-code-toolbar">
+          <div><strong>✦ XIN CODE STUDIO</strong><small>HTML · CSS · JAVASCRIPT · IMPORT FILES</small></div>
+          <div class="xin-code-actions">
+            <button id="xinCodeOpenFiles" type="button">＋ Buka file</button
+            ><input
+              id="xinCodeFileInput"
+              type="file"
+              aria-label="Pilih file kode"
+              multiple
+              hidden
+              accept=".html,.htm,.css,.js,.mjs,.cjs,.txt,.json,.xml,.svg,.md,.py,.lua,.ts,.jsx,.tsx,.php,.java,.c,.cpp,.h,.sql,.yml,.yaml,.toml,.sh,.csv"
+            /><button id="xinCodeRun" type="button">Jalankan</button
+            ><button id="xinCodeFix" type="button">Perbaiki</button
+            ><button id="xinCodeDownload" type="button">Unduh HTML</button
+            ><button id="xinCodeReset" type="button">Reset</button>
+          </div>
+        </div>
+        <div class="xin-code-workspace">
+          <div class="xin-code-editors">
+            <div class="xin-code-tabs">
+              <button class="active" data-code-tab="html" type="button">HTML</button
+              ><button data-code-tab="css" type="button">CSS</button
+              ><button data-code-tab="js" type="button">JS</button>
+            </div>
+            <label class="xin-code-editor-label" id="xinCodeEditorLabel" for="xinCodeHtml">HTML EDITOR</label>
+            <textarea
+              id="xinCodeHtml"
+              class="xin-code-editor"
+              spellcheck="false"
+              aria-label="HTML editor"
+            ></textarea
+            ><textarea
+              id="xinCodeCss"
+              class="xin-code-editor"
+              spellcheck="false"
+              aria-label="CSS editor"
+              hidden
+            ></textarea
+            ><textarea
+              id="xinCodeJs"
+              class="xin-code-editor"
+              spellcheck="false"
+              aria-label="JavaScript editor"
+              hidden
+            ></textarea>
+            <div class="xin-code-hint" id="xinCodeFileHint">
+              Tarik file HTML, CSS, atau JS ke editor. Tekan Ctrl atau ⌘ + Enter untuk menjalankan kode.
+            </div>
+          </div>
+          <div class="xin-code-preview-wrap">
+            <div class="xin-code-pane-title">
+              <span>LIVE PREVIEW</span><span id="xinCodeRunStatus">READY</span>
+            </div>
+            <iframe
+              id="xinCodePreview"
+              title="Code preview"
+              sandbox="allow-scripts"
+              referrerpolicy="no-referrer"
+            ></iframe>
+            <div class="xin-code-console-head">
+              <strong>CONSOLE</strong><button id="xinCodeClearConsole" type="button">Bersihkan</button>
+            </div>
+            <pre id="xinCodeConsole" class="xin-code-console" aria-live="polite">
+Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
+            >
+          </div>
+        </div>
+        <div class="xin-code-footer">
+          <span id="xinCodeMessage">Workspace siap digunakan.</span
+          ><button id="xinCodeExplain" type="button">Jelaskan error</button>
+        </div>
+      </div>
+    </section>
+    <section data-page="xin-website-builder" class="section xen-builder-section" id="xin-website-builder">
+      <div class="section-label">STUDIO KREATIF</div>
+      <h2>Web <span>Builder</span></h2>
+      <p class="xin-section-intro">
+        Ceritakan website yang kamu mau. Xen akan membuat pratinjau dan kode yang bisa kamu edit.
+      </p>
+      <div class="xen-builder-card">
+        <div class="xen-builder-head">
+          <div><strong>✦ XEN WEB BUILDER</strong><small>TEXT TO WEBSITE · LIVE PREVIEW</small></div>
+          <span class="xen-builder-tag">AI POWERED</span>
+        </div>
+        <form id="xenBuilderForm" class="xen-builder-form">
+          <label for="xenBuilderPrompt">DESKRIPSI WEBSITE</label>
+          <textarea
+            id="xenBuilderPrompt"
+            rows="4"
+            maxlength="5000"
+            placeholder="Buat portofolio bertema anime dengan galeri proyek, profil singkat, dan formulir kontak…"
+            required
+          ></textarea>
+          <div class="xen-builder-options">
+            <label
+              >JENIS WEBSITE<select id="xenBuilderType">
+                <option value="Landing page">Landing page</option>
+                <option value="Portfolio">Portfolio</option>
+                <option value="Business website">Business website</option>
+                <option value="Dashboard">Dashboard</option>
+                <option value="Storefront mockup">Storefront mockup</option>
+                <option value="Personal website">Personal website</option>
+                <option value="Web app prototype">Web app prototype</option>
+              </select></label
+            ><label
+              >GAYA<select id="xenBuilderStyle">
+                <option value="Modern futuristic dark">Modern futuristic dark</option>
+                <option value="Anime cyberpunk">Anime cyberpunk</option>
+                <option value="Minimal clean">Minimal clean</option>
+                <option value="Glassmorphism">Glassmorphism</option>
+                <option value="Colorful playful">Colorful playful</option>
+                <option value="Elegant premium">Elegant premium</option>
+              </select></label
+            >
+          </div>
+          <button id="xenBuilderGenerate" type="submit">Buat website</button>
+        </form>
+        <div id="xenBuilderStatus" class="xen-builder-status" role="status" aria-live="polite">
+          Masuk untuk membuat website.
+        </div>
+        <div class="xen-builder-workspace" id="xenBuilderWorkspace" hidden>
+          <div class="xen-builder-preview-head">
+            <strong>LIVE PREVIEW</strong><span id="xenBuilderPreviewStatus">READY</span>
+          </div>
+          <iframe
+            id="xenBuilderPreview"
+            title="Xen website builder preview"
+            sandbox="allow-scripts allow-forms"
+            referrerpolicy="no-referrer"
+          ></iframe>
+          <div class="xen-builder-actions">
+            <button id="xenBuilderRun" type="button">↻ Muat ulang</button
+            ><button id="xenBuilderUse" type="button">Buka di Code Studio ↗</button
+            ><button id="xenBuilderDownload" type="button">Unduh HTML</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section data-page="language" class="language-section" id="language">
+      <div class="language-heading">
+        <span>GLOBAL SYSTEM</span>
+        <h2>Bahasa jawaban</h2>
+        <p>Pilih bahasa yang dipakai Xen untuk membalas pesanmu.</p>
+      </div>
+
+      <div class="language-card">
+        <div class="language-icon">🌐</div>
+        <h3>Bahasa aktif</h3>
+
+        <div class="language-select-wrapper">
+          <select id="xinLanguageSelect" aria-label="Pilih bahasa jawaban"></select>
+        </div>
+
+        <div class="language-status" id="languageStatus"></div>
+        <a class="return-chat" href="#ai">Kembali ke chat →</a>
+      </div>
+    </section>
+    <section data-page="translator" class="translator-section" id="translator">
+      <div class="translator-heading">
+        <span>XIN TOOLS</span>
+        <h2>Penerjemah</h2>
+        <p>Terjemahkan teks ke lebih dari 100 bahasa.</p>
+      </div>
+
+      <div class="translator-card">
+        <div class="translator-top">
+          <span>🌐 LANGUAGE TRANSLATOR</span>
+        </div>
+
+        <div class="translator-languages">
+          <div class="translator-field">
+            <label for="translateFrom">DARI</label>
+            <select id="translateFrom">
+              <option value="auto">Detect Language</option>
+            </select>
+          </div>
+
+          <button id="swapLanguages" aria-label="Tukar bahasa" class="swap-language" type="button">⇄</button>
+
+          <div class="translator-field">
+            <label for="translateTo">KE</label>
+            <select id="translateTo"></select>
+          </div>
+        </div>
+
+        <div class="translator-input-area">
+          <label for="translateInput">TEKS SUMBER</label>
+          <textarea
+            id="translateInput"
+            placeholder="Tulis teks yang mau diterjemahkan…"
+            maxlength="5000"
+          ></textarea>
+          <div class="translator-counter">
+            <span>Maksimal 5.000 karakter</span>
+            <span id="translateCount">0/5000</span>
+          </div>
+        </div>
+
+        <button id="translateButton" class="translate-button" type="button"><span>✦</span> Terjemahkan</button>
+
+        <div class="translator-result-area">
+          <div class="translator-result-heading">
+            <label>HASIL TERJEMAHAN</label>
+            <button id="copyTranslation" type="button">Salin</button>
+          </div>
+          <div id="translateResult" class="translator-result">Hasil terjemahan muncul di sini.</div>
+        </div>
+
+        <div id="translatorStatus" class="translator-status">Siap menerjemahkan</div>
+      </div>
+    </section>
+    <div class="xin-tools-modal" id="xinToolsModal" aria-hidden="true">
+      <div class="xin-tools-window" role="dialog" aria-modal="true" aria-labelledby="xinToolsTitle">
+        <div class="xin-tools-topbar">
+          <div>
+            <span class="section-label">KOLEKSI ALAT</span>
+            <h2 id="xinToolsTitle">Xin <span>Tools</span></h2>
+            <p>Cari dan buka alat yang kamu butuhkan.</p>
+          </div>
+          <button id="closeXinTools" class="xin-tools-close" type="button" aria-label="Tutup alat">×</button>
+        </div>
+        <label class="finder" id="toolSearch"
+          ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#search" /></svg
+          ><input type="search" id="findTool" aria-label="Cari alat" placeholder="Cari nama atau fungsi alat..."
+        /></label>
+        <p id="toolEmpty" hidden>Tidak ada alat yang cocok.</p>
+        <div class="xin-tools-grid" id="xinToolsGrid"></div>
+        <div class="xin-tool-workspace" id="xinToolWorkspace" hidden>
+          <button class="xin-back-tools" id="backXinTools" type="button">← ALL TOOLS</button>
+          <div id="xinToolActive"></div>
+        </div>
+      </div>
     </div>
-  </section>
 
-  <!-- FOOTER -->
-  <footer>
-    <h3>XIN<span>.</span></h3>
-    <p>PERSONAL PORTFOLIO © 2026</p>
-    <p>MADE WITH PASSION.</p>
-  </footer>
+    <div id="xinThemePanel" class="xin-theme-backdrop" hidden>
+      <section class="xin-theme-panel" role="dialog" aria-modal="true" aria-labelledby="xinThemeTitle">
+        <div class="xin-theme-head">
+          <div>
+            <span class="section-label">PENGATURAN</span>
+            <h2 id="xinThemeTitle">Tampilan & bahasa</h2>
+          </div>
+          <button id="xinThemeClose" class="xin-theme-close" type="button" aria-label="Tutup pengaturan">×</button>
+        </div>
+        <p class="xin-theme-description">Tema dan warna disimpan di perangkat ini.</p>
+        <a id="langLink" href="#language"
+          ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#languages" /></svg>Bahasa jawaban<span
+            id="themeLang"
+          ></span
+          ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#chevron-right" /></svg
+        ></a>
+        <div class="xin-theme-presets" aria-label="Theme presets">
+          <button type="button" data-xin-theme-choice="sky">
+            <i class="xin-theme-swatch sky"></i><span>Langit</span></button
+          ><button type="button" data-xin-theme-choice="midnight">
+            <i class="xin-theme-swatch midnight"></i><span>Anime BG</span>
+          </button>
+          <button type="button" data-xin-theme-choice="crimson">
+            <i class="xin-theme-swatch crimson"></i><span>Crimson</span>
+          </button>
+          <button type="button" data-xin-theme-choice="cyber-blue">
+            <i class="xin-theme-swatch cyber-blue"></i><span>Cyber Blue</span>
+          </button>
+          <button type="button" data-xin-theme-choice="purple">
+            <i class="xin-theme-swatch purple"></i><span>Purple</span>
+          </button>
+          <button type="button" data-xin-theme-choice="amoled">
+            <i class="xin-theme-swatch amoled"></i><span>AMOLED</span>
+          </button>
+        </div>
+        <div class="xin-theme-custom">
+          <label for="xinThemeAccent">WARNA AKSEN</label>
+          <input id="xinThemeAccent" type="color" value="#55eaff" />
+          <label for="xinThemeWallpaper">URL LATAR BELAKANG (OPSIONAL)</label>
+          <input
+            id="xinThemeWallpaper"
+            type="url"
+            placeholder="https://example.com/wallpaper.jpg"
+            autocomplete="url"
+          />
+          <button id="xinThemeWallpaperApply" type="button">Terapkan latar</button>
+        </div>
+        <div class="xin-theme-footer">
+          <span id="xinThemeStatus" role="status" aria-live="polite">Tema disimpan di perangkat ini.</span>
+          <button id="xinThemeDefault" type="button">Atur ulang</button>
+        </div>
+        <div class="ai-input-wrapper"></div>
+      </section>
+    </div>
 
-  <!-- SUPABASE -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const SUPABASE_URL = "https://pzhexeuukfrighqclwgx.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_t_7yyQIsxcmeM8UH71pAKg_mNA5naaB";
-    window.supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_ANON_KEY,
-      {
+    <!-- SUPABASE -->
+    <script src="vendor/supabase.js"></script>
+    <script>
+      const SUPABASE_URL = "https://pzhexeuukfrighqclwgx.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_t_7yyQIsxcmeM8UH71pAKg_mNA5naaB";
+      window.supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
         auth: {
           // Keep one stable browser storage key across refreshes and deployments.
           // This is Supabase's default key for the current project, made explicit.
@@ -719,243 +1040,235 @@
           persistSession: true,
           autoRefreshToken: true,
           detectSessionInUrl: true,
-          storage: window.localStorage
-        }
-      }
-    );
-  </script>
+          storage: window.localStorage,
+        },
+      });
+    </script>
 
-  <!-- AUTH SYSTEM -->
-  <script>
-  (() => {
-    const client = window.supabaseClient;
-    const modal = document.getElementById("authModal");
-    const form = document.getElementById("authForm");
-    const loginButton = document.getElementById("authLoginBtn");
-    const logoutButton = document.getElementById("authLogoutBtn");
-    const closeButton = document.getElementById("authClose");
-    const switchButton = document.getElementById("authSwitchBtn");
-    const title = document.getElementById("authTitle");
-    const subtitle = document.getElementById("authSubtitle");
-    const submitButton = document.getElementById("authSubmit");
-    const switchText = document.getElementById("authSwitchText");
-    const message = document.getElementById("authMessage");
-    const emailInput = document.getElementById("authEmail");
-    const passwordInput = document.getElementById("authPassword");
-    const userEmail = document.getElementById("authUserEmail");
+    <!-- AUTH SYSTEM -->
+    <script>
+      (() => {
+        const client = window.supabaseClient;
+        const modal = document.getElementById("authModal");
+        const form = document.getElementById("authForm");
+        const loginButton = document.getElementById("authLoginBtn");
+        const logoutButton = document.getElementById("authLogoutBtn");
+        const closeButton = document.getElementById("authClose");
+        const switchButton = document.getElementById("authSwitchBtn");
+        const title = document.getElementById("authTitle");
+        const subtitle = document.getElementById("authSubtitle");
+        const submitButton = document.getElementById("authSubmit");
+        const switchText = document.getElementById("authSwitchText");
+        const message = document.getElementById("authMessage");
+        const emailInput = document.getElementById("authEmail");
+        const passwordInput = document.getElementById("authPassword");
+        const userEmail = document.getElementById("authUserEmail");
 
-    let authMode = "login";
+        let authMode = "login";
 
-    function showMessage(text) {
-      message.textContent = text;
-    }
-
-    function setMode(mode) {
-      authMode = mode;
-      showMessage("");
-
-      if (mode === "login") {
-        title.textContent = "WELCOME BACK";
-        subtitle.textContent = "Login to your Xin account.";
-        submitButton.textContent = "LOGIN";
-        switchText.textContent = "Don't have an account?";
-        switchButton.textContent = "REGISTER";
-        passwordInput.autocomplete = "current-password";
-      } else {
-        title.textContent = "CREATE ACCOUNT";
-        subtitle.textContent = "Register your Xin account.";
-        submitButton.textContent = "REGISTER";
-        switchText.textContent = "Already have an account?";
-        switchButton.textContent = "LOGIN";
-        passwordInput.autocomplete = "new-password";
-      }
-    }
-
-    function openModal(mode = "login") {
-      setMode(mode);
-      modal.classList.add("active");
-    }
-
-    function closeModal() {
-      modal.classList.remove("active");
-      form.reset();
-      showMessage("");
-    }
-
-    function updateAuthUI(session) {
-      // Share the latest Supabase session with feature modules. This avoids
-      // starting another getSession()/refresh flow when Auto Fix is clicked.
-      window.xinCurrentSession = session || null;
-      const user = session?.user;
-
-      if (user) {
-        loginButton.hidden = true;
-        logoutButton.hidden = false;
-        userEmail.hidden = false;
-        userEmail.textContent = user.email || "Logged in";
-        userEmail.title = user.email || "";
-      } else {
-        loginButton.hidden = false;
-        logoutButton.hidden = true;
-        userEmail.hidden = true;
-        userEmail.textContent = "";
-      }
-    }
-
-    loginButton.addEventListener("click", () => openModal("login"));
-    closeButton.addEventListener("click", closeModal);
-
-    switchButton.addEventListener("click", () => {
-      setMode(authMode === "login" ? "register" : "login");
-    });
-
-    modal.addEventListener("click", event => {
-      if (event.target === modal) closeModal();
-    });
-
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape") closeModal();
-    });
-
-    form.addEventListener("submit", async event => {
-      event.preventDefault();
-
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
-
-      if (!email || !password) {
-        showMessage("Isi email dan password terlebih dahulu.");
-        return;
-      }
-
-      submitButton.disabled = true;
-      submitButton.textContent = "PLEASE WAIT...";
-      showMessage("Menghubungkan ke Supabase...");
-
-      try {
-        let result;
-
-        if (authMode === "login") {
-          result = await client.auth.signInWithPassword({ email, password });
-        } else {
-          result = await client.auth.signUp({ email, password });
+        function showMessage(text) {
+          message.textContent = text;
         }
 
-        if (result.error) throw result.error;
+        function setMode(mode) {
+          authMode = mode;
+          showMessage("");
 
-        if (authMode === "register" && !result.data.session) {
-          showMessage("Registrasi berhasil. Cek email untuk konfirmasi akun sebelum login.");
+          if (mode === "login") {
+            title.textContent = "Selamat datang";
+            subtitle.textContent = "Masuk untuk mengirim pesan dan membuka riwayat.";
+            submitButton.textContent = "Masuk";
+            switchText.textContent = "Belum punya akun?";
+            switchButton.textContent = "Daftar";
+            passwordInput.autocomplete = "current-password";
+          } else {
+            title.textContent = "Buat akun";
+            subtitle.textContent = "Daftar untuk mulai menggunakan Xen AI.";
+            submitButton.textContent = "Daftar";
+            switchText.textContent = "Sudah punya akun?";
+            switchButton.textContent = "Masuk";
+            passwordInput.autocomplete = "new-password";
+          }
+        }
+
+        function openModal(mode = "login") {
+          setMode(mode);
+          modal.classList.add("active");
+          if (!client) showMessage("Koneksi akun belum tersedia. Muat ulang halaman.");
+          emailInput.focus();
+        }
+
+        function closeModal() {
+          if (!modal.classList.contains("active")) return;
+          modal.classList.remove("active");
+          form.reset();
+          showMessage("");
+        }
+
+        function updateAuthUI(session) {
+          // Share the latest Supabase session with feature modules. This avoids
+          // starting another getSession()/refresh flow when Auto Fix is clicked.
+          window.xinCurrentSession = session || null;
+          const user = session?.user;
+
+          if (user) {
+            loginButton.hidden = true;
+            logoutButton.hidden = false;
+            userEmail.hidden = false;
+            document.getElementById("accountOpen").hidden = false;
+            document.getElementById("accountInitial").textContent = (
+              user.user_metadata?.display_name ||
+              user.email ||
+              "X"
+            )
+              .slice(0, 1)
+              .toUpperCase();
+            userEmail.textContent = user.email || "Logged in";
+            userEmail.title = user.email || "";
+          } else {
+            loginButton.hidden = false;
+            logoutButton.hidden = true;
+            userEmail.hidden = true;
+            document.getElementById("accountOpen").hidden = true;
+            userEmail.textContent = "";
+          }
+        }
+
+        loginButton.addEventListener("click", () => openModal("login"));
+        closeButton.addEventListener("click", closeModal);
+
+        switchButton.addEventListener("click", () => {
+          setMode(authMode === "login" ? "register" : "login");
+        });
+
+        modal.addEventListener("click", (event) => {
+          if (event.target === modal) closeModal();
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") closeModal();
+        });
+
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+
+          const email = emailInput.value.trim();
+          const password = passwordInput.value;
+
+          if (!email || !password) {
+            showMessage("Isi email dan password terlebih dahulu.");
+            return;
+          }
+
+          submitButton.disabled = true;
+          submitButton.textContent = "Tunggu sebentar...";
+          showMessage("Menghubungkan ke Supabase...");
+
+          try {
+            let result;
+
+            if (authMode === "login") {
+              result = await client.auth.signInWithPassword({ email, password });
+            } else {
+              result = await client.auth.signUp({ email, password });
+            }
+
+            if (result.error) throw result.error;
+
+            if (authMode === "register" && !result.data.session) {
+              showMessage("Registrasi berhasil. Cek email untuk konfirmasi akun sebelum login.");
+              return;
+            }
+
+            showMessage(authMode === "login" ? "Login berhasil!" : "Registrasi berhasil!");
+            updateAuthUI(result.data.session);
+            setTimeout(closeModal, 700);
+          } catch (error) {
+            showMessage(error.message || "Terjadi kesalahan autentikasi.");
+          } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = authMode === "login" ? "Masuk" : "Daftar";
+          }
+        });
+
+        logoutButton.addEventListener("click", async () => {
+          logoutButton.disabled = true;
+
+          try {
+            const { error } = await client.auth.signOut();
+            if (error) throw error;
+            updateAuthUI(null);
+          } catch (error) {
+            alert("Logout gagal: " + error.message);
+          } finally {
+            logoutButton.disabled = false;
+          }
+        });
+
+        // Let Supabase finish restoring its persisted session before updating the UI.
+        // The auth event is the source of truth; prevent a slower getSession() response
+        // from overwriting a newer SIGNED_IN / INITIAL_SESSION event with stale data.
+        let authEventReceived = false;
+        if (!client) {
+          submitButton.disabled = true;
+          subtitle.textContent = "Koneksi akun belum tersedia. Muat ulang halaman.";
           return;
         }
 
-        showMessage(authMode === "login" ? "Login berhasil!" : "Registrasi berhasil!");
-        updateAuthUI(result.data.session);
-        setTimeout(closeModal, 700);
+        const { data: authListener } = client.auth.onAuthStateChange((event, session) => {
+          authEventReceived = true;
+          updateAuthUI(session);
+          window.dispatchEvent(
+            new CustomEvent("xin-auth-session", {
+              detail: { event, session },
+            }),
+          );
+        });
 
-      } catch (error) {
-        showMessage(error.message || "Terjadi kesalahan autentikasi.");
-      } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = authMode === "login" ? "LOGIN" : "REGISTER";
-      }
-    });
+        client.auth
+          .getSession()
+          .then(({ data, error }) => {
+            if (error) {
+              console.error("Session restore error:", error);
+              showMessage("Gagal memulihkan sesi: " + error.message);
+              return;
+            }
 
-    logoutButton.addEventListener("click", async () => {
-      logoutButton.disabled = true;
+            if (!authEventReceived) {
+              const session = data?.session || null;
+              updateAuthUI(session);
+              window.dispatchEvent(
+                new CustomEvent("xin-auth-session", {
+                  detail: { event: "INITIAL_SESSION", session },
+                }),
+              );
+            }
+          })
+          .catch((error) => {
+            console.error("Session restore failed:", error);
+          });
 
-      try {
-        const { error } = await client.auth.signOut();
-        if (error) throw error;
-        updateAuthUI(null);
-      } catch (error) {
-        alert("Logout gagal: " + error.message);
-      } finally {
-        logoutButton.disabled = false;
-      }
-    });
+        // Keep the auth listener alive for the lifetime of this page.
+        window.xinAuthSubscription = authListener?.subscription || null;
+      })();
+    </script>
 
-    // Let Supabase finish restoring its persisted session before updating the UI.
-    // The auth event is the source of truth; prevent a slower getSession() response
-    // from overwriting a newer SIGNED_IN / INITIAL_SESSION event with stale data.
-    let authEventReceived = false;
+    <!-- MAIN SCRIPTS -->
+    <script src="vendor/markdown-it.js"></script>
+    <script src="workspace.js"></script>
+    <script src="calculator.js"></script>
+    <script src="script.js"></script>
+    <script src="dashboard.js"></script>
+    <script src="admin.js"></script>
+    <script src="code-studio.js"></script>
+    <script src="website-builder.js"></script>
+    <script src="image-studio.js"></script>
+    <script src="video-studio.js"></script>
+    <script src="tools.js"></script>
+    <script src="theme.js"></script>
+    <script src="language.js"></script>
+    <script src="translate.js"></script>
 
-    const { data: authListener } = client.auth.onAuthStateChange((event, session) => {
-      authEventReceived = true;
-      updateAuthUI(session);
-      window.dispatchEvent(new CustomEvent("xin-auth-session", {
-        detail: { event, session }
-      }));
-    });
-
-    client.auth.getSession().then(({ data, error }) => {
-      if (error) {
-        console.error("Session restore error:", error);
-        showMessage("Gagal memulihkan sesi: " + error.message);
-        return;
-      }
-
-      if (!authEventReceived) {
-        const session = data?.session || null;
-        updateAuthUI(session);
-        window.dispatchEvent(new CustomEvent("xin-auth-session", {
-          detail: { event: "INITIAL_SESSION", session }
-        }));
-      }
-    }).catch(error => {
-      console.error("Session restore failed:", error);
-    });
-
-    // Keep the auth listener alive for the lifetime of this page.
-    window.xinAuthSubscription = authListener?.subscription || null;
-  })();
-  </script>
-
-
-  <!-- XEN THEME SETTINGS -->
-  <button id="xinThemeOpen" class="xin-theme-fab" type="button" aria-haspopup="dialog" aria-controls="xinThemePanel">✦ THEMES</button>
-  <div id="xinThemePanel" class="xin-theme-backdrop" hidden>
-    <section class="xin-theme-panel" role="dialog" aria-modal="true" aria-labelledby="xinThemeTitle">
-      <div class="xin-theme-head">
-        <div><span class="section-label">// PERSONALIZE YOUR SPACE</span><h2 id="xinThemeTitle">XEN <span>THEMES.</span></h2></div>
-        <button id="xinThemeClose" class="xin-theme-close" type="button" aria-label="Close theme settings">×</button>
-      </div>
-      <p class="xin-theme-description">Atur tampilan seluruh website sesuai selera.</p>
-      <div class="xin-theme-presets" aria-label="Theme presets">
-        <button type="button" data-xin-theme-choice="midnight"><i class="xin-theme-swatch midnight"></i><span>Anime BG</span></button>
-        <button type="button" data-xin-theme-choice="crimson"><i class="xin-theme-swatch crimson"></i><span>Crimson</span></button>
-        <button type="button" data-xin-theme-choice="cyber-blue"><i class="xin-theme-swatch cyber-blue"></i><span>Cyber Blue</span></button>
-        <button type="button" data-xin-theme-choice="purple"><i class="xin-theme-swatch purple"></i><span>Purple</span></button>
-        <button type="button" data-xin-theme-choice="amoled"><i class="xin-theme-swatch amoled"></i><span>AMOLED</span></button>
-      </div>
-      <div class="xin-theme-custom">
-        <label for="xinThemeAccent">CUSTOM ACCENT COLOR</label>
-        <input id="xinThemeAccent" type="color" value="#55eaff">
-        <label for="xinThemeWallpaper">BACKGROUND IMAGE URL (OPTIONAL)</label>
-        <input id="xinThemeWallpaper" type="url" placeholder="https://example.com/wallpaper.jpg" autocomplete="url">
-        <button id="xinThemeWallpaperApply" type="button">APPLY BACKGROUND</button>
-      </div>
-      <div class="xin-theme-footer">
-        <span id="xinThemeStatus" role="status" aria-live="polite">Theme tersimpan otomatis di perangkat ini.</span>
-        <button id="xinThemeDefault" type="button">↺ DEFAULT</button>
-      </div>
-    </section>
-  </div>
-
-  <!-- MAIN SCRIPTS -->
-  <script src="calculator.js"></script>
-  <script src="script.js"></script>
-  <script src="dashboard.js"></script>
-  <script src="admin.js"></script>
-  <script src="code-studio.js"></script>
-  <script src="website-builder.js"></script>
-  <script src="image-studio.js"></script>
-  <script src="video-studio.js"></script>
-  <script src="tools.js"></script>
-  <script src="theme.js"></script>
-  <script src="language.js"></script>
-  <script src="translate.js"></script>
-
-  <script src="https://www.youtube.com/iframe_api"></script>
-  <script src="music-player.js?v=20261215-12"></script>
-</body>
+    <script src="music-player.js"></script>
+  </body>
 </html>

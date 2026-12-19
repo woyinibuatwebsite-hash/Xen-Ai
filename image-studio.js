@@ -30,13 +30,14 @@
     });
   }
 
-  form.addEventListener("submit", async event => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const session = getSession();
     const prompt = promptInput.value.trim();
     const file = fileInput.files && fileInput.files[0];
 
     if (!session?.access_token) {
+      document.getElementById("authLoginBtn").click();
       setStatus("Login dulu untuk menggunakan Image Studio.", true);
       return;
     }
@@ -51,7 +52,7 @@
     }
 
     generateButton.disabled = true;
-    generateButton.textContent = "GENERATING...";
+    generateButton.textContent = "Sedang membuat…";
     result.hidden = true;
     setStatus("Xen sedang membuat gambar. Proses ini bisa memerlukan waktu...");
 
@@ -61,14 +62,14 @@
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": "Bearer " + session.access_token
+          Authorization: "Bearer " + session.access_token,
         },
         body: JSON.stringify({
           prompt,
           style: styleInput.value,
           aspectRatio: ratioInput.value,
-          image
-        })
+          image,
+        }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Gagal membuat gambar.");
@@ -81,7 +82,7 @@
       setStatus(error.message || "Terjadi kesalahan saat membuat gambar.", true);
     } finally {
       generateButton.disabled = false;
-      generateButton.textContent = "✦ GENERATE IMAGE";
+      generateButton.textContent = "Buat gambar";
     }
   });
 
@@ -92,11 +93,11 @@
     setStatus("Preview dibersihkan.");
   });
 
-  window.addEventListener("xin-auth-session", event => {
+  window.addEventListener("xin-auth-session", (event) => {
     if (event.detail?.session?.access_token) {
       setStatus("Siap membuat gambar. Tulis prompt kamu!");
     } else {
-      setStatus("Login diperlukan untuk membuat gambar.");
+      setStatus("Masuk untuk membuat gambar.");
     }
   });
   if (getSession()?.access_token) setStatus("Siap membuat gambar. Tulis prompt kamu!");

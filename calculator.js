@@ -17,7 +17,7 @@
     expression = "";
     justEvaluated = true;
   };
-  const format = value => {
+  const format = (value) => {
     if (!Number.isFinite(value)) throw new Error("Invalid result");
     const rounded = Number.parseFloat(value.toPrecision(12));
     return String(Object.is(rounded, -0) ? 0 : rounded);
@@ -31,8 +31,14 @@
     const take = () => tokens[index++];
 
     function primary() {
-      if (peek() === "+") { take(); return primary(); }
-      if (peek() === "-") { take(); return -primary(); }
+      if (peek() === "+") {
+        take();
+        return primary();
+      }
+      if (peek() === "-") {
+        take();
+        return -primary();
+      }
       if (peek() === "(") {
         take();
         const value = addSub();
@@ -121,30 +127,53 @@
     }
   }
 
-  keypad.addEventListener("click", event => {
+  keypad.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button || !keypad.contains(button)) return;
     if (button.dataset.action) runAction(button.dataset.action);
     else if (button.dataset.value) append(button.dataset.value);
   });
 
-  document.addEventListener("keydown", event => {
+  document.addEventListener("keydown", (event) => {
+    if (
+      document.body.dataset.route !== "calculator" ||
+      document.querySelector(
+        "dialog[open], .auth-modal.active, .xin-tools-modal.active, #xinThemePanel:not([hidden])",
+      ) ||
+      document.body.classList.contains("drawer-open")
+    )
+      return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
 
     // Do not steal Backspace or typing from other text fields.
     const active = document.activeElement;
-    const isEditingField = active && active !== display &&
-      (active.matches("input, textarea, select") || active.isContentEditable);
+    const isEditingField =
+      active && active !== display && (active.matches("input, textarea, select") || active.isContentEditable);
     if (isEditingField) return;
 
     const key = event.key;
-    if (/^[0-9.]$/.test(key)) { append(key); event.preventDefault(); }
-    else if (["+", "-", "*", "/"].includes(key)) { append(key); event.preventDefault(); }
-    else if (key === "Enter" || key === "=") { runAction("calculate"); event.preventDefault(); }
-    else if (key === "Backspace") { runAction("delete"); event.preventDefault(); }
-    else if (key === "Escape") { runAction("clear"); event.preventDefault(); }
-    else if (key === "%") { runAction("percent"); event.preventDefault(); }
-    else if (key === "(" || key === ")") { append(key); event.preventDefault(); }
+    if (/^[0-9.]$/.test(key)) {
+      append(key);
+      event.preventDefault();
+    } else if (["+", "-", "*", "/"].includes(key)) {
+      append(key);
+      event.preventDefault();
+    } else if (key === "Enter" || key === "=") {
+      runAction("calculate");
+      event.preventDefault();
+    } else if (key === "Backspace") {
+      runAction("delete");
+      event.preventDefault();
+    } else if (key === "Escape") {
+      runAction("clear");
+      event.preventDefault();
+    } else if (key === "%") {
+      runAction("percent");
+      event.preventDefault();
+    } else if (key === "(" || key === ")") {
+      append(key);
+      event.preventDefault();
+    }
   });
 
   render();

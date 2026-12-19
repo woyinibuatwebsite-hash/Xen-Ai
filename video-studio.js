@@ -24,13 +24,14 @@
     return window.xinCurrentSession || null;
   }
 
-  form.addEventListener("submit", async event => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const session = getSession();
     const prompt = promptInput.value.trim();
     const imageUrl = imageUrlInput.value.trim();
 
     if (!session?.access_token) {
+      document.getElementById("authLoginBtn").click();
       setStatus("Login dulu untuk menggunakan Video Studio.", true);
       return;
     }
@@ -45,24 +46,26 @@
     }
 
     generateButton.disabled = true;
-    generateButton.textContent = "GENERATING VIDEO...";
+    generateButton.textContent = "Sedang membuat video…";
     result.hidden = true;
-    setStatus("Xen sedang membuat video. Proses ini bisa memerlukan waktu cukup lama. Jangan tutup halaman dulu...");
+    setStatus(
+      "Xen sedang membuat video. Proses ini bisa memerlukan waktu cukup lama. Jangan tutup halaman dulu...",
+    );
 
     try {
       const response = await fetch("/api/video", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": "Bearer " + session.access_token
+          Authorization: "Bearer " + session.access_token,
         },
         body: JSON.stringify({
           prompt,
           model: modelInput.value,
           duration: Number(durationInput.value),
           aspectRatio: ratioInput.value,
-          imageUrl: imageUrl || null
-        })
+          imageUrl: imageUrl || null,
+        }),
       });
 
       if (!response.ok) {
@@ -83,7 +86,7 @@
       setStatus(error.message || "Terjadi kesalahan saat membuat video.", true);
     } finally {
       generateButton.disabled = false;
-      generateButton.textContent = "▶ GENERATE VIDEO";
+      generateButton.textContent = "Buat video";
     }
   });
 
@@ -97,11 +100,11 @@
     setStatus("Preview dibersihkan.");
   });
 
-  window.addEventListener("xin-auth-session", event => {
+  window.addEventListener("xin-auth-session", (event) => {
     if (event.detail?.session?.access_token) {
       setStatus("Siap membuat video. Tulis prompt kamu!");
     } else {
-      setStatus("Login diperlukan untuk membuat video.");
+      setStatus("Masuk untuk membuat video.");
     }
   });
   if (getSession()?.access_token) setStatus("Siap membuat video. Tulis prompt kamu!");

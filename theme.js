@@ -13,11 +13,12 @@
   if (!panel || !openButton) return;
 
   const presets = {
+    sky: { accent: "#a69cff", blue: "#735bfc" },
     midnight: { accent: "#55eaff", blue: "#5378ff" },
     crimson: { accent: "#ff4b64", blue: "#b51f42" },
     "cyber-blue": { accent: "#49a8ff", blue: "#315bff" },
     purple: { accent: "#c18aff", blue: "#7651e8" },
-    amoled: { accent: "#65f5d0", blue: "#20a987" }
+    amoled: { accent: "#65f5d0", blue: "#20a987" },
   };
 
   function validHex(value) {
@@ -53,8 +54,11 @@
   }
 
   function save(settings) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); }
-    catch (_) { if (status) status.textContent = "Penyimpanan browser tidak tersedia."; }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    } catch (_) {
+      if (status) status.textContent = "Penyimpanan browser tidak tersedia.";
+    }
   }
 
   function applyTheme(name, persist = true) {
@@ -63,22 +67,29 @@
     setAccent(presets[name].accent, presets[name].blue);
     const currentWallpaper = root.dataset.xinWallpaper || "";
     setWallpaper(currentWallpaper);
-    if (persist) save({ theme: name, accent: accentInput?.value || presets[name].accent, wallpaper: currentWallpaper });
-    panel.querySelectorAll("[data-xin-theme-choice]").forEach(button => {
+    if (persist)
+      save({ theme: name, accent: accentInput?.value || presets[name].accent, wallpaper: currentWallpaper });
+    panel.querySelectorAll("[data-xin-theme-choice]").forEach((button) => {
       const active = button.dataset.xinThemeChoice === name;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
     });
-    if (status) status.textContent = name === "midnight" ? "Anime BG original aktif." : name.replace("-", " ") + " aktif.";
+    if (status)
+      status.textContent =
+        "Tema " +
+        (panel.querySelector('[data-xin-theme-choice="' + name + '"] span')?.textContent || name) +
+        " aktif.";
   }
 
   function load() {
     let settings = null;
-    try { settings = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (_) {}
+    try {
+      settings = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    } catch (_) {}
     if (!settings || !presets[settings.theme]) {
-      root.dataset.xinTheme = "midnight";
+      root.dataset.xinTheme = "sky";
       root.dataset.xinWallpaper = "";
-      applyTheme("midnight", false);
+      applyTheme("sky", false);
       return;
     }
     root.dataset.xinWallpaper = settings.wallpaper || "";
@@ -101,10 +112,14 @@
 
   openButton.addEventListener("click", openPanel);
   closeButton?.addEventListener("click", closePanel);
-  panel.addEventListener("click", event => { if (event.target === panel) closePanel(); });
-  document.addEventListener("keydown", event => { if (event.key === "Escape" && !panel.hidden) closePanel(); });
+  panel.addEventListener("click", (event) => {
+    if (event.target === panel) closePanel();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !panel.hidden) closePanel();
+  });
 
-  panel.querySelectorAll("[data-xin-theme-choice]").forEach(button => {
+  panel.querySelectorAll("[data-xin-theme-choice]").forEach((button) => {
     button.addEventListener("click", () => {
       root.dataset.xinWallpaper = root.dataset.xinWallpaper || "";
       applyTheme(button.dataset.xinThemeChoice);
@@ -112,7 +127,7 @@
   });
 
   accentInput?.addEventListener("input", () => {
-    const theme = presets[root.dataset.xinTheme] ? root.dataset.xinTheme : "midnight";
+    const theme = presets[root.dataset.xinTheme] ? root.dataset.xinTheme : "sky";
     setAccent(accentInput.value, presets[theme].blue);
     save({ theme, accent: accentInput.value, wallpaper: root.dataset.xinWallpaper || "" });
     if (status) status.textContent = "Warna aksen diperbarui.";
@@ -125,29 +140,19 @@
       return;
     }
     root.dataset.xinWallpaper = value;
-    const theme = presets[root.dataset.xinTheme] ? root.dataset.xinTheme : "midnight";
+    const theme = presets[root.dataset.xinTheme] ? root.dataset.xinTheme : "sky";
     save({ theme, accent: accentInput?.value || presets[theme].accent, wallpaper: value });
     if (status) status.textContent = value ? "Background berhasil diterapkan." : "Background custom dihapus.";
   });
 
   defaultButton?.addEventListener("click", () => {
-    root.dataset.xinTheme = "midnight";
+    root.dataset.xinTheme = "sky";
     root.dataset.xinWallpaper = "";
-    root.style.removeProperty("--xin-wallpaper");
-    root.removeAttribute("data-xin-wallpaper-active");
-    root.style.removeProperty("--cyan");
-    root.style.removeProperty("--blue");
-    root.style.removeProperty("--xin-accent");
-    if (accentInput) accentInput.value = presets.midnight.accent;
-    if (wallpaperInput) wallpaperInput.value = "";
-    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
-    panel.querySelectorAll("[data-xin-theme-choice]").forEach(button => {
-      const active = button.dataset.xinThemeChoice === "midnight";
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-pressed", String(active));
-    });
-    if (status) status.textContent = "Anime BG dan tampilan asli website dipulihkan.";
+    applyTheme("sky", false);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (_) {}
+    if (status) status.textContent = "Tampilan awal dipulihkan.";
   });
-
   load();
 })();
