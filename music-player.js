@@ -5,7 +5,7 @@
   const tracks = [
     { title: "EEEA", artist: "DIA", type: "audio", src: "assets/eeea-dia.mp3" },
     { title: "ABOUT YOU", artist: "THE 1975", type: "audio", src: "assets/about-you.mp3?v=20261214-2" },
-    { title: "DOA", artist: "KB31", type: "search", query: "DOA KB31" },
+    { title: "DOA", artist: "K3BI", type: "youtube", id: "nr54tcuycZU" },
     { title: "AMNESIA", artist: "AL GHAZALI", type: "youtube", id: "Fo9o_2InL4A" },
     { title: "WISH YOU WERE HERE", artist: "NECK DEEP", type: "youtube", id: "VyPwEZTIpVc" },
     { title: "DECEMBER", artist: "NECK DEEP", type: "youtube", id: "8NnQs3EtoqU" },
