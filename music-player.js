@@ -7,12 +7,12 @@
     { title: "ABOUT YOU", artist: "THE 1975", type: "audio", src: "assets/about-you.mp3?v=20261214-2" },
     { title: "DOA", artist: "KB31", type: "search", query: "DOA KB31" },
     { title: "AMNESIA", artist: "AL GHAZALI", type: "youtube", id: "Fo9o_2InL4A" },
-    { title: "WISH YOU WERE HERE", artist: "NECK DEEP", type: "search", query: "Neck Deep Wish You Were Here" },
+    { title: "WISH YOU WERE HERE", artist: "NECK DEEP", type: "youtube", id: "VyPwEZTIpVc" },
     { title: "DECEMBER", artist: "NECK DEEP", type: "youtube", id: "8NnQs3EtoqU" },
     { title: "SADRAH", artist: "FOR REVENGE", type: "youtube", id: "7-5zYarUeX4" },
     { title: "THE ONE THAT GOT AWAY", artist: "KATY PERRY", type: "youtube", id: "Ahha3Cqe_fk" },
     { title: "THAT SHOULD BE ME", artist: "JUSTIN BIEBER", type: "youtube", id: "2Xulk9Ahqmc" },
-    { title: "HOPE", artist: "XXXTENTACION", type: "search", query: "XXXTENTACION Hope official" },
+    { title: "HOPE", artist: "XXXTENTACION", type: "youtube", id: "KyAcMpQUY5s" },
   ];
   let current = 0,
     seeking = false,
@@ -109,7 +109,7 @@
       audio.pause();
       if (ytPlayer && ytReady) ytPlayer.pauseVideo();
       if (ytWrap) ytWrap.hidden = true;
-      $("musicStatus").textContent = "Tekan putar untuk mencari lagu ini di YouTube.";
+      $("musicStatus").textContent = "Lagu ini belum tersedia untuk diputar di dalam Xen AI.";
     } else if (track.type === "audio") {
       pendingAutoplay = false;
       if (ytPlayer && ytReady) ytPlayer.pauseVideo();
@@ -130,11 +130,7 @@
   }
   async function toggle() {
     if (tracks[current].type === "search") {
-      window.open(
-        "https://www.youtube.com/results?search_query=" + encodeURIComponent(tracks[current].query),
-        "_blank",
-        "noopener,noreferrer",
-      );
+      $("musicStatus").textContent = "Lagu ini belum tersedia di pemutar Xen AI. Pilih lagu lain.";
     } else if (isYoutube()) {
       if (!ytPlayer || !ytReady) {
         pendingAutoplay = true;
