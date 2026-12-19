@@ -405,7 +405,7 @@
     }
   });
 
-  const modeNames = { casual: "Santai", professional: "Profesional", toxic: "Toxic" };
+  const modeNames = { casual: "Santai", professional: "Profesional" };
   let mode = "casual";
   const panel = $("historyPanel"),
     list = $("historyList"),
@@ -1065,7 +1065,7 @@
         promptInput.focus();
         return;
       }
-      const command = { "/santai": "casual", "/professional": "professional", "/toxic": "toxic" }[
+      const command = { "/santai": "casual", "/professional": "professional" }[
         message.toLowerCase()
       ];
       if (typeof command === "string") {
