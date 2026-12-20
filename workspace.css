@@ -2557,3 +2557,142 @@ textarea::placeholder {
     padding: 16px 0 max(15px, env(safe-area-inset-bottom));
   }
 }
+
+/* Games */
+@font-face {
+  font-family: "Xen City Display";
+  src: url(xen-city/assets/anton.woff2) format("woff2");
+  font-display: swap;
+}
+#navMenu .games-nav small {
+  background: #ff86451b;
+  color: #ffae80;
+  letter-spacing: 0.04em;
+  font-size: 10px;
+}
+.city-shortcut {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 14px;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #2a1c20, #13141e 60%);
+  border: 1px solid #ffc69923;
+  padding: 11px 18px 11px 11px;
+  transition: border-color .2s;
+}
+.city-shortcut:hover { border-color: #fda07590; }
+.city-shortcut img { object-fit: cover; border-radius: 9px; }
+.city-shortcut strong,
+.city-shortcut small { display: block; }
+.city-shortcut strong { font: 700 16px/1.5 var(--headline); letter-spacing: -.025em; }
+.city-shortcut small { color: #bbb9c6; font-size: 13px; }
+.city-shortcut b, .city-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.city-shortcut b { margin-left: auto; color: #ffb48b; }
+.city-shortcut b svg, .city-start svg { width: 16px; height: 16px; fill: currentColor; }
+#games #gamesTitle { margin: 0 0 24px; }
+.city-feature {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(26px, 5vw, 76px);
+  width: 100%;
+  min-height: clamp(380px, 37vw, 520px);
+  border-radius: 23px;
+  background: #08161b;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #ffffff26;
+}
+.city-feature::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #081217bd, transparent 70%),
+    url(xen-city/assets/aruna.webp) center 45% / cover;
+  transition: transform .5s;
+}
+.city-release {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-size: 11px;
+  letter-spacing: .14em;
+  font-weight: 750;
+}
+.city-release span {
+  padding: 3px 9px;
+  background: #fa70362b;
+  color: #ffc39b;
+  font-size: 10px;
+  border: 1px solid #ffab7945;
+  border-radius: 6px;
+  letter-spacing: .08em;
+}
+.city-wordmark {
+  margin: .26em 0 .36em;
+  transform: skew(-8deg);
+  font: 400 clamp(76px, 8vw, 120px)/1.15 "Xen City Display", Impact, sans-serif;
+  letter-spacing: -.02em;
+  text-shadow: 0 4px 28px #03081460;
+}
+.city-wordmark em {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 850 .238em var(--headline);
+  letter-spacing: .32em;
+  color: #ff7537;
+  gap: .48em;
+  margin-top: .2em;
+}
+.city-wordmark em::before,
+.city-wordmark em::after { content: ""; height: .09em; flex: 1; background: currentColor; }
+.city-wordmark em::after { margin-left: -.32em; }
+.city-start {
+  font-size: 15px;
+  background: #ff7b40;
+  padding: 14px 24px;
+  border-radius: 12px;
+  color: #180e09;
+}
+.city-feature:hover .city-start { background: #ff9866; }
+.city-guide {
+  margin-top: clamp(21px, 3vw, 38px);
+  display: grid;
+  gap: clamp(18px, 5vw, 86px);
+  grid-template-columns: 1fr 1fr;
+}
+.city-guide h3 { margin: 0 0 10px; font: 700 19px var(--headline); letter-spacing: -.03em; }
+.city-guide p { font-size: 15px; color: var(--secondary); line-height: 1.65; }
+.city-guide p+p { margin-top: 7px; }
+.city-guide strong { color: var(--text); margin-right: 5px; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .city-feature:hover::before { transform: scale(1.025); }
+}
+@media (max-width:660px) {
+  .city-shortcut { gap: 10px; margin-top:10px; padding: 10px 12px 10px 10px; }
+  .city-shortcut img { width: 18vw; max-width: 80px; height: 46px; }
+  .city-shortcut strong { font-size: 14px; }
+  .city-shortcut small { font-size: 11px; }
+  .city-shortcut b { font-size: 13px; gap: 4px; }
+  .city-guide { grid-template-columns: 1fr; }
+  .city-guide p { font-size: 14px; }
+  #games #gamesTitle { margin-bottom: 18px; }
+  .city-feature { min-height: clamp(345px, 49svh, 452px); border-radius: 18px; justify-content: flex-end; padding: 23px; }
+  .city-feature::before { background: linear-gradient(0deg,#050d14f7 0%,#080f18ac 32%,transparent 74%),url(xen-city/assets/aruna.webp) 78% 45%/cover; }
+  .city-wordmark { font-size: clamp(57px, 17.4vw, 86px); }
+  .city-release { font-size: 10px; margin-bottom: auto; text-shadow: 0 1px 5px black; }
+  .city-release span { background: #17141cbd; color: #ffcca7; }
+  .city-start { padding: 12px 19px; font-size: 14px; }
+}

@@ -115,7 +115,7 @@
   });
   function route() {
     const hash = location.hash.slice(1);
-    let name = ["about", "games"].includes(hash) ? "home" : hash;
+    let name = hash === "about" ? "home" : hash;
     if (!pages.has(name) || pages.get(name).hidden) name = "ai";
     body.dataset.route = name;
     for (const [id, el] of pages) el.classList.toggle("is-current", id === name);
@@ -125,7 +125,8 @@
     });
     const label = document.querySelector('#sidebar a[href="#' + name + '"] span');
     $("routeName").textContent = name === "ai" ? "" : label?.textContent || "Bahasa jawaban";
-    if (name === "home" && hash !== "home") $(hash)?.scrollIntoView({ block: "start" });
+    if (name === "home" && hash === "about") $("about").scrollIntoView({ block: "start" });
+    else if (name === "games" || name === "home") pages.get(name).scrollTop = 0;
     else if (name === "ai" && !body.classList.contains("in-chat")) $("ai").scrollTop = 0;
     body.classList.toggle("is-scrolled", name === "ai" && $("ai").scrollTop > 32);
     syncVideo();

@@ -41,7 +41,28 @@ export function controls(get, active, command) {
       if (!e.repeat) command('escape')
       return
     }
-    if (!active()) return
+    if (
+      !active() ||
+      ![
+        'KeyW',
+        'KeyA',
+        'KeyS',
+        'KeyD',
+        'KeyE',
+        'KeyF',
+        'KeyJ',
+        'KeyM',
+        'KeyP',
+        'Space',
+        'ShiftLeft',
+        'ShiftRight',
+        'ArrowUp',
+        'ArrowDown',
+        'ArrowLeft',
+        'ArrowRight',
+      ].includes(e.code)
+    )
+      return
     e.preventDefault()
     pressed.add(e.code)
     if (!e.repeat) {
@@ -57,6 +78,7 @@ export function controls(get, active, command) {
   surface.oncontextmenu = (e) => e.preventDefault()
   surface.onpointerdown = (e) => {
     if (!active()) return
+    if (look) return
     surface.setPointerCapture(e.pointerId)
     look = { id: e.pointerId, x: e.clientX, y: e.clientY }
   }
@@ -92,6 +114,7 @@ export function controls(get, active, command) {
     knob.style.transform = `translate(${joystick.x * r.width * 0.29}px,${-joystick.y * r.height * 0.29}px)`
   }
   stick.onpointerdown = (e) => {
+    if (finger !== null) return
     stick.setPointerCapture(e.pointerId)
     finger = e.pointerId
     drag(e)
@@ -107,8 +130,9 @@ export function controls(get, active, command) {
   const end = (e) => {
     if (e.pointerId === finger) resetStick()
     if (e.pointerId === look?.id) look = null
-    pointers.get(e.pointerId)?.classList.remove('on')
+    const released = pointers.get(e.pointerId)
     pointers.delete(e.pointerId)
+    if (released && ![...pointers.values()].includes(released)) released.classList.remove('on')
   }
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
     document.addEventListener(event, end)
@@ -124,7 +148,11 @@ export function audio(enabled) {
   function init() {
     if (!enabled() || !window.AudioContext) return
     if (!ctx) {
-      ctx = new AudioContext()
+      try {
+        ctx = new AudioContext()
+      } catch {
+        return
+      }
       master = ctx.createGain()
       master.connect(ctx.destination)
       master.gain.value = 0.37

@@ -116,7 +116,7 @@ const put = (s, t) => {
   if (el.textContent !== t) el.textContent = t
 }
 let elapsed = 1
-export function hud(dt, sim, world, state, cam, mode) {
+export function hud(dt, sim, world, state, cam, mode, marker = null) {
   const p = sim.player,
     goal = sim.destination(),
     act = sim.context()
@@ -144,7 +144,8 @@ export function hud(dt, sim, world, state, cam, mode) {
   if (p.driving) put('#speed span', String(Math.round(Math.abs(p.velocity) * 3.6)))
   way.hidden = !goal
   if (goal) {
-    v.set(goal.x, 2.83, goal.z).project(cam)
+    if (marker) v.copy(marker)
+    else v.set(goal.x, 2.83, goal.z).project(cam)
     const behind = v.z > 1 || v.z < -1
     if (behind) {
       const left = delta(sim.view.yaw, Math.atan2(goal.x - p.x, p.z - goal.z)) < 0

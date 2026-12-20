@@ -1,8 +1,10 @@
 # XEN CITY: NEW ERA
 
-**Alpha 1.0** adalah game jelajah kota 3D untuk satu pemain. Di Teluk Aruna, kamu mulai di Jl. Samudra dengan Rp50.000, mobil sport dan motor. Semua model, jalan, tekstur prosedural, suara sintetis dan animasi berjalan di browser. Tidak perlu akun atau kunci API.
+**Alpha 1.0.1** adalah game jelajah kota 3D untuk satu pemain. Di Teluk Aruna, kamu mulai di Jl. Samudra dengan Rp50.000, mobil sport dan motor. Semua model, jalan, tekstur prosedural, suara sintetis dan animasi berjalan di browser. Tidak perlu akun atau kunci API.
 
 ## Langsung main
+
+Di [Xen AI](https://www.xinai.my.id/#games), pilih **Games → Main sekarang**. Akses langsung juga tersedia di kartu XEN CITY di bawah Studio kreatif. Untuk kembali dari game, tekan **Jeda → Kembali ke Xen AI**. Tautan kembali tersedia pada versi web di jalur /xen-city/.
 
 Kalau kamu mengunduh paket ZIP rilis, ekstrak semua isinya. Buka **Mainkan.html** di sebelah folder **xen-city** dengan browser yang mendukung WebGL 2. File itu sudah berisi semua aset. Di Android, pilih browser saat membuka file unduhan. Kalau aplikasi pengelola berkas hanya menampilkan teks atau memblokir JavaScript, pakai versi yang disajikan lewat HTTP. Posisi mendatar memudahkan kontrol dua jempol.
 
@@ -40,11 +42,12 @@ Berhenti dulu untuk turun. Jika tersangkut, buka **Jeda → Kembali ke titik awa
 
 ## Pengaturan dan penyimpanan
 
+- Jika WebGL 2 tidak tersedia atau koneksi grafis terputus, game memakai tampilan 2D dari atas. Misi, GPS, kendaraan, dan saldo tetap memakai simulasi yang sama. Muat ulang game pada perangkat yang mendukung WebGL 2 untuk kembali ke tampilan 3D.
 - **Low** menurunkan resolusi, memperpendek jarak gambar, dan memakai bayangan kontak. **Medium** dan **High** menambahkan bayangan dinamis masing-masing 1024 dan 2048 piksel. Resolusi gambar menyesuaikan beban saat bermain. Mulai dengan Medium di HP dan gunakan Low jika gerakan tersendat.
 - Waktu berjalan selama permainan. Cuaca otomatis mengikuti jam kota. Cerah, berawan, dan hujan juga bisa dipilih langsung di Pengaturan.
-- Saldo, cat, kemajuan misi, jumlah misi selesai, jam kota, cuaca, suara, dan kualitas grafis tersimpan melalui `localStorage` dengan kunci `xencity.aruna.alpha1`. Posisi dan pin manual dimulai ulang saat halaman dimuat ulang. Penyimpanan bergantung pada izin dan alamat halaman. Versi unduhan dan web memiliki penyimpanan masing-masing.
+- Saldo, cat, kemajuan misi, jumlah misi selesai, jam kota, cuaca, suara, pengaturan sentuh, dan kualitas grafis tersimpan melalui `localStorage` dengan kunci `xencity.aruna.alpha1`. Posisi dan pin manual dimulai ulang saat halaman dimuat ulang. Penyimpanan bergantung pada izin dan alamat halaman. Versi unduhan dan web memiliki penyimpanan masing-masing.
 
-## Batas Alpha 1.0
+## Batas Alpha 1.0.1
 
 Peta memiliki 30 blok dengan sembilan tujuan GPS. Karakter dan kendaraan dibentuk dengan geometri prosedural. Ilustrasi pembuka terpisah dari grafis 3D saat bermain. Rumah dan garasi menggunakan menu interaktif di lokasi. Bangunan lainnya berfungsi sebagai eksterior. Lalu lintas mengikuti jalur tetap. Pejalan kaki bersifat dekoratif. Ada tabrakan dengan bangunan, kendaraan dan benda utama, dengan pendekatan sederhana untuk bentuk kendaraan. Beberapa properti pantai dapat dilewati. Versi ini tidak memiliki multiplayer atau sinkronisasi cloud.
 
@@ -60,6 +63,7 @@ Peta memiliki 30 blok dengan sembilan tujuan GPS. Karakter dan kendaraan dibentu
 | `src/people.js` dan `src/vehicles.js` | Model, animasi dan warna kendaraan |
 | `src/simulation.js` | Gerak, lalu lintas, kamera, GPS, interaksi dan hadiah |
 | `src/hud.js`, `src/icons.js` dan `src/controls.js` | Antarmuka, peta, input dan audio |
+| `src/lite.js` | Tampilan alternatif Canvas 2D dari atas |
 | `src/three.js` | Build ES lokal Three.js r180 dengan ekspor yang digunakan game |
 
 Setelah menyalakan server lokal, buka [tes permainan](http://127.0.0.1:8080/tests/check.html). Tes memakai simulasi yang sama dengan game dan tidak mengubah simpanan pemain. Misi pertama berjalan melalui input gerak. Tiga misi lain menguji pemicu di tiap tujuan. Untuk pemeriksaan manual, uji kemudi dan gas bersamaan, coba putar layar saat berkendara, lalu jeda, ubah kualitas dan muat ulang untuk memeriksa penyimpanan.

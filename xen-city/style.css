@@ -827,3 +827,103 @@ kbd {
     opacity: 0.96;
   }
 }
+
+#lite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#backToXen {
+  color: #fff;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  background: #0a141aa1;
+  border: 1px solid #fffcf53d;
+  border-radius: 100px;
+  padding: 9px 16px 9px 10px;
+  gap: 4px;
+  font-weight: 800;
+  font-size: 14px;
+}
+#backToXen svg {
+  width: 19px;
+  height: 19px;
+}
+#backToXen:hover {
+  background: #2a343b;
+}
+#backToXen:not([hidden]) + .brand {
+  margin-right: auto;
+  margin-left: 22px;
+}
+@media (max-width: 570px) {
+  #backToXen:not([hidden]) + .brand {
+    display: none;
+  }
+}
+#box .row[href] {
+  display: flex;
+  text-decoration: none;
+  color: inherit;
+  align-items: center;
+  font-weight: 800;
+}
+#box .row[href]:hover {
+  background: #ffffff25;
+}
+
+@media (max-width: 370px) {
+  :root {
+    --pad: 12px;
+    --round: clamp(42px, 14vw, 52px);
+  }
+  .choices {
+    gap: 6px;
+  }
+  .option {
+    padding: 11px 5px;
+    font-size: 12px;
+  }
+  .row {
+    padding: 11px 9px;
+    gap: 10px;
+  }
+  .touch #mission {
+    max-width: calc(100vw - 124px);
+  }
+  .touch #mission .emblem {
+    display: none;
+  }
+  .touch #speed {
+    left: 35%;
+  }
+  .touch #toast {
+    top: 32%;
+    font-size: 12px;
+  }
+}
+@media (max-height: 385px) and (min-width: 500px) {
+  .touch #toast {
+    top: 23%;
+    max-width: 53vw;
+    font-size: 12px;
+    padding: 8px;
+  }
+}
+@media (max-width: 560px) and (min-aspect-ratio: 4/5) {
+  .touch #mission {
+    top: calc(var(--t) + 52px);
+    max-width: 58vw;
+  }
+  .touch #toast {
+    top: 34%;
+    font-size: 12px;
+  }
+  .touch #speed {
+    bottom: calc(var(--b) + var(--round) + 8px);
+    left: 44%;
+  }
+}

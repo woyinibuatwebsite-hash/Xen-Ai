@@ -113,7 +113,7 @@ function traffic(scene) {
       }
     }
   }
-  return { tick, cars }
+  return { tick, cars, people }
 }
 export function simulation(scene, camera, world, state, ui) {
   const people = traffic(scene),
@@ -346,6 +346,7 @@ export function simulation(scene, camera, world, state, ui) {
   }
   return {
     player,
+    traffic: people,
     rides,
     view,
     reset,

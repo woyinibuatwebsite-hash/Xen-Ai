@@ -7,10 +7,12 @@ import { icon, $ } from './icons.js'
 import { jobs, spots, clamp, dist } from './map.js'
 import { paints } from './vehicles.js'
 import { hud, drawMap, money, clock, weatherNames } from './hud.js'
+import { overhead } from './lite.js'
 const key = 'xencity.aruna.alpha1'
 const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0
-document.body.classList.toggle('touch', touch)
 const state = {
+  started: false,
+  touch,
   level: touch ? 1 : 2,
   hour: 17.18,
   mode: -1,
@@ -21,12 +23,12 @@ const state = {
   sound: true,
   completed: 0,
 }
-let saved = false,
-  local = true
+let local = true
 try {
   const d = JSON.parse(localStorage.getItem(key))
   if (d && typeof d === 'object') {
-    saved = true
+    state.started = d.started === true || (d.started == null && Number.isFinite(d.hour))
+    if (typeof d.touch === 'boolean') state.touch = d.touch
     for (const k of ['cash', 'completed', 'hour']) if (Number.isFinite(d[k]) && d[k] >= 0) state[k] = d[k]
     state.hour %= 24
     for (const k of ['level', 'mode', 'mission'])
@@ -34,15 +36,19 @@ try {
     if (jobs[state.mission]?.steps[d.step] && Number.isInteger(d.step)) state.step = d.step
     if (Array.isArray(d.paint))
       state.paint = state.paint.map((p, i) =>
-        paints[d.paint[i]] && Number.isInteger(d.paint[i]) ? d.paint[i] : p,
+        Number.isInteger(d.paint[i]) && paints[d.paint[i]] ? d.paint[i] : p,
       )
     if (typeof d.sound === 'boolean') state.sound = d.sound
   }
 } catch {
   local = false
 }
+document.body.classList.toggle('touch', state.touch)
+const backToXen = $('#backToXen')
+backToXen.hidden = !/^https?:$/.test(location.protocol) || !location.pathname.includes('/xen-city/')
 let sim,
   renderer,
+  lite,
   sky,
   world,
   scene,
@@ -110,9 +116,14 @@ function renderPanel() {
         'home',
         local ? 'Progres tersimpan di browser ini' : 'Penyimpanan lokal tidak tersedia',
       )
+    if (!backToXen.hidden)
+      html += '<a class="row" href="../#games">' + icon('left') + 'Kembali ke Xen AI</a>'
   } else if (where === 'settings') {
     title = 'Pengaturan'
     html =
+      (lite
+        ? '<p>Mode ringan 2D aktif karena WebGL 2 tidak tersedia. Kualitas mengatur resolusi gambar.</p>'
+        : '') +
       '<span class="label">Kualitas grafis</span>' +
       choices('quality', options, state.level) +
       '<span class="label">Cuaca</span>' +
@@ -192,14 +203,17 @@ function panel(name) {
   input.clear()
   sound.tick(null, 0)
   overlay.hidden = false
+  hero.inert = true
   screen.hidden = true
   renderPanel()
   box.scrollTop = 0
+  box.querySelector('.head button').focus({ preventScroll: true })
 }
 function resume() {
   where = prior = ''
   input.clear()
   overlay.hidden = true
+  hero.inert = false
   screen.hidden = !inGame
   last = performance.now()
 }
@@ -210,10 +224,10 @@ function close() {
 function sync() {
   $('.sound').innerHTML = icon(state.sound ? 'sound' : 'mute')
   $('#full').hidden = !document.fullscreenEnabled
-  $('#start b').textContent = saved || sim ? 'LANJUT MAIN' : 'MULAI MAIN'
+  $('#start b').textContent = state.started ? 'LANJUT MAIN' : 'MULAI MAIN'
 }
 function resize() {
-  if (!renderer) return
+  if (!camera || (!renderer && !lite)) return
   let width = innerWidth,
     height = innerHeight
   const dpr = Math.min(
@@ -221,11 +235,42 @@ function resize() {
     [0.89, 1.22, 1.64][state.level],
     Math.sqrt([520000, 970000, 1900000][state.level] / (width * height)),
   )
-  renderer.setPixelRatio(dpr * scale)
-  renderer.setSize(width, height, false)
   camera.aspect = width / height
   camera.updateProjectionMatrix()
+  if (lite) {
+    lite.resize(dpr * scale)
+    lite.render(0, weather())
+    return
+  }
+  renderer.setPixelRatio(dpr * scale)
+  renderer.setSize(width, height, false)
   if (inGame && sim) renderer.render(scene, camera)
+}
+function startGraphics() {
+  const canvas = $('#game')
+  let context = null
+  try {
+    context = canvas.getContext('webgl2', { antialias: !touch, powerPreference: 'high-performance' })
+    if (context) {
+      renderer = new T.WebGLRenderer({ canvas, context })
+      renderer.toneMapping = T.ACESFilmicToneMapping
+      renderer.toneMappingExposure = 1.085
+      sky = atmosphere(scene, renderer)
+      sky.quality(state.level)
+    }
+  } catch {
+    renderer?.dispose()
+    renderer = sky = null
+  }
+  if (!renderer) lite = overhead($('#lite'), world, sim, state)
+}
+function useLite() {
+  if (!sim || lite) return
+  lite = overhead($('#lite'), world, sim, state)
+  renderer?.dispose()
+  renderer = sky = null
+  resize()
+  notify('Mode ringan 2D aktif')
 }
 async function enter() {
   if (busy) return
@@ -233,29 +278,25 @@ async function enter() {
   start.disabled = true
   $('#error').textContent = ''
   $('#start b').textContent = 'MEMUAT…'
-  sound.ping(0)
-  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
   try {
+    sound.ping(0)
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
     if (!sim) {
-      renderer = new T.WebGLRenderer({
-        canvas: $('#game'),
-        antialias: !touch,
-        powerPreference: 'high-performance',
-      })
-      renderer.toneMapping = T.ACESFilmicToneMapping
-      renderer.toneMappingExposure = 1.085
       scene = new T.Scene()
       camera = new T.PerspectiveCamera(59.5, innerWidth / innerHeight, 0.065, 1024)
-      sky = atmosphere(scene, renderer)
       world = city(scene)
       sim = simulation(scene, camera, world, state, { notify, save, money, sound: sound.ping, panel })
-      sky.quality(state.level)
+    }
+    if (!renderer && !lite) {
+      startGraphics()
       resize()
     }
     inGame = true
     resume()
     step(1 / 60)
     hero.hidden = true
+    state.started = true
+    if (lite) notify('WebGL 2 tidak tersedia · Mode ringan 2D aktif')
     if (!local) notify('Progres hanya berlaku selama sesi ini')
     save()
   } catch (err) {
@@ -263,8 +304,8 @@ async function enter() {
     screen.hidden = true
     hero.hidden = false
     console.error(err)
-    $('#error').textContent =
-      'Game belum bisa dimuat. Buka di browser dengan WebGL 2 aktif. ' + err.message
+    sound.tick(null, 0)
+    $('#error').textContent = 'Game belum bisa dimuat. Coba muat ulang halaman. ' + err.message
   } finally {
     busy = false
     start.disabled = false
@@ -285,7 +326,11 @@ function command(cmd) {
     return
   }
   if (a === 'use') {
-    if (active()) sim.interact()
+    if (active()) {
+      const old = sim.player.driving
+      sim.interact()
+      if (old !== sim.player.driving) input.clear()
+    }
     return
   }
   if (a === 'jump') {
@@ -312,19 +357,26 @@ function command(cmd) {
     resume()
     return
   }
-  if (a === 'full') {
+  if (a === 'full' && document.fullscreenEnabled) {
     let op = document.fullscreenElement
       ? document.exitFullscreen()
       : document.documentElement.requestFullscreen()
     op.then(() => {
       if (where) renderPanel()
     }).catch(() => {
-      if (inGame) notify('Layar penuh tidak tersedia')
+      if (where)
+        box
+          .querySelector('.head')
+          .insertAdjacentHTML('afterend', '<p role="alert">Layar penuh tidak tersedia.</p>')
+      else if (inGame) notify('Layar penuh tidak tersedia')
       else $('#error').textContent = 'Layar penuh tidak tersedia'
     })
     return
   }
-  if (a === 'touch') document.body.classList.toggle('touch')
+  if (a === 'touch') {
+    state.touch = !state.touch
+    document.body.classList.toggle('touch', state.touch)
+  }
   if (a === 'sound') {
     state.sound = !state.sound
     sound.tick(null, 0)
@@ -374,11 +426,9 @@ window.addEventListener('pagehide', () => {
 })
 $('#game').addEventListener('webglcontextlost', (e) => {
   e.preventDefault()
+  if (!sim || lite) return
   save()
-  inGame = false
-  hero.hidden = false
-  resume()
-  $('#error').textContent = 'Grafis terhenti. Muat ulang halaman untuk melanjutkan.'
+  useLite()
 })
 function step(dt) {
   const value = input.value(),
@@ -386,12 +436,19 @@ function step(dt) {
   const sub = Math.ceil(dt * 60)
   for (let i = 0; i < sub; i++) sim.tick(dt / sub, value)
   state.hour = (state.hour + dt / 52) % 24
-  const mode = weather(),
-    light = sky.tick(dt, camera, p, state.hour, mode)
-  world.tick(p, light, state.level)
-  sound.tick(p, light.wet)
-  renderer.render(scene, camera)
-  hud(dt, sim, world, state, camera, mode)
+  const mode = weather()
+  if (!lite) {
+    const light = sky.tick(dt, camera, p, state.hour, mode)
+    world.tick(p, light, state.level)
+    try {
+      renderer.render(scene, camera)
+    } catch (error) {
+      console.warn('Beralih ke mode ringan', error)
+      useLite()
+    }
+  }
+  sound.tick(p, mode === 2 ? 1 : 0)
+  hud(dt, sim, world, state, camera, mode, lite?.render(dt, mode))
   jobTimer += dt
   if (jobTimer > 6) {
     save()
