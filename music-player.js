@@ -9,7 +9,7 @@
     { title: "AMNESIA", artist: "AL GHAZALI", type: "youtube", id: "Fo9o_2InL4A" },
     { title: "WISH YOU WERE HERE", artist: "NECK DEEP", type: "youtube", id: "VyPwEZTIpVc" },
     { title: "DECEMBER", artist: "NECK DEEP", type: "youtube", id: "8NnQs3EtoqU" },
-    { title: "SADRAH", artist: "FOR REVENGE", type: "youtube", id: "7-5zYarUeX4" },
+    { title: "JADIKAN AKU YANG KEDUA", artist: "ASTRID", type: "youtube", id: "pA_PkrSni7Y" },
     { title: "THE ONE THAT GOT AWAY", artist: "KATY PERRY", type: "youtube", id: "Ahha3Cqe_fk" },
     { title: "THAT SHOULD BE ME", artist: "JUSTIN BIEBER", type: "youtube", id: "2Xulk9Ahqmc" },
     { title: "HOPE", artist: "XXXTENTACION", type: "youtube", id: "KyAcMpQUY5s" },
