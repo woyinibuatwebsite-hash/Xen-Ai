@@ -22,6 +22,9 @@
           <span><small id="objective">MISI</small><strong id="step"></strong></span>
         </button>
         <div id="status">
+          <button id="club" data-act="club" title="Aktivitas (B)" aria-label="Aktivitas dan level">
+            <span data-icon="star"></span><b id="level">LV 1</b><i></i>
+          </button>
           <div class="details"><strong id="money"></strong><span id="clock"></span></div>
           <button class="square" data-act="pause" aria-label="Jeda" data-icon="pause"></button>
         </div>
@@ -30,13 +33,18 @@
         </button>
         <div id="way"><i></i><span></span></div>
         <div id="toast"></div>
-        <div id="speed"><span></span><small>KM/J</small></div>
+        <div id="speed">
+          <span></span><small>KM/J</small>
+          <div id="charge"><i></i></div>
+        </div>
+        <button id="snap" data-act="camera" data-icon="camera" hidden>Foto</button>
         <button id="use" data-act="use"><kbd>E</kbd><i data-icon="enter"></i><span></span></button>
         <div id="touch">
           <div id="stick"><i></i></div>
           <button id="run" class="round" data-hold="fast" aria-label="Lari" data-icon="run"></button>
           <button id="jump" class="round" data-act="jump" aria-label="Lompat" data-icon="jump"></button>
           <div id="driver">
+            <button class="round" data-hold="boost" aria-label="Nitro" data-icon="bolt">N₂O</button>
             <button class="round" data-hold="left" aria-label="Kiri" data-icon="left"></button>
             <button class="round" data-hold="right" aria-label="Kanan" data-icon="right"></button>
             <button class="round" data-hold="fast" aria-label="Rem tangan" data-icon="stop"></button>
@@ -44,6 +52,15 @@
             <button class="round" data-hold="up" aria-label="Gas" data-icon="gas"></button>
           </div>
         </div>
+      </div>
+      <div id="photo" hidden>
+        <button class="square" data-act="resume" data-icon="close" aria-label="Akhiri mode foto"></button>
+        <div class="photo-controls">
+          <button class="square" data-act="zoomout" aria-label="Perkecil">−</button>
+          <button id="shutter" data-act="shutter" data-icon="camera" aria-label="Ambil foto"></button>
+          <button class="square" data-act="zoomin" aria-label="Perbesar">+</button>
+        </div>
+        <div id="photoHint" role="status"></div>
       </div>
       <section id="hero">
         <div class="topline">
@@ -81,8 +98,7 @@
           <p id="error" role="alert"></p>
         </div>
         <div class="foot">
-          <span><b></b>ALPHA 1.0.1</span
-          ><span data-icon="pin">TELUK ARUNA &nbsp; / &nbsp; INDONESIA</span>
+          <span><b></b>ALPHA 1.1</span><span data-icon="pin">TELUK ARUNA &nbsp; / &nbsp; INDONESIA</span>
         </div>
       </section>
       <div id="overlay" hidden>

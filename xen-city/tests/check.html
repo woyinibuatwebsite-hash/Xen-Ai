@@ -20,7 +20,8 @@
     import { Scene, PerspectiveCamera } from '../src/three.js'
     import { city } from '../src/city.js'
     import { simulation } from '../src/simulation.js'
-    import { route, spots, spawn, dist } from '../src/map.js'
+    import { career, races, tokens } from '../src/activities.js'
+    import { route, spots, spawn, dist, jobs } from '../src/map.js'
     const out = document.querySelector('#result')
     function check(pass, title) {
       out.textContent += (pass ? 'LULUS   ' : 'GAGAL   ') + title + '\n'
@@ -114,6 +115,146 @@
       check(state.completed === i + 1 && state.mission === -1, 'Tahapan misi ' + (i + 1))
     }
     check(state.cash === 395000, 'Total saldo sesudah empat misi')
+
+    // Check routes, purchases and migration without using a real player's save.
+    const c = state.career
+    for (let j = 4; j < jobs.length; j++) {
+      sim.reset()
+      sim.startJob(j)
+      const job = jobs[j],
+        wallet = state.cash
+      if (job.needs) {
+        const spot = sim.destination()
+        Object.assign(p, { x: spot.x, z: spot.z })
+        simulate(3)
+        check(state.step === 0, 'Kendaraan wajib untuk ' + job.title)
+        sim.reset()
+        if (job.needs === 2) {
+          simulate(20, 1)
+          simulate(12)
+        }
+        sim.interact()
+        check(p.driving === job.needs, 'Kendaraan cocok untuk ' + job.title)
+      }
+      for (const [n] of job.steps) {
+        const pt = spots[n]
+        check(sim.destination() === pt, 'Tujuan ' + pt.name)
+        Object.assign(p, { x: pt.x, z: pt.z, velocity: 0 })
+        simulate(77)
+        if (job.photo) {
+          check(sim.atPhoto() && sim.destination() === pt, 'Foto butuh tombol rana di ' + pt.name)
+          sim.photograph()
+        }
+      }
+      check(
+        state.cash === wallet + job.pay && state.mission === -1,
+        'Hadiah ' + job.title + ' hanya sekali',
+      )
+    }
+    sim.reset()
+    check(!sim.fastTravel(0) || c.places.includes(0), 'Perjalanan cepat memerlukan kunjungan')
+    check(sim.fastTravel(10) && dist(p, spots[10]) < 5, 'Kembali ke mercusuar')
+    sim.reset()
+    const jobsDone = state.completed
+    sim.startJob(0)
+    sim.race(0)
+    Object.assign(p, { x: 160, z: 107 })
+    simulate(5)
+    check(!sim.events.trial.index, 'Jalan kaki tidak memulai balapan')
+    sim.reset()
+    sim.interact()
+    sim.race(0)
+    for (let k = 0; k < 90; k++) sim.tick(1 / 60, { x: 0, y: 1, boost: true })
+    check(
+      p.boosting && sim.boost[0] < 0.6 && p.velocity > 20,
+      'Nitro mempercepat mobil dan menguras tangki',
+    )
+    check(sim.events.trial.index === 1, 'Melewati start dari posisi parkir')
+    simulate(20, 0, 0, true)
+    check(!p.boosting && sim.boost[0] > 0.51, 'Nitro terisi ulang')
+    check(!sim.fastTravel(10), 'Tidak bisa memotong rute dengan perjalanan cepat')
+    for (const [j, r] of races.entries()) {
+      sim.race(j)
+      const funds = state.cash
+      for (const gate of r.gates) {
+        Object.assign(p, { x: gate.x, z: gate.z, velocity: 0, steer: 0 })
+        simulate(2)
+      }
+      check(
+        !sim.events.trial && c.best[j] > 0 && c.wins === j + 1 && state.cash === funds + r.pay + 50000,
+        'Rekor dan bonus emas ' + r.name,
+      )
+    }
+    check(
+      state.completed === jobsDone && state.mission === 0,
+      'Misi sebelumnya tetap aktif sesudah balapan',
+    )
+    sim.reset()
+    sim.startJob(-1)
+    const before = state.cash
+    for (let i = 0; i < tokens.length; i++) {
+      const pt = tokens[i]
+      const free = { ...pt }
+      world.walls.push(free, 0.34)
+      check(dist(free, pt) < 0.55, 'Koin X ' + (i + 1) + ' terjangkau')
+      Object.assign(p, { x: pt.x, z: pt.z })
+      simulate(6)
+    }
+    check(
+      c.coins.length === tokens.length && state.cash === before + tokens.length * 10000 + 100000,
+      'Hadiah semua koin X tanpa duplikasi',
+    )
+    const old = state.cash
+    for (let n = 0; n < 3; n++) sim.events.tune(0, 2)
+    check(
+      !sim.events.tune(0, 2) &&
+        c.tuning[0][2] === 3 &&
+        c.tuning[1][2] === 0 &&
+        state.cash === old - 265000,
+      'Batas modifikasi dan garasi terpisah',
+    )
+    state.cash = 10
+    check(!sim.events.tune(1, 1) && state.cash === 10, 'Tolak pembelian saat saldo kurang')
+    sim.wear(3)
+    const copy = career(JSON.parse(JSON.stringify(c)))
+    check(
+      copy.jacket === 3 && copy.best[2] === c.best[2] && copy.tuning[0][2] === 3,
+      'Progres dan rekor bisa dimuat lagi',
+    )
+    const bad = career({
+      jacket: 5,
+      tuning: [[999, -100, 'x']],
+      coins: [-1, 4, 4, '1', 82],
+      best: [-1, {}, 0],
+    })
+    check(
+      bad.jacket === 0 && bad.coins.length === 1 && bad.best[0] === 0 && bad.tuning[0].join('') === '300',
+      'Validasi data lama dan data tidak valid',
+    )
+    check(career(null, 4).xp === 320, 'Bonus XP dari misi versi lama')
+
+    sim.reset()
+    Object.assign(p, { x: 185, z: 61 })
+    sim.interact()
+    simulate(1)
+    check(sim.panorama && camera.position.y < 4, 'Naik bianglala dari bawah')
+    simulate(1260)
+    check(camera.position.y > 32, 'Kabin sampai di atas')
+    simulate(1261)
+    check(!sim.panorama && p.x === 185 && p.z === 61, 'Turun otomatis ke tempat semula')
+    sim.interact()
+    simulate(4)
+    sim.interact()
+    check(!sim.panorama && p.y === 0, 'Boleh turun sebelum selesai')
+    sim.reset()
+    sim.interact()
+    sim.race(0)
+    const startWins = c.wins
+    for (let i = 0; i < 1800 && sim.events.trial; i++) sim.tick(1 / 60, { x: 0, y: 1, boost: i < 110 })
+    check(
+      c.wins === startWins + 1 && !sim.events.trial,
+      'Sprint dari parkiran sampai finis dengan input gas dan nitro',
+    )
     document.body.dataset.done = 'true'
   </script>
 </html>

@@ -17,6 +17,9 @@ export const spots = [
   { x: -151, z: 38, name: 'Pasar Senja', icon: 'shop' },
   { x: 40, z: 152, name: 'Studio 88', icon: 'pin' },
   { x: 170, z: 210, name: 'Pantai Selatan', icon: 'sun' },
+  { x: 185, z: 61, name: 'Bianglala', icon: 'wheel' },
+  { x: 187, z: -158, name: 'Mercusuar', icon: 'tower' },
+  { x: -208, z: 152, name: 'Taman Barat', icon: 'leaf' },
 ]
 export const jobs = [
   {
@@ -51,6 +54,46 @@ export const jobs = [
       [1, 'Kembali ke Garasi'],
     ],
     pay: 120000,
+  },
+  {
+    title: 'Taksi senja',
+    needs: 1,
+    steps: [
+      [7, 'Jemput kru studio dengan mobil'],
+      [6, 'Singgah di pasar dengan mobil'],
+      [9, 'Antar kru ke bianglala'],
+    ],
+    pay: 165000,
+  },
+  {
+    title: 'Kurir roda dua',
+    needs: 2,
+    steps: [
+      [6, 'Ambil paket dengan motor'],
+      [5, 'Bawa ke menara dengan motor'],
+      [2, 'Antar paket ke kedai kopi'],
+    ],
+    pay: 145000,
+  },
+  {
+    title: 'Kartu pos Aruna',
+    photo: true,
+    steps: [
+      [9, 'Foto di dekat bianglala'],
+      [3, 'Foto di dermaga'],
+      [10, 'Foto di dekat mercusuar'],
+    ],
+    pay: 180000,
+  },
+  {
+    title: 'Festival keliling',
+    steps: [
+      [11, 'Ambil tiket di Taman Barat'],
+      [4, 'Bagikan di Taman Kota'],
+      [8, 'Mampir ke Pantai Selatan'],
+      [9, 'Bawa sisa tiket ke bianglala'],
+    ],
+    pay: 215000,
   },
 ]
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x))

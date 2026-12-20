@@ -7,6 +7,9 @@ import { icon, $ } from './icons.js'
 import { jobs, spots, clamp, dist } from './map.js'
 import { paints } from './vehicles.js'
 import { hud, drawMap, money, clock, weatherNames } from './hud.js'
+import { races, career, tokens, rank } from './activities.js'
+import { activityPanel, workshop, button, choices, primary } from './panels.js'
+import { streetEffects } from './landmarks.js'
 import { overhead } from './lite.js'
 const key = 'xencity.aruna.alpha1'
 const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0
@@ -32,12 +35,14 @@ try {
     for (const k of ['cash', 'completed', 'hour']) if (Number.isFinite(d[k]) && d[k] >= 0) state[k] = d[k]
     state.hour %= 24
     for (const k of ['level', 'mode', 'mission'])
-      if (Number.isInteger(d[k])) state[k] = clamp(d[k], k === 'level' ? 0 : -1, k === 'mission' ? 3 : 2)
+      if (Number.isInteger(d[k]))
+        state[k] = clamp(d[k], k === 'level' ? 0 : -1, k === 'mission' ? jobs.length - 1 : 2)
     if (jobs[state.mission]?.steps[d.step] && Number.isInteger(d.step)) state.step = d.step
     if (Array.isArray(d.paint))
       state.paint = state.paint.map((p, i) =>
         Number.isInteger(d.paint[i]) && paints[d.paint[i]] ? d.paint[i] : p,
       )
+    state.career = career(d.career, state.completed)
     if (typeof d.sound === 'boolean') state.sound = d.sound
   }
 } catch {
@@ -53,10 +58,12 @@ let sim,
   world,
   scene,
   camera,
+  effects,
+  photoView,
   jobTimer = 0,
   last = 0,
   where = '',
-  prior = '',
+  historyPanels = [],
   inGame = false,
   busy = false,
   garage = 0,
@@ -69,7 +76,12 @@ const overlay = $('#overlay'),
   start = $('#start')
 const active = () => inGame && !where
 const sound = audio(() => state.sound)
-const input = controls(() => sim, active, command)
+const input = controls(
+  () => sim,
+  active,
+  command,
+  () => active() || where === 'camera',
+)
 const options = ['Low', 'Medium', 'High']
 const weather = () =>
   state.mode === -1 ? [0, 1, 2, 1, 0, 0, 1, 0][Math.floor(state.hour / 3)] : state.mode
@@ -86,12 +98,6 @@ function save() {
     local = false
   }
 }
-function button(cmd, name, ico, desc = '', right = '', selected = false) {
-  return `<button class="row ${selected ? 'active' : ''}" data-act="${cmd}">${icon(ico)}<span>${name}${desc ? '<small>' + desc + '</small>' : ''}</span>${right ? '<b>' + right + '</b>' : icon('right')}</button>`
-}
-const primary = (cmd, text) => `<button class="primary" data-act="${cmd}">${text}</button>`
-const choices = (cmd, items, n) =>
-  `<div class="choices">${items.map((label, i) => `<button class="option ${n === i ? 'active' : ''}" data-act="${cmd}-${i}">${label}</button>`).join('')}</div>`
 function renderPanel() {
   let title = '',
     html = ''
@@ -99,6 +105,17 @@ function renderPanel() {
     title = 'Jeda'
     html =
       primary('resume', 'Lanjut main') +
+      (sim.panorama ? button('usewheel', 'Turun dari bianglala', 'wheel') : '') +
+      button(
+        'club',
+        'Aktivitas',
+        'star',
+        'Balap, jelajah, jaket dan mode foto',
+        'LV ' + rank(state.career),
+      ) +
+      (sim.events.trial
+        ? button('races', sim.events.trial.route.name, 'race', 'Lanjut atau hentikan balapan')
+        : '') +
       button(
         'jobs',
         'Misi',
@@ -118,6 +135,8 @@ function renderPanel() {
       )
     if (!backToXen.hidden)
       html += '<a class="row" href="../#games">' + icon('left') + 'Kembali ke Xen AI</a>'
+  } else if (['club', 'races', 'outfits', 'explore'].includes(where)) {
+    ;[title, html] = activityPanel(where, sim, state)
   } else if (where === 'settings') {
     title = 'Pengaturan'
     html =
@@ -144,26 +163,32 @@ function renderPanel() {
   } else if (where === 'help') {
     title = 'Kontrol'
     html =
-      '<span class="tag">Android</span><p>Geser joystick kiri untuk berjalan. Dorong sampai tepi untuk berlari. Geser sisi kanan untuk melihat sekeliling. Dekati mobil, motor, rumah, atau garasi sampai tombol aksi muncul.</p><span class="tag">PC</span><p>WASD atau panah untuk bergerak. Tahan Shift untuk lari, Spasi untuk lompat, E untuk berinteraksi. Seret mouse untuk melihat dan gulir untuk mengatur jarak. M membuka peta, J untuk misi, Esc untuk jeda.</p><span class="tag">Saat berkendara</span><p>Gas dengan W, belok dengan A dan D. Tahan S untuk mengerem lalu mundur. Spasi untuk rem tangan. Berhenti sebelum turun. Ketuk minimap untuk GPS atau nama misi untuk memilih pekerjaan.</p>' +
+      '<span class="tag">Android</span><p>Geser joystick kiri untuk berjalan. Dorong sampai tepi untuk berlari. Geser sisi kanan untuk melihat sekeliling. Dekati mobil, motor, rumah, atau garasi sampai tombol aksi muncul.</p><span class="tag">PC</span><p>WASD atau panah untuk bergerak. Tahan Shift untuk lari, Spasi untuk lompat, E untuk berinteraksi. Seret mouse untuk melihat dan gulir untuk mengatur jarak. M membuka peta, J untuk misi, B untuk aktivitas, V untuk jarak kamera, C untuk foto dan Esc untuk jeda.</p><span class="tag">Saat berkendara</span><p>Gas dengan W, belok dengan A dan D. Tahan S untuk mengerem lalu mundur. Spasi untuk rem tangan. Tahan Shift atau N₂O untuk nitro. Lepas agar terisi lagi. Berhenti sebelum turun. Ketuk minimap untuk GPS atau nama misi untuk memilih pekerjaan. Ketuk bintang di sebelah saldo untuk balapan, mode foto, atau perjalanan cepat.</p>' +
       primary('close', 'Mengerti')
   } else if (where === 'map') {
     title = 'Teluk Aruna'
     html =
       `<div class="mapbody"><canvas width="744" height="760" id="citymap"></canvas><div class="places">${spots.map((s, i) => button('spot-' + i, s.name, s.icon, '', Math.round(dist(sim.player, s)) + ' m', s === sim.destination())).join('')}</div></div>` +
-      '<p>Ketuk lokasi di peta untuk memasang GPS. Peta menghadap utara. R untuk rumah, G untuk garasi.</p>' +
+      (sim.events.trial
+        ? '<p>Rute balapan aktif. Akhiri balapan untuk memasang GPS baru.</p>'
+        : '<p>Ketuk peta untuk GPS. R rumah, G garasi, M mobil, dan S sepeda motor. Tanda emas adalah koin X.</p>') +
+      button('explore', 'Jelajah & perjalanan cepat', 'star', 'Pindah ke tempat yang pernah dikunjungi') +
       (sim.waypoint() ? primary('unpin', 'Hapus pin GPS') : '')
   } else if (where === 'jobs') {
     title = 'Misi'
     html =
+      button('races', 'Balapan waktu', 'race', 'Pilih salah satu dari tiga trek') +
+      (sim.events.trial ? '<p>Memilih misi mengakhiri balapan.</p>' : '') +
       jobs
         .map((j, i) =>
           button(
             'job-' + i,
             j.title,
-            'flag',
+            j.photo ? 'camera' : j.needs ? 'gas' : 'flag',
             state.mission === i
               ? 'Lanjutkan • ' + sim.stop()[1]
-              : j.steps.map(([n]) => spots[n].name).join(' → '),
+              : (j.needs === 1 ? 'Mobil · ' : j.needs === 2 ? 'Motor · ' : j.photo ? 'Foto · ' : '') +
+                  j.steps.map(([n]) => spots[n].name).join(' → '),
             money(j.pay),
             state.mission === i,
           ),
@@ -175,6 +200,7 @@ function renderPanel() {
     title = 'Rumah Xin'
     html =
       `<p>${clock(state.hour)} &nbsp; · &nbsp; ${money(state.cash)} &nbsp; · &nbsp; ${state.completed} misi selesai</p>` +
+      button('outfits', 'Ganti jaket', 'shirt') +
       button('rest-7', 'Istirahat sampai pagi', 'sun', 'Bangun pukul 07.00') +
       button('rest-17', 'Istirahat sampai senja', 'sun', 'Bangun pukul 17.00') +
       button('rest-21', 'Istirahat sampai malam', 'home', 'Bangun pukul 21.00') +
@@ -184,6 +210,7 @@ function renderPanel() {
     html =
       choices('tab', ['Mobil', 'Motor'], garage) +
       `<p>Saldo ${money(state.cash)} &nbsp; · &nbsp; Cat ${paints[state.paint[garage]][0]}</p><div class="swatches">${paints.map(([n, c], i) => `<button class="swatch ${i === state.paint[garage] ? 'active' : ''}" data-act="paint-${i}" style="background:#${c.toString(16).padStart(6, '0')}" aria-label="Cat ${n}" title="${n}" ${state.cash < 25000 ? 'disabled' : ''}>${i === state.paint[garage] ? icon('check') : ''}</button>`).join('')}</div><p>${state.cash < 25000 ? 'Saldo kurang. Selesaikan misi untuk mendapat uang.' : 'Ketuk warna baru untuk langsung mengecat seharga Rp25.000.'}</p>` +
+      workshop(state, garage) +
       primary('call', 'Panggil ' + (garage ? 'motor' : 'mobil') + ' ke seberang') +
       button('resume', 'Keluar garasi', 'enter')
   }
@@ -198,7 +225,7 @@ function renderPanel() {
     })
 }
 function panel(name) {
-  prior = where === 'pause' ? 'pause' : ''
+  if (where && where !== name) historyPanels.push(where)
   where = name
   input.clear()
   sound.tick(null, 0)
@@ -210,7 +237,14 @@ function panel(name) {
   box.querySelector('.head button').focus({ preventScroll: true })
 }
 function resume() {
-  where = prior = ''
+  if (where === 'camera') {
+    $('#photo').hidden = true
+    const { shot, ...v } = photoView
+    Object.assign(sim.view, v)
+    photoView = null
+  }
+  where = ''
+  historyPanels.length = 0
   input.clear()
   overlay.hidden = true
   hero.inert = false
@@ -218,8 +252,11 @@ function resume() {
   last = performance.now()
 }
 function close() {
-  if (prior === 'pause') panel('pause')
-  else resume()
+  if (where !== 'camera' && historyPanels.length) {
+    const name = historyPanels.pop()
+    where = ''
+    panel(name)
+  } else resume()
 }
 function sync() {
   $('.sound').innerHTML = icon(state.sound ? 'sound' : 'mute')
@@ -286,6 +323,7 @@ async function enter() {
       camera = new T.PerspectiveCamera(59.5, innerWidth / innerHeight, 0.065, 1024)
       world = city(scene)
       sim = simulation(scene, camera, world, state, { notify, save, money, sound: sound.ping, panel })
+      effects = streetEffects(scene, sim, state)
     }
     if (!renderer && !lite) {
       startGraphics()
@@ -312,6 +350,53 @@ async function enter() {
     sync()
   }
 }
+function startPhoto() {
+  photoView = { ...sim.view }
+  where = 'camera'
+  input.clear()
+  sound.tick(null, 0)
+  screen.hidden = overlay.hidden = true
+  $('#photo').hidden = false
+  $('#photoHint').textContent = sim.atPhoto()
+    ? 'Lokasi misi · Ambil foto'
+    : 'Geser untuk mengatur sudut pandang'
+  if (sim.atPhoto() && !sim.panorama) {
+    const point = sim.destination()
+    const [x, z] = point === spots[9] ? [190, 49] : point === spots[10] ? [194, -158] : [205, -80]
+    sim.view.yaw = Math.atan2(x - sim.player.x, sim.player.z - z)
+    sim.view.pitch = point === spots[3] ? 0.08 : 0
+    sim.view.framing = point === spots[3] ? 0 : 0.45
+    sim.view.zoom = lite ? 1.4 : point === spots[3] ? 1.72 : 2.6
+  }
+  drawPhoto()
+}
+function drawPhoto() {
+  sim.follow(0)
+  if (lite) lite.render(0, weather(), true)
+  else {
+    effects(0, true)
+    sky.tick(0, camera, sim.player, state.hour, weather())
+    renderer.render(scene, camera)
+  }
+}
+function capture() {
+  try {
+    drawPhoto()
+    const canvas = lite ? $('#lite') : $('#game')
+    const a = document.createElement('a')
+    a.download = 'XEN-CITY-' + Date.now() + '.jpg'
+    a.href = canvas.toDataURL('image/jpeg', 0.94)
+    if (a.href.length < 100) throw Error('Kanvas kosong')
+    document.body.append(a)
+    a.click()
+    a.remove()
+    if (sim.atPhoto()) sim.photograph()
+    else notify('Foto diambil · Cek unduhan browser')
+    resume()
+  } catch {
+    $('#photoHint').textContent = 'Gagal mengambil gambar. Coba ulang.'
+  }
+}
 function command(cmd) {
   if (busy || !cmd) return
   const [a, b] = cmd.split('-'),
@@ -327,9 +412,10 @@ function command(cmd) {
   }
   if (a === 'use') {
     if (active()) {
-      const old = sim.player.driving
+      const old = sim.player.driving,
+        wheel = sim.panorama
       sim.interact()
-      if (old !== sim.player.driving) input.clear()
+      if (old !== sim.player.driving || wheel !== sim.panorama) input.clear()
     }
     return
   }
@@ -345,7 +431,40 @@ function command(cmd) {
     resume()
     return
   }
-  if (['pause', 'help', 'settings', 'jobs', 'map'].includes(a)) {
+  if (a === 'camera') {
+    startPhoto()
+    return
+  }
+  if (a === 'usewheel') {
+    if (sim.panorama) sim.interact()
+    resume()
+    return
+  }
+  if (a === 'shutter' && where === 'camera') {
+    capture()
+    return
+  }
+  if ((a === 'zoomin' || a === 'zoomout') && where === 'camera') {
+    sim.view.zoom = clamp(
+      sim.view.zoom + (a === 'zoomin' ? -0.23 : 0.23),
+      0.58,
+      sim.panorama ? 1.35 : lite ? 1.98 : 3.45,
+    )
+    drawPhoto()
+    return
+  }
+  if (a === 'view') {
+    if (sim.panorama) {
+      sim.view.zoom = sim.view.zoom < 1 ? 1.28 : 0.7
+      resume()
+      return
+    }
+    sim.view.zoom = sim.view.zoom < 0.9 ? 1 : sim.view.zoom < 1.25 ? 1.57 : 0.73
+    resume()
+    notify('Kamera ' + (sim.view.zoom === 1 ? 'normal' : sim.view.zoom < 1 ? 'dekat' : 'jauh'))
+    return
+  }
+  if (['pause', 'help', 'settings', 'jobs', 'map', 'races', 'outfits', 'explore', 'club'].includes(a)) {
     panel(a)
     return
   }
@@ -362,7 +481,7 @@ function command(cmd) {
       ? document.exitFullscreen()
       : document.documentElement.requestFullscreen()
     op.then(() => {
-      if (where) renderPanel()
+      if (where && where !== 'camera') renderPanel()
     }).catch(() => {
       if (where)
         box
@@ -392,7 +511,17 @@ function command(cmd) {
   }
   if (a === 'tab') garage = n
   if (a === 'paint') sim.paint(garage, n)
+  if (a === 'race' && races[n]) sim.race(n)
+  if (a === 'stoprace') {
+    sim.events.cancel()
+    notify('Balapan dihentikan')
+  }
+  if (a === 'coin') sim.pin(tokens[n])
+  if (a === 'warp') sim.fastTravel(n)
+  if (a === 'wear') sim.wear(n)
+  if (a === 'tune') sim.events.tune(garage, n)
   if (a === 'job') {
+    sim.events.cancel()
     if (state.mission !== n) sim.startJob(n)
     else if (sim.waypoint()) sim.pin(null)
   }
@@ -406,8 +535,8 @@ function command(cmd) {
   if (a === 'call') sim.call(garage)
   if (a === 'reset') sim.reset()
   save()
-  if (['quality', 'mode', 'sound', 'tab', 'paint', 'touch'].includes(a)) {
-    if (where) renderPanel()
+  if (['quality', 'mode', 'sound', 'tab', 'paint', 'touch', 'tune'].includes(a)) {
+    if (where && where !== 'camera') renderPanel()
   } else resume()
 }
 document.addEventListener('click', (e) => {
@@ -439,7 +568,8 @@ function step(dt) {
   const mode = weather()
   if (!lite) {
     const light = sky.tick(dt, camera, p, state.hour, mode)
-    world.tick(p, light, state.level)
+    world.tick(p, light, state.level, dt)
+    effects(dt, !!sim.panorama)
     try {
       renderer.render(scene, camera)
     } catch (error) {
@@ -461,6 +591,14 @@ function loop(time) {
   requestAnimationFrame(loop)
   let raw = (time - last) / 1e3
   last = time
+  if (where === 'camera') {
+    const v = sim.view
+    if (photoView?.shot !== [v.yaw, v.pitch, v.zoom].join('/')) {
+      photoView.shot = [v.yaw, v.pitch, v.zoom].join('/')
+      drawPhoto()
+    }
+    return
+  }
   if (!active()) return
   step(clamp(raw, 0.001, 0.084))
   if (raw > 0.04) slow++

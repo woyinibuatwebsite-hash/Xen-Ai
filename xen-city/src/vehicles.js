@@ -12,10 +12,10 @@ export const paints = [
   ['Midnight', 0x252940],
   ['Ceri', 0xc61435],
 ]
-function wheel(b, x, y, z, r, w, detail, bike) {
+function wheel(b, x, y, z, r, w, detail, bike, side = Math.sign(x)) {
   const point = (t) => [x + t, y, z]
   b.tube(point(-w * 0.5), point(w * 0.5), r, r, rubber, undefined, detail ? 28 : 12)
-  for (let s of bike ? [-1, 1] : [Math.sign(x)]) {
+  for (let s of bike ? [-1, 1] : [side]) {
     const surface = w * 0.51 * s
     b.tube(point(surface * 0.85), point(surface), r * 0.79, r * 0.77, rim, metal, detail ? 24 : 12)
     b.tube(point(surface), point(surface * 1.025), r * 0.7, r * 0.69, black, undefined, detail ? 24 : 12)
@@ -41,6 +41,29 @@ function wheel(b, x, y, z, r, w, detail, bike) {
     }
   }
 }
+// Keep low-detail traffic merged while giving each player wheel its own axle.
+function drivetrain(parent, bike) {
+  const wheels = [],
+    radius = bike ? 0.325 : 0.355
+  const brake = lit.clone()
+  for (const side of bike ? [0] : [-1, 1]) {
+    for (const z of bike ? [-0.743, 0.74] : [-1.39, 1.37]) {
+      const b = new Batch()
+      const axle = group(parent, side * 0.895, radius + 0.003, z)
+      wheel(b, 0, 0, 0, radius, bike ? (z > 0 ? 0.211 : 0.141) : 0.246, true, bike, side)
+      const tire = b.finish(axle, false)
+      wheels.push({ axle, tire })
+    }
+  }
+  function move(distance, steer, braking) {
+    brake.color.setScalar(braking ? 3.9 : 0.83)
+    for (const { axle, tire } of wheels) {
+      if (axle.position.z < 0) axle.rotation.y = -steer * (bike ? 0.27 : 0.37)
+      tire.rotation.x = (tire.rotation.x - distance / radius) % TAU
+    }
+  }
+  return { move, brake }
+}
 function panels(b, rows, color, m) {
   for (let k = 0; k < rows.length - 1; k++) {
     const a = rows[k],
@@ -52,6 +75,7 @@ export function car(scene, color, detail = true, sedan = false) {
   const root = group(scene),
     b = new Batch(),
     paint = mat({ color, metalness: 0.45, roughness: 0.245 })
+  const { move, brake } = detail ? drivetrain(root, false) : { brake: lit }
   const white = 0xffffff,
     roof = sedan ? 0.14 : 0
   // Each transverse section defines bumper, sill, shoulder and hood.
@@ -140,9 +164,9 @@ export function car(scene, color, detail = true, sedan = false) {
         }
       }
     }
-    for (let z of [-1.39, 1.37]) wheel(b, s * 0.895, 0.359, z, 0.355, 0.246, detail, false)
+    if (!detail) for (let z of [-1.39, 1.37]) wheel(b, s * 0.895, 0.359, z, 0.355, 0.246, false, false)
     b.box(s * 0.61, 0.588, -2.22, 0.474, 0.094, 0.106, 0xd5faff, lit, [0, -s * 0.22, 0])
-    b.box(s * 0.593, 0.75, 2.137, 0.539, 0.094, 0.1, 0xff2934, lit, [0, s * 0.19, 0])
+    b.box(s * 0.593, 0.75, 2.137, 0.539, 0.094, 0.1, 0xff2934, brake, [0, s * 0.19, 0])
     if (detail)
       for (let v of [0.56, 0.712])
         b.tube([s * v, 0.268, 2.139], [s * v, 0.268, 2.222], 0.064, 0.069, rim, metal, 14)
@@ -153,7 +177,7 @@ export function car(scene, color, detail = true, sedan = false) {
   b.box(0, 0.188, -2.205, 1.79, 0.061, 0.173, black)
   b.box(0, 0.527, 2.126, 1.735, 0.603, 0.112, white, paint)
   b.box(0, 0.756, 2.184, 1.442, 0.167, 0.04, black)
-  b.box(0, 0.76, 2.21, 1.423, 0.038, 0.034, 0xff2427, lit)
+  b.box(0, 0.76, 2.21, 1.423, 0.038, 0.034, 0xff2427, brake)
   b.box(0, 0.299, 2.178, 1.66, 0.211, 0.082, black)
   b.box(0, 0.516, 2.209, 0.421, 0.15, 0.021, 0xdcd6c5)
   b.box(0, 0.519, 2.226, 0.293, 0.055, 0.008, darkPlate)
@@ -164,7 +188,7 @@ export function car(scene, color, detail = true, sedan = false) {
   }
   b.finish(root)
   shadow(root, 3.57, 6.2)
-  return { root, paint }
+  return { root, paint, move }
 }
 const darkPlate = 0x313b40
 export function motor(scene, color) {
@@ -173,7 +197,7 @@ export function motor(scene, color) {
     b = new Batch(),
     paint = mat({ color, metalness: 0.44, roughness: 0.22 })
   const white = 0xffffff
-  for (const z of [-0.743, 0.74]) wheel(b, 0, 0.327, z, 0.325, z > 0 ? 0.211 : 0.141, true, true)
+  const { move, brake } = drivetrain(pivot, true)
   b.ball(0, 0.54, 0.031, 0.227, 0.253, 0.301, black, metal)
   b.ball(0, 0.854, -0.155, 0.239, 0.229, 0.345, white, paint)
   b.ball(0, 0.843, 0.24, 0.18, 0.087, 0.374, black)
@@ -181,7 +205,7 @@ export function motor(scene, color) {
   b.ball(0, 1.026, -0.61, 0.239, 0.19, 0.183, white, paint)
   b.ball(0, 1.179, -0.656, 0.201, 0.206, 0.069, windowTint, glass, [-0.43, 0, 0])
   b.box(0, 1.031, -0.793, 0.255, 0.087, 0.042, 0xe2faff, lit)
-  b.box(0, 0.928, 0.726, 0.205, 0.048, 0.04, 0xf32a23, lit)
+  b.box(0, 0.928, 0.726, 0.205, 0.048, 0.04, 0xf32a23, brake)
   b.tube([0, 0.821, 0.585], [0, 0.653, 0.901], 0.045, 0.043, black)
   b.box(0, 0.641, 0.913, 0.21, 0.114, 0.025, 0xd1cbc1)
   for (let s of [-1, 1]) {
@@ -202,6 +226,6 @@ export function motor(scene, color) {
   }
   b.finish(pivot)
   shadow(root, 1.63, 3.4)
-  return { root, pivot, paint }
+  return { root, pivot, paint, move }
 }
 const steelGray = 0x505b62

@@ -1,4 +1,10 @@
 const paths = {
+  wheel: 'M12 4a8 8 0 1 0 .01 0M8 22l4-10 4 10M12 4v8M4 12h16M6 6l12 12M18 6 6 18',
+  race: 'M9 3h6M12 3v3M17 7l2-2M12 6a8 8 0 1 0 .01 0M12 14l4-4',
+  bolt: 'M14 2 4 14h7l-1 8 10-13h-7z',
+  star: 'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z',
+  shirt: 'M8 3a4 4 0 0 0 8 0l6 4-3 5-2-1v10H7V11l-2 1-3-5Z',
+  camera: 'M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
   play: 'M7 4L20 12L7 20Z',
   pause: 'M7 5H10V19H7ZM15 5H18V19H15Z',
   gamepad:

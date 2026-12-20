@@ -927,3 +927,345 @@ kbd {
     left: 44%;
   }
 }
+
+/* Aruna career and driving instruments */
+#club,
+#snap {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #f6cb7855;
+  border-radius: 10px;
+  background: #101924c9;
+  color: #ffe3ad;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  min-height: 42px;
+  padding: 7px 13px;
+}
+#club svg,
+#snap svg {
+  width: 18px;
+  height: 18px;
+}
+#club span {
+  display: flex;
+}
+#club i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: #ffab3b;
+}
+#status {
+  gap: 10px;
+}
+.details {
+  background: #111a23ab;
+  padding-left: 12px;
+}
+#snap {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 18%;
+  color: #fff;
+  min-height: 42px;
+  border-color: var(--orange);
+}
+#charge {
+  height: 5px;
+  min-width: 78px;
+  background: #152535b0;
+  border-radius: 8px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+#charge i {
+  display: block;
+  height: 100%;
+  background: #5feaff;
+  transform-origin: left;
+}
+#speed.nitro {
+  color: #b6f6ff;
+  text-shadow: 0 0 16px #18bbff;
+}
+#speed.nitro #charge {
+  box-shadow: 0 0 10px #10bffc;
+}
+[data-hold='boost'] {
+  color: #aeffff;
+  font-size: 10px;
+  background: #083044b8;
+  border-color: #7de5ef;
+  left: var(--l);
+  bottom: calc(var(--b) + var(--round) + 12px);
+  flex-direction: column;
+  gap: 1px;
+}
+[data-hold='boost'].on {
+  background: #0593bb;
+}
+.racing .emblem,
+.racing #way i {
+  background: #5ce8fa;
+  box-shadow: none;
+}
+.racing #objective {
+  color: #aff9ff;
+}
+.career {
+  padding: 18px 19px;
+  border-radius: 12px;
+  background: linear-gradient(128deg, #174253, #1b2833);
+  margin-bottom: 14px;
+}
+.career div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  font-weight: 800;
+  font-size: 14px;
+}
+.career span {
+  color: #ffd799;
+  letter-spacing: 0.09em;
+}
+.career small {
+  color: #c4e6ea;
+  font-size: 11px;
+}
+.career progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 9px 0 12px;
+  accent-color: #ffc476;
+}
+.wardrobe {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+.wardrobe button {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.wardrobe svg {
+  width: 54px;
+  height: 54px;
+  fill: currentColor;
+  stroke: #fff9;
+  stroke-width: 0.7;
+}
+.wardrobe small {
+  color: #bebebe;
+}
+.row:disabled,
+.option:disabled {
+  opacity: 0.57;
+}
+#photo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#photo button {
+  pointer-events: auto;
+  touch-action: none;
+}
+#photo > .square {
+  position: absolute;
+  right: var(--r);
+  top: var(--t);
+}
+.photo-controls {
+  position: absolute;
+  bottom: var(--b);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 26px;
+}
+#shutter {
+  width: 66px;
+  height: 66px;
+  border: 3px solid white;
+  box-shadow: inset 0 0 0 4px #151b20;
+  border-radius: 100%;
+  color: #191e23;
+  background: #fff;
+}
+#photoHint {
+  position: absolute;
+  top: var(--t);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  background: #18212dc2;
+  border-radius: 12px;
+  padding: 9px 15px;
+  width: max-content;
+  max-width: 60vw;
+}
+@media (max-width: 790px), (max-height: 530px) {
+  #club {
+    font-size: 11px;
+    gap: 4px;
+    min-height: 37px;
+    padding: 6px 8px;
+  }
+  #club svg {
+    width: 15px;
+  }
+  #status,
+  .touch #status {
+    gap: 7px;
+  }
+  #status .details {
+    padding: 5px 8px;
+  }
+  .touch #mission {
+    max-width: calc(100vw - 370px);
+    padding-right: 7px;
+  }
+  .touch #mission .emblem {
+    flex-shrink: 0;
+  }
+  #step,
+  #objective {
+    overflow-wrap: anywhere;
+  }
+  .touch #speed {
+    font-size: 28px;
+  }
+  #charge {
+    min-width: 60px;
+  }
+  #snap {
+    top: 29%;
+  }
+}
+@media (min-aspect-ratio: 4/5) and (max-width: 650px) {
+  .touch #mission {
+    max-width: calc(100vw - 138px);
+    top: calc(var(--t) + 51px);
+  }
+  .touch #speed {
+    bottom: calc(var(--b) + var(--round) + 14px);
+    left: 44%;
+  }
+  .touch.driving #use {
+    bottom: calc(var(--b) + var(--round) + 16px);
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .touch #mission {
+    max-width: calc(100vw - 143px);
+  }
+  #status .square {
+    width: 39px;
+    height: 39px;
+  }
+  .touch #speed {
+    left: 44%;
+    bottom: calc(var(--b) + var(--round) + 20px);
+  }
+  .touch #snap {
+    top: 23%;
+  }
+  .touch #use {
+    bottom: calc(var(--b) + var(--round) + 20px);
+  }
+  .touch.driving #use {
+    max-width: 30vw;
+  }
+}
+@media (max-width: 425px) {
+  :root {
+    --round: calc((100vw - 112px) / 5);
+    --pad: 12px;
+  }
+  .touch #speed {
+    left: 42%;
+  }
+  .touch #money {
+    font-size: 13px;
+  }
+  .touch #clock {
+    font-size: 10px;
+  }
+  .touch #mission {
+    max-width: calc(100vw - 118px);
+  }
+  .touch #area {
+    max-width: 96px;
+  }
+  .touch.driving #use {
+    padding: 7px 10px;
+  }
+}
+@media (max-width: 370px) {
+  #club {
+    padding: 6px;
+  }
+  .touch #money {
+    font-size: 11px;
+  }
+  .touch #status {
+    gap: 4px;
+  }
+  .touch #clock {
+    font-size: 9px;
+  }
+  .touch #club b {
+    display: none;
+  }
+  .touch #club {
+    width: 35px;
+  }
+  .touch #mission {
+    top: calc(var(--t) + 46px);
+  }
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  .touch #area {
+    display: none;
+  }
+  .touch #mission {
+    padding-block: 4px;
+  }
+  .touch #toast {
+    top: 28%;
+    bottom: auto;
+    font-size: 11px;
+  }
+}
+
+.panorama #touch,
+.panorama #club,
+.panorama #radar {
+  display: none;
+}
+.panorama #mission {
+  left: var(--l);
+  cursor: default;
+  pointer-events: none;
+}
+.panorama #mission .emblem {
+  display: none;
+}
+.panorama.touch #use {
+  bottom: var(--b);
+}

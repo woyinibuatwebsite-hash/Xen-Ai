@@ -1,6 +1,8 @@
 // Canvas renderer for devices where the browser cannot supply a WebGL 2 context.
 // It reads the active simulation, including the same barriers, missions and vehicles.
 import { X, Z, route, spots, clamp } from './map.js'
+import { jackets, tokens } from './activities.js'
+import { wheelSpeed } from './landmarks.js'
 const tau = Math.PI * 2
 export function overhead(canvas, world, sim, state) {
   const g = canvas.getContext('2d', { alpha: false })
@@ -223,7 +225,14 @@ export function overhead(canvas, world, sim, state) {
       rect(s * 0.165, swing * s * 0.29, 0.2, 0.34, '#1c2633', 0.09)
       disc(s * 0.37, -swing * s * 0.24, 0.145, '#bd7950')
     }
-    rect(0, 0, 0.86, 0.54, hero ? '#182232' : '#ab5340', 0.19)
+    rect(
+      0,
+      0,
+      0.86,
+      0.54,
+      hero ? '#' + jackets[state.career.jacket][1].toString(16).padStart(6, '0') : '#ab5340',
+      0.19,
+    )
     if (hero)
       for (const s of [-1, 1])
         line(
@@ -238,7 +247,7 @@ export function overhead(canvas, world, sim, state) {
     disc(0, -0.195, 0.246, '#242a35')
     g.restore()
   }
-  function render(dt, mode) {
+  function render(dt, mode, photo = false) {
     const { player: p, view, rides, traffic } = sim,
       w = canvas.width,
       h = canvas.height
@@ -246,7 +255,8 @@ export function overhead(canvas, world, sim, state) {
     yaw = view.yaw
     const night = clamp((Math.abs(state.hour - 12) - 5.4) / 1.52, 0, 1)
     const zoom = clamp(view.zoom + (0.19 - view.pitch) * 0.55, 0.65, 1.98)
-    scale = Math.min(w, h) / (p.driving ? 48 : 39) / zoom
+    scale =
+      Math.min(w, h) / (p.driving ? 48 : 39) / zoom / (sim.panorama ? 1 + sim.panorama.height / 8 : 1)
     extent = (Math.hypot(w, h) / scale) * 0.75
     g.setTransform(1, 0, 0, 1, 0, 0)
     g.fillStyle = '#268b9f'
@@ -257,12 +267,36 @@ export function overhead(canvas, world, sim, state) {
     g.rotate(-yaw)
     g.translate(-p.x, -p.z)
     terrain()
-    const dest = sim.destination()
+    rect(190, 49, 18.3, 7.15, '#243443')
+    for (let i = 0; i < 24; i++) {
+      const x = 190 + 15.1 * Math.cos((i * tau) / 24 + wheelSpeed * t)
+      rect(x, 49, 1.78, 1.94, i % 2 ? '#ff7543' : '#55dcdc', 0.28)
+    }
+    disc(194, -158, 3.4, '#e8e0cc')
+    disc(194, -158, 2.55, '#d55332')
+    disc(194, -158, 1.42, '#fff5a3')
+    if (!photo)
+      tokens.forEach((o, i) => {
+        if (sim.panorama || !near(o.x, o.z) || sim.collected(i)) return
+        disc(o.x, o.z, 0.84, '#ffb22f')
+        for (let k of [-1, 1])
+          line(
+            [
+              [o.x - 0.4, o.z - 0.4 * k],
+              [o.x + 0.4, o.z + 0.4 * k],
+            ],
+            '#683313',
+            0.2,
+          )
+      })
+    const dest = !photo && !sim.panorama && sim.destination()
     if (dest) {
       const path = route(p, dest).map((o) => [o.x, o.z])
       g.lineJoin = 'round'
       line(path, '#2227358f', 0.42)
-      line(path, '#ffad42', 0.22)
+      line(path, sim.events.trial ? '#62edff' : '#ffad42', 0.22)
+      if (sim.events.trial)
+        rect(dest.x, dest.z, dest.across ? 0.48 : 13, dest.across ? 13 : 0.48, '#4ceaff')
       disc(dest.x, dest.z, 1.2 + 0.2 * Math.sin(t * 5), '#ff8a4f88')
     }
     for (const c of traffic.cars) ride(c, false, night > 0.35)
@@ -272,7 +306,8 @@ export function overhead(canvas, world, sim, state) {
         person(m.position.x, m.position.z, -m.rotation.y)
       }
     rides.forEach((r, i) => ride(r, i === 1, p.driving === i + 1 && night > 0.25))
-    if (p.driving !== 1) person(p.x, p.z, p.yaw, true)
+    if (sim.panorama) disc(190 + 15.1 * Math.cos(sim.panorama.offset + t * wheelSpeed), 49, 1.24, '#fff')
+    else if (p.driving !== 1) person(p.x, p.z, p.yaw, true)
     g.restore()
     g.fillStyle = 'rgba(9,19,60,' + (0.39 * night + 0.078 * mode) + ')'
     g.fillRect(0, 0, w, h)

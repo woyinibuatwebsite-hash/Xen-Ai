@@ -1,6 +1,6 @@
 import { $ } from './icons.js'
 import { clamp } from './map.js'
-export function controls(get, active, command) {
+export function controls(get, active, command, canLook = active) {
   const pressed = new Set(),
     pointers = new Map(),
     stick = $('#stick'),
@@ -29,10 +29,10 @@ export function controls(get, active, command) {
     return {
       x: clamp(joystick.x + on('right', 'KeyD', 'ArrowRight') - on('left', 'KeyA', 'ArrowLeft'), -1, 1),
       y: clamp(joystick.y + on('up', 'KeyW', 'ArrowUp') - on('down', 'KeyS', 'ArrowDown'), -1, 1),
-      fast:
-        on('fast', 'ShiftLeft', 'ShiftRight') ||
-        Math.hypot(joystick.x, joystick.y) > 0.945 ||
-        (pressed.has('Space') && get().player.driving),
+      boost: on('boost', 'ShiftLeft', 'ShiftRight') && !!get().player.driving,
+      fast: get().player.driving
+        ? on('fast', 'Space')
+        : on('fast', 'ShiftLeft', 'ShiftRight') || Math.hypot(joystick.x, joystick.y) > 0.945,
     }
   }
   document.addEventListener('keydown', (e) => {
@@ -53,6 +53,9 @@ export function controls(get, active, command) {
         'KeyJ',
         'KeyM',
         'KeyP',
+        'KeyC',
+        'KeyB',
+        'KeyV',
         'Space',
         'ShiftLeft',
         'ShiftRight',
@@ -66,9 +69,17 @@ export function controls(get, active, command) {
     e.preventDefault()
     pressed.add(e.code)
     if (!e.repeat) {
-      const cmd = { KeyE: 'use', KeyF: 'use', KeyM: 'map', KeyJ: 'jobs', Space: 'jump', KeyP: 'pause' }[
-        e.code
-      ]
+      const cmd = {
+        KeyE: 'use',
+        KeyF: 'use',
+        KeyM: 'map',
+        KeyJ: 'jobs',
+        Space: 'jump',
+        KeyP: 'pause',
+        KeyC: 'camera',
+        KeyB: 'club',
+        KeyV: 'view',
+      }[e.code]
       if (cmd) command(cmd)
     }
   })
@@ -77,13 +88,13 @@ export function controls(get, active, command) {
   window.addEventListener('resize', clear)
   surface.oncontextmenu = (e) => e.preventDefault()
   surface.onpointerdown = (e) => {
-    if (!active()) return
+    if (!canLook()) return
     if (look) return
     surface.setPointerCapture(e.pointerId)
     look = { id: e.pointerId, x: e.clientX, y: e.clientY }
   }
   surface.onpointermove = (e) => {
-    if (!active() || look?.id !== e.pointerId) return
+    if (!canLook() || look?.id !== e.pointerId) return
     const v = get().view,
       sens = e.pointerType === 'mouse' ? 0.005 : 3.14 / Math.max(310, innerWidth * 0.65)
     v.yaw += (e.clientX - look.x) * sens
@@ -95,10 +106,10 @@ export function controls(get, active, command) {
   surface.addEventListener(
     'wheel',
     (e) => {
-      if (active()) {
+      if (canLook()) {
         e.preventDefault()
         const v = get().view
-        v.zoom = clamp(v.zoom + e.deltaY * 0.00086, 0.68, 1.82)
+        v.zoom = clamp(v.zoom + e.deltaY * 0.00086, 0.58, !active() ? 3.45 : 1.82)
       }
     },
     { passive: false },

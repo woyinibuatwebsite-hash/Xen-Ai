@@ -1,4 +1,4 @@
-import { group, Batch, shadow, PI } from './mesh.js'
+import { group, Batch, shadow, PI, mat } from './mesh.js'
 import { clamp, ease } from './map.js'
 const skin = 0xb06a46,
   hair = 0x211c1e,
@@ -12,6 +12,8 @@ export function person(scene, jacket = 0x20242b, hero = true, pants = trouser, t
     torso = group(hips),
     limbs = []
   const b = new Batch()
+  const cloth = hero ? mat({ color: jacket, roughness: 0.95 }) : undefined
+  if (hero) jacket = 0xffffff
   b.shape(
     [
       [-0.06, 0.145, 0.119],
@@ -23,6 +25,7 @@ export function person(scene, jacket = 0x20242b, hero = true, pants = trouser, t
       [0.555, 0.083, 0.078],
     ],
     jacket,
+    cloth,
   )
   b.shape(
     [
@@ -126,7 +129,7 @@ export function person(scene, jacket = 0x20242b, hero = true, pants = trouser, t
         [0.058, 0.031, 0.045],
       ],
       jacket,
-      undefined,
+      cloth,
       10,
     )
     if (hero) {
@@ -144,7 +147,7 @@ export function person(scene, jacket = 0x20242b, hero = true, pants = trouser, t
         [0.02, 0.066, 0.073],
       ],
       jacket,
-      undefined,
+      cloth,
       10,
     )
     low.shape(
@@ -247,5 +250,5 @@ export function person(scene, jacket = 0x20242b, hero = true, pants = trouser, t
     }
   }
   animate(0, 0, false)
-  return { root, animate }
+  return { root, animate, cloth }
 }

@@ -1,7 +1,8 @@
 import * as T from './three.js'
 import { Batch, tex, mat, metal, glass, shade, TAU, PI, add } from './mesh.js'
 import { X, Z, Barriers, rng, dist } from './map.js'
-const rand = rng(779)
+import { landmarks } from './landmarks.js'
+let rand = rng(779)
 const choose = (a) => a[Math.floor(rand() * a.length)]
 const white = 0xfffefb,
   cream = 0xede2cf,
@@ -343,12 +344,17 @@ function coast(b, wall) {
   b.floor(191, -0.28, 0, 43, 508, white, sand, 6, 85)
   for (let z = -244; z <= 249; z += 14) {
     if (Math.abs(z - 128) > 7 && Math.abs(z + 80) > 6) palm(b, wall, 172.45, z, 6 + rand() * 4)
-    if (rand() > 0.44) palm(b, wall, 180 + rand() * 7, z + 3, 5 + rand() * 5)
+    if (rand() > 0.44) {
+      const x = 180 + rand() * 7,
+        h = 5 + rand() * 5
+      if (Math.abs(z + 3 - 49) > 7) palm(b, wall, x, z + 3, h)
+    }
   }
   for (let j = -10; j <= 10; j++) {
     let x = 196 + rand() * 5,
       z = j * 23,
       color = choose([0xf65b38, 0xffb721, 0x089695, 0xebebdd])
+    if (j === 2 || j === -7) continue
     b.tube([x, 0, z], [x, 2.52, z], 0.056, 0.043, cream)
     b.tube([x, 2.01, z], [x, 2.62, z], 1.8, 0.13, color, undefined, 12)
     wall.pole(x, z, 0.12, 2)
@@ -385,12 +391,14 @@ function coast(b, wall) {
   }
 }
 export function city(scene) {
+  rand = rng(779)
   const walls = new Barriers(),
     blocks = [],
     lots = []
   let batch = new Batch()
   roads(batch, walls)
   coast(batch, walls)
+  const scenery = landmarks(scene, walls)
   batch.finish(scene)
   for (let x of X.slice(0, -1))
     for (let z of Z.slice(0, -1)) {
@@ -457,12 +465,15 @@ export function city(scene) {
   }
   ridge.finish(scene, false, false)
   const lights = []
+  let elapsed = 0
   for (let i = 0; i < 3; i++) lights.push(add(scene, new T.PointLight(0xffbc77, 0, 15, 1.75)))
   return {
     walls,
     lots,
     blocks,
-    tick(p, { night: n, wet }, level) {
+    tick(p, { night: n, wet }, level, dt = 0) {
+      elapsed += dt
+      scenery(elapsed, p, n, level)
       for (let m of facades) m.emissiveIntensity = n * 1.65
       night.emissiveIntensity = 0.2 + n * 3
       asphalt.roughness = 0.52 - 0.36 * wet

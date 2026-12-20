@@ -1,6 +1,7 @@
 import { Vector3 } from './three.js'
 import { clamp, delta, dist, area, route, X, Z, spots } from './map.js'
 import { $, icon } from './icons.js'
+import { time, rank, tokens } from './activities.js'
 const v = new Vector3()
 export const money = (value) => 'Rp' + value.toLocaleString('id-ID')
 export const clock = (t) =>
@@ -59,10 +60,11 @@ function chart(canvas, sim, world, full = false) {
   for (let [x, z, w, h] of world.lots) rect(x - w / 2, z - h / 2, w, h, '#323f49')
   for (const x of X) rect(x - 5, -246, 10, 492, '#5d6a75')
   for (const z of Z) rect(-246, z - 5, 412, 10, '#5d6a75')
+  if (full && sim.events.trial) path(sim.events.trial.route.gates, '#54dfde', 4)
   if (goal) {
     const pathTo = route(p, goal)
     path(pathTo, '#19222b', full ? 13 : 14)
-    path(pathTo, '#ffa451', full ? 7 : 9)
+    path(pathTo, sim.events.trial ? '#51e4fa' : '#ffa451', full ? 7 : 9)
   }
   for (let i = 0; i < spots.length; i++) {
     const { x, z, name } = spots[i],
@@ -70,13 +72,28 @@ function chart(canvas, sim, world, full = false) {
     dot(x, z, goal === spots[i] ? 11 : 7, color, '#12212a')
     if (full) {
       const right = x > 110
-      label(name, x + (right ? -47 : 0), z + (right ? 4 : -11), color, 19)
+      label(name, x + (right ? -48 : i === 11 ? 29 : 0), z + (right ? 4 : -11), color, 18)
     } else if (i < 2) label(i ? 'G' : 'R', x, z + 4, '#fff', 21)
   }
+  for (let i = 0; i < tokens.length; i++) {
+    if (sim.collected(i)) continue
+    const o = tokens[i]
+    dot(o.x, o.z, full ? 6 : 5, '#ffc440', '#462d1d')
+  }
+  sim.rides.forEach((r, i) => {
+    if (p.driving === i + 1 || dist(p, r) < 6) return
+    label(i ? 'S' : 'M', r.x + (full ? (i ? 6 : -6) : 0), r.z + 4, '#98eeff', full ? 17 : 21)
+  })
   if (goal) {
     const d = dist(goal, p),
       f = full ? 1 : Math.min(1, 148 / (size * d))
-    dot(p.x + (goal.x - p.x) * f, p.z + (goal.z - p.z) * f, 10, '#ff6527', '#ffe1bd')
+    dot(
+      p.x + (goal.x - p.x) * f,
+      p.z + (goal.z - p.z) * f,
+      10,
+      sim.events.trial ? '#1eacdb' : '#ff6527',
+      '#ffe1bd',
+    )
   }
   if (!full) label('N', p.x, p.z - 83, '#ffffff', 26)
   ctx.save()
@@ -127,25 +144,59 @@ export function hud(dt, sim, world, state, cam, mode, marker = null) {
     put('#area', area(p))
     put('#money', money(state.cash))
     put('#clock', clock(state.hour) + '   ·   ' + weatherNames[mode])
-    put(
-      '#objective',
-      sim.waypoint()
-        ? 'Navigasi'
-        : sim.current()
-          ? sim.current().title + '  •  ' + (state.step + 1) + '/' + sim.current().steps.length
-          : 'Jelajah bebas',
-    )
-    put('#step', sim.waypoint() ? goal.name || 'Pin di peta' : sim.stop()?.[1] || 'Pilih misi baru')
+    put('#level', 'LV ' + rank(state.career))
+    $('#club i').style.width = (state.career.xp % 200) / 2 + '%'
+    const trial = sim.events.trial
+    $('#mission').dataset.act = trial ? 'races' : 'jobs'
+    $('#snap').hidden = !sim.atPhoto() && !sim.panorama
+    document.body.classList.toggle('racing', !!trial)
+    if (sim.panorama) {
+      put('#objective', 'Bianglala')
+      put('#step', Math.round(sim.panorama.height) + ' m di atas pantai')
+    } else if (trial) {
+      put('#objective', trial.route.name)
+      put(
+        '#step',
+        trial.index
+          ? time(trial.elapsed) + '  ·  ' + trial.index + '/' + (trial.route.gates.length - 1)
+          : p.driving
+            ? 'Lewati gerbang start'
+            : 'Naik mobil atau motor',
+      )
+    } else {
+      put(
+        '#objective',
+        sim.waypoint()
+          ? 'Navigasi'
+          : sim.current()
+            ? sim.current().title + '  •  ' + (state.step + 1) + '/' + sim.current().steps.length
+            : 'Jelajah bebas',
+      )
+      const needs = sim.current()?.needs
+      put(
+        '#step',
+        sim.waypoint()
+          ? goal.name || 'Pin di peta'
+          : needs && p.driving !== needs
+            ? 'Naik ' + (needs === 1 ? 'mobil' : 'motor') + ' untuk lanjut'
+            : sim.stop()?.[1] || 'Pilih misi baru',
+      )
+    }
   }
   document.body.classList.toggle('driving', !!p.driving)
+  document.body.classList.toggle('panorama', !!sim.panorama)
   speed.hidden = !p.driving
   use.hidden = !act
   if (act) put('#use span', act.title)
-  if (p.driving) put('#speed span', String(Math.round(Math.abs(p.velocity) * 3.6)))
-  way.hidden = !goal
+  if (p.driving) {
+    put('#speed span', String(Math.round(Math.abs(p.velocity) * 3.6)))
+    $('#charge i').style.transform = 'scaleX(' + sim.boost[p.driving - 1] + ')'
+    speed.classList.toggle('nitro', p.boosting)
+  }
+  way.hidden = !goal || !!sim.panorama
   if (goal) {
     if (marker) v.copy(marker)
-    else v.set(goal.x, 2.83, goal.z).project(cam)
+    else v.set(goal.x, sim.events.trial ? 5.9 : 2.83, goal.z).project(cam)
     const behind = v.z > 1 || v.z < -1
     if (behind) {
       const left = delta(sim.view.yaw, Math.atan2(goal.x - p.x, p.z - goal.z)) < 0
@@ -156,6 +207,6 @@ export function hud(dt, sim, world, state, cam, mode, marker = null) {
     const nearMap = document.body.classList.contains('touch') && horizontal < 20
     way.style.left = horizontal + '%'
     way.style.top = clamp((1 - v.y) * 50, nearMap ? 43 : 28, nearMap ? 55 : 71) + '%'
-    put('#way span', Math.round(dist(p, goal)) + ' m')
+    put('#way span', (goal.turn ? goal.turn + ' · ' : '') + Math.round(dist(p, goal)) + ' m')
   }
 }
