@@ -962,6 +962,7 @@
     ++epoch;
   });
   $("historyToggle").onclick = showHistory;
+  if ($("quickHistory")) $("quickHistory").onclick = showHistory;
   async function syncSession(session) {
     const next = session?.user?.id || null;
     if (next === userId) return;
