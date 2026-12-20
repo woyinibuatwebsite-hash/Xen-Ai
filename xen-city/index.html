@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101619" />
+    <title>XEN CITY: NEW ERA — Teluk Aruna</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="stage">
+      <canvas id="game" aria-label="Dunia tiga dimensi Teluk Aruna"></canvas>
+      <div id="shade"></div>
+      <div id="hud" hidden>
+        <button id="mission" data-act="jobs">
+          <span class="emblem" data-icon="flag"></span>
+          <span><small id="objective">MISI</small><strong id="step"></strong></span>
+        </button>
+        <div id="status">
+          <div class="details"><strong id="money"></strong><span id="clock"></span></div>
+          <button class="square" data-act="pause" aria-label="Jeda" data-icon="pause"></button>
+        </div>
+        <button id="radar" data-act="map" aria-label="Buka peta dan GPS">
+          <canvas id="mini"></canvas><span id="area"></span>
+        </button>
+        <div id="way"><i></i><span></span></div>
+        <div id="toast"></div>
+        <div id="speed"><span></span><small>KM/J</small></div>
+        <button id="use" data-act="use"><kbd>E</kbd><i data-icon="enter"></i><span></span></button>
+        <div id="touch">
+          <div id="stick"><i></i></div>
+          <button id="run" class="round" data-hold="fast" aria-label="Lari" data-icon="run"></button>
+          <button id="jump" class="round" data-act="jump" aria-label="Lompat" data-icon="jump"></button>
+          <div id="driver">
+            <button class="round" data-hold="left" aria-label="Kiri" data-icon="left"></button>
+            <button class="round" data-hold="right" aria-label="Kanan" data-icon="right"></button>
+            <button class="round" data-hold="fast" aria-label="Rem tangan" data-icon="stop"></button>
+            <button class="round" data-hold="down" aria-label="Rem dan mundur" data-icon="brake"></button>
+            <button class="round" data-hold="up" aria-label="Gas" data-icon="gas"></button>
+          </div>
+        </div>
+      </div>
+      <section id="hero">
+        <div class="topline">
+          <div class="brand">
+            <svg viewBox="0 0 50 32" aria-hidden="true">
+              <path fill="#ff6b2b" d="M1 1h12l10 10L33 1h13L30 17l13 14H30L20 20 9 31H0l14-16z" /></svg
+            >XEN STUDIOS
+          </div>
+          <div class="actions">
+            <button class="square sound" aria-label="Suara" data-act="sound" data-icon="sound"></button>
+            <button
+              id="full"
+              class="square"
+              aria-label="Layar penuh"
+              data-act="full"
+              data-icon="full"
+            ></button>
+          </div>
+        </div>
+        <div class="menu">
+          <h1><span>XEN CITY</span><em>NEW ERA</em></h1>
+          <div class="playgroup">
+            <button id="start" data-act="start"><span data-icon="play"></span><b>MULAI MAIN</b></button>
+            <button
+              class="square"
+              data-icon="settings"
+              aria-label="Pengaturan"
+              data-act="settings"
+            ></button>
+            <button class="square" data-icon="gamepad" aria-label="Kontrol" data-act="help"></button>
+          </div>
+          <p id="error" role="alert"></p>
+        </div>
+        <div class="foot">
+          <span><b></b>ALPHA 1.0</span><span data-icon="pin">TELUK ARUNA &nbsp; / &nbsp; INDONESIA</span>
+        </div>
+      </section>
+      <div id="overlay" hidden>
+        <section id="box" role="dialog" aria-modal="true" aria-labelledby="title"></section>
+      </div>
+    </main>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

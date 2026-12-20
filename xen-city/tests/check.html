@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="id">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Uji XEN CITY</title>
+  <style>
+    body {
+      background: #11191f;
+      color: #fff;
+      font: 16px system-ui;
+      padding: 22px;
+    }
+    pre {
+      white-space: pre-wrap;
+      line-height: 1.65;
+    }
+  </style>
+  <h1>Uji XEN CITY</h1>
+  <pre id="result"></pre>
+  <script type="module">
+    import { Scene, PerspectiveCamera } from '../src/three.js'
+    import { city } from '../src/city.js'
+    import { simulation } from '../src/simulation.js'
+    import { route, spots, spawn, dist } from '../src/map.js'
+    const out = document.querySelector('#result')
+    function check(pass, title) {
+      out.textContent += (pass ? 'LULUS   ' : 'GAGAL   ') + title + '\n'
+      if (!pass) throw Error(title)
+    }
+    const state = { level: 1, mission: 0, step: 0, cash: 50000, paint: [0, 4], completed: 0 }
+    const scene = new Scene(),
+      camera = new PerspectiveCamera(60, 1, 0.065, 1024),
+      world = city(scene)
+    let latest = ''
+    const sim = simulation(scene, camera, world, state, {
+      save() {},
+      notify() {},
+      sound() {},
+      money: String,
+      panel(k) {
+        latest = k
+      },
+    })
+    const p = sim.player
+    function simulate(count, x = 0, y = 0, fast = false) {
+      for (let i = 0; i < count; i++) sim.tick(1 / 60, { x, y, fast })
+    }
+    check(sim.context()?.title === 'Naik mobil', 'Mobil tersedia di titik awal')
+    sim.interact()
+    simulate(105, 0, 1)
+    check(p.driving === 1 && p.z < 118, 'Mobil dapat melaju')
+    sim.interact()
+    check(p.driving === 1, 'Tidak bisa turun saat melaju')
+    simulate(72, 0, 0, true)
+    sim.interact()
+    check(!p.driving, 'Berhenti dan keluar')
+    sim.reset()
+    simulate(20, 1)
+    simulate(12)
+    sim.interact()
+    simulate(65, -0.33, 1)
+    check(p.driving === 2 && p.x < 169 && p.yaw < 0, 'Naik motor dan belok kiri')
+    simulate(75, 0, 0, true)
+    sim.interact()
+    check(!p.driving, 'Berhenti dan turun dari motor')
+    sim.reset()
+    sim.jump()
+    simulate(20)
+    check(p.y > 1, 'Puncak lompatan')
+    simulate(65)
+    check(!p.y, 'Mendarat')
+    Object.assign(p, { x: 150, z: 136 })
+    simulate(120, -1)
+    check(p.x >= 146.31 && p.x < 146.5, 'Dinding rumah menahan pemain')
+    sim.interact()
+    check(latest === 'home', 'Rumah dapat diakses')
+    Object.assign(p, { x: 149, z: 113 })
+    sim.interact()
+    check(latest === 'garage', 'Garasi dapat diakses')
+    sim.paint(0, 2)
+    sim.paint(0, 2)
+    check(
+      state.cash === 25000 && state.paint[0] === 2,
+      'Pembelian satu warna hanya memotong saldo sekali',
+    )
+    sim.reset()
+    for (const point of spots) {
+      const path = route(spawn, point)
+      check(
+        path[0] === spawn &&
+          path.at(-1) === point &&
+          path.slice(2, -1).every((v, i) => v.x === path[i + 1].x || v.z === path[i + 1].z),
+        'GPS menuju ' + point.name,
+      )
+    }
+    // Walk the first delivery continuously using direction input.
+    let steps = 0
+    while (state.mission === 0 && steps++ < 3200) {
+      const dest = sim.destination()
+      const tx = state.step === 0 ? (p.z > 85 ? 167.8 : p.z > 52 ? 160 : 153) : p.z > 14 ? 160 : 168
+      const vx = tx - p.x
+      const vy = p.z - dest.z
+      const norm = Math.hypot(vx, vy) || 1
+      simulate(1, vx / norm, vy / norm, true)
+    }
+    check(state.completed === 1 && state.cash === 90000, 'Misi pertama dari titik awal sampai ke dermaga')
+    for (let i = 1; i < 4; i++) {
+      sim.startJob(i)
+      for (let k = 0; k < 5 && sim.destination(); k++) {
+        const pt = sim.destination()
+        Object.assign(p, { x: pt.x, z: pt.z, velocity: 0 })
+        simulate(78)
+        check(dist(p, pt) < 10, 'Titik tujuan ' + pt.name + ' dapat dicapai')
+      }
+      check(state.completed === i + 1 && state.mission === -1, 'Tahapan misi ' + (i + 1))
+    }
+    check(state.cash === 395000, 'Total saldo sesudah empat misi')
+    document.body.dataset.done = 'true'
+  </script>
+</html>
