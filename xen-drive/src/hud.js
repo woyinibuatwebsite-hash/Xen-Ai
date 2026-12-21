@@ -43,6 +43,30 @@ export function hud(g, map) {
     $('nitro').style.setProperty('--nos', p.nitro * 100 + '%')
     put('conditions', (lite ? 'Lite · ' : '') + timeText(s.hour) + ' · ' + weatherNames[g.weather])
     $('objective').hidden = !g.mark
+    const d = g.drift
+    $('driftScore').hidden = !d
+    if (d) {
+      put('driftClock', Math.ceil(d.left) + ' s')
+      put('driftValue', Math.floor(d.score).toLocaleString('id-ID'))
+      put('multiplier', '×' + d.mult)
+      $('driftScore').classList.toggle('sliding', d.grace > 0)
+      $('driftScore').style.setProperty('--left', (d.left / 90) * 100 + '%')
+      put(
+        'driftTip',
+        d.grace > 0
+          ? 'DRIFT'
+          : p.v <= 6
+            ? 'GAS > 22 KM/J'
+            : s.touch
+              ? 'GAS + BELOK + REM TANGAN'
+              : 'W + A/D + SPASI',
+      )
+    }
+    $('dials').classList.toggle('boosting', p.boost)
+    $('dials').classList.toggle('redline', p.rpm > 6900)
+    const k = Math.round(Math.max(0, 100 - (100 * Math.abs(p.v)) / 100))
+    $('speedArc').setAttribute('stroke-dashoffset', String(k))
+
     if (g.mark) {
       let title = r
         ? `${r.k + 1}/${r.gates.length} · ${timer(r.time)}` +
@@ -70,6 +94,7 @@ export function hud(g, map) {
     let msg = []
     if (!a.fuel || a.damage >= 100) msg.push('Mogok · Jeda untuk derek')
     if (p.lights) msg.push('Lampu')
+    if (!d && Math.abs(p.slip) > 0.23) msg.push('DRIFT')
     if (p.blink && g.clock % 1 < 0.54) msg.push(p.blink < 0 ? '◀ KIRI' : 'KANAN ▶')
     if (p.boost) msg.push('NITRO')
     put('status', msg.join(' · '))

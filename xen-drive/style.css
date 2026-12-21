@@ -1498,3 +1498,312 @@ nav .glass .glyph {
     height: 20px;
   }
 }
+
+/* Neon Coast */
+.event {
+  position: absolute;
+  right: var(--pad);
+  bottom: 14%;
+  border: 1px solid #dfc8ff73;
+  display: flex;
+  padding: 13px 16px;
+  gap: 14px;
+  background: linear-gradient(116deg, #45204ddd, #16162aeb 82%);
+  box-shadow: 0 6px 24px #09092163;
+  backdrop-filter: blur(12px);
+  text-align: left;
+  border-radius: 15px;
+}
+.event > span:first-of-type {
+  font:
+    400 24px/1.25 Anton,
+    sans-serif;
+  letter-spacing: 0.035em;
+  transform: skew(-6deg);
+}
+.event small {
+  display: block;
+  color: #ffafbb;
+  font:
+    800 10px Manrope,
+    sans-serif;
+  letter-spacing: 0.13em;
+}
+.event:hover {
+  border-color: #ffd9f6;
+  transform: translateY(-2px);
+}
+#home .tagline b {
+  background: repeating-linear-gradient(90deg, #ffa68a 0 7px, transparent 7px 11px);
+}
+.driftEntry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 17px;
+  border: 1px solid #c9b4ff42;
+  background:
+    linear-gradient(104deg, #2b133a 12%, #17124163 92%),
+    repeating-linear-gradient(116deg, #ba4b89 0 6px, #362665 6px 14px);
+  margin: 15px 0 9px;
+}
+.driftEntry h2 {
+  margin: 6px 3px;
+  transform: skew(-9deg);
+  font-size: 31px;
+}
+.driftEntry .tiny {
+  color: #ffabba;
+  font-size: 10px;
+}
+#content .driftEntry .primary {
+  width: auto;
+  min-width: 106px;
+  background: linear-gradient(105deg, #ffc6b6, #f99dd4);
+}
+#driftScore {
+  position: absolute;
+  top: var(--top);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 200px;
+  text-align: center;
+  background: linear-gradient(105deg, #171531ed, #18152ddb);
+  border: 1px solid #cbb0ff54;
+  padding: 6px 16px 9px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+#driftScore::after {
+  content: '';
+  height: 3px;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--left);
+  background: linear-gradient(90deg, #bb89ff, #6cffff);
+}
+#driftScore > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 11px;
+}
+#driftScore strong {
+  font:
+    400 29px Anton,
+    sans-serif;
+  transform: skewX(-9deg);
+}
+#driftClock {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--blue);
+}
+#multiplier {
+  font-size: 18px;
+  color: #ffba96;
+}
+#driftTip {
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  color: #ebeaff;
+  font-weight: 800;
+}
+#driftScore.sliding {
+  background: linear-gradient(110deg, #372259ef, #862859e6);
+  border-color: #ff8fa2;
+}
+#photoUI {
+  position: fixed;
+  left: var(--side);
+  right: var(--side);
+  bottom: var(--safe);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+}
+#photoUI > * {
+  pointer-events: auto;
+  min-height: 46px;
+}
+#photoUI label {
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+#photoUI input {
+  accent-color: var(--blue);
+  width: clamp(70px, 23vw, 190px);
+}
+#photoUI .glass {
+  background: var(--shade);
+}
+.speed {
+  position: relative;
+}
+#speedRing {
+  color: var(--blue);
+  position: absolute;
+  left: -5px;
+  width: 76px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+#speed {
+  width: 66px;
+  font-size: 37px;
+  line-height: 68px;
+  text-align: center;
+}
+#speedArc {
+  transition: stroke-dashoffset 85ms linear;
+}
+.redline #rpm i {
+  background: #ff5475;
+}
+#dials.boosting {
+  box-shadow: 0 0 32px #30c5ff88;
+  border-color: #6bf2ff;
+}
+.touch #speed {
+  width: 45px;
+  line-height: 40px;
+  font-size: 23px;
+}
+.touch #speedRing {
+  width: 47px;
+  left: -1px;
+}
+.touch #dials .speed {
+  gap: 6px;
+}
+#swatches {
+  gap: 10px;
+}
+#content .options:has([data-do='neon-1']) {
+  gap: 5px;
+}
+#content [data-do^='neon-'] {
+  padding-inline: 6px;
+}
+#content [data-do='neon-1'] {
+  color: #7eeaff;
+}
+#content [data-do='neon-2'] {
+  color: #c199ff;
+}
+#content [data-do='neon-3'] {
+  color: #ff91b1;
+}
+@media (max-aspect-ratio: 4/5) {
+  .event {
+    top: 34%;
+    bottom: auto;
+    gap: 5px;
+    padding: 7px 9px;
+    right: var(--pad);
+  }
+  .event svg:first-child {
+    width: 32px;
+  }
+  .event > span:first-of-type {
+    font-size: 15px;
+  }
+  .event small {
+    font-size: 7px;
+  }
+  #driftScore {
+    top: calc(var(--top) + 73px);
+    left: auto;
+    right: var(--side);
+    transform: none;
+    min-width: 164px;
+    padding: 4px 9px 7px;
+  }
+  #driftScore strong {
+    font-size: 21px;
+    line-height: 24px;
+  }
+  #driftTip {
+    font-size: 8px;
+    line-height: 12px;
+    display: block;
+    margin-top: 4px;
+  }
+}
+@media (max-width: 680px) {
+  .driftEntry {
+    gap: 6px;
+    padding: 12px;
+  }
+  .driftEntry .tiny {
+    font-size: 8px;
+  }
+  #content .driftEntry .primary {
+    min-width: 84px;
+    font-size: 12px;
+  }
+  #photoUI .primary,
+  #photoUI label {
+    padding: 0 9px;
+    font-size: 11px;
+  }
+}
+@media (max-height: 610px) and (orientation: landscape) {
+  .event {
+    bottom: 17%;
+    gap: 7px;
+    padding: 7px 11px;
+  }
+  .event > span:first-of-type {
+    font-size: 17px;
+  }
+  .event small {
+    font-size: 8px;
+  }
+  .event svg:first-child {
+    width: 36px;
+  }
+  #driftScore {
+    min-width: 162px;
+    padding: 4px 10px 7px;
+    left: 46%;
+  }
+  #driftScore strong {
+    font-size: 22px;
+  }
+  #driftTip {
+    font-size: 8px;
+  }
+  .touch #speed {
+    font-size: 20px;
+    width: 40px;
+    line-height: 33px;
+  }
+  .touch #speedRing {
+    width: 43px;
+    left: -2px;
+  }
+}
+@media (max-width: 620px) and (orientation: landscape) {
+  .event {
+    bottom: 15%;
+  }
+  #driftScore {
+    left: 41%;
+    min-width: 133px;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 600px) {
+  .touch #context {
+    bottom: 43%;
+  }
+}

@@ -29,11 +29,11 @@ function run(g, frames, input) {
   for (let i = 0; i < frames; i++) g.tick(1 / 60, input)
 }
 
-test('44 ruas terhubung dan ketinggian menyambung di setiap simpang', () => {
+test('49 ruas terhubung dan ketinggian menyambung di setiap simpang', () => {
   const seen = new Set(['A0'])
   for (const id of seen) for (const n of nodes[id].links) seen.add(n.to)
   assert.equal(seen.size, Object.keys(nodes).length)
-  assert.equal(edges.length, 44)
+  assert.equal(edges.length, 49)
   for (const e of edges) {
     for (const [id, q] of [
       [e.a, e.samples[0]],
@@ -45,7 +45,7 @@ test('44 ruas terhubung dan ketinggian menyambung di setiap simpang', () => {
     for (const q of e.samples) assert.ok(nearest(q, true).d < 0.01)
   }
 })
-test('182 rute GPS dan semua kantong layanan dapat dicapai', () => {
+test('240 rute GPS dan semua kantong layanan dapat dicapai', () => {
   let count = 0
   for (const a of places) {
     for (let j = 0; j <= 14; j++) {
@@ -64,7 +64,7 @@ test('182 rute GPS dan semua kantong layanan dapat dicapai', () => {
         count++
       }
   }
-  assert.equal(count, 182)
+  assert.equal(count, 240)
 })
 test('gas, putaran mesin, rem tangan, kemudi, mundur dan nitro', () => {
   const g = setup(),
@@ -229,6 +229,18 @@ for (const [i, t] of tracks.entries())
     assert.equal(g.current().damage, 0)
     assert.equal(g.race, null)
     assert.equal(g.s.badges[1], true)
+    const again = setup(JSON.parse(JSON.stringify(g.s)))
+    assert.ok(again.s.ghosts[i].length > 200)
+    again.startRace(i, false)
+    run(again, 240, { gas: true })
+    const ghost = again.race.ghost
+    assert.ok(ghost && surface(ghost).d < 15)
+    const start = { ...ghost }
+    run(again, 60, { gas: true })
+    assert.ok(dist(again.race.ghost, start) > 3)
+    again.startRace(i, true)
+    run(again, 240, {})
+    assert.ok(again.race.rival && !again.race.ghost)
   })
 
 import { nextTurn } from '../src/map.js'
@@ -262,4 +274,66 @@ test('sein mati saat kemudi lurus setelah berbelok searah', () => {
   g.signal(-1)
   g.signal(-1)
   assert.equal(g.p.blink, 0)
+})
+
+test('Drift Rush memberi kombo, rekor, kredit dan XP setelah 90 detik', () => {
+  const g = setup(),
+    before = g.s.money
+  g.driftRun()
+  run(g, 89, { gas: true })
+  const drift = { gas: true, x: 1, stop: true }
+  run(g, 750, drift)
+  assert.equal(g.drift.mult, 5)
+  run(g, 4563, drift)
+  assert.equal(g.drift, null)
+  assert.ok(g.s.driftBest > 1000 && g.s.badges[6] && g.s.money > before && g.s.xp > 0)
+  const again = setup(JSON.parse(JSON.stringify(g.s)))
+  assert.equal(again.s.driftBest, g.s.driftBest)
+  again.driftRun()
+  run(again, 5402, {})
+  assert.equal(again.s.money, g.s.money)
+  assert.equal(again.s.driftBest, g.s.driftBest)
+})
+test('penyimpanan 1.0 mempertahankan garasi dan rekor saat daftar bertambah', () => {
+  const state = loadSave({
+    money: 2300,
+    index: 1,
+    garage: [{}, { owned: true, upgrades: [2, 1, 2, 3], color: 4 }, {}, {}],
+    records: [85, 92, 350],
+    badges: [true, true],
+    zones: [true, true, true, true, true],
+  })
+  assert.deepEqual(state.records, [85, 92, 350, 0])
+  assert.equal(state.garage.length, 6)
+  assert.equal(state.money, 2300)
+  assert.equal(state.index, 1)
+  assert.deepEqual(state.garage[1].upgrades, [2, 1, 2, 3])
+  assert.equal(state.garage[1].neon, 0)
+  assert.equal(state.zones[5], false)
+  assert.ok(state.badges[1] && !state.badges[6])
+  assert.deepEqual(loadSave({ ghosts: [[null, 5, 6, 7]] }).ghosts[0], [])
+})
+test('lampu otomatis merespons malam, hujan dan terowongan', () => {
+  const g = setup({ hour: 13, weather: 1 })
+  run(g, 2, {})
+  assert.equal(g.p.lights, false)
+  g.s.hour = 20
+  run(g, 2, {})
+  assert.equal(g.p.lights, true)
+  g.s.hour = 11
+  run(g, 2, {})
+  assert.equal(g.p.lights, false)
+  g.s.weather = 3
+  run(g, 2, {})
+  assert.equal(g.p.lights, true)
+  g.s.weather = 1
+  run(g, 2, {})
+  assert.equal(g.p.lights, false)
+  g.setPosition(onRoad(links.KA0, 260))
+  run(g, 2, {})
+  assert.equal(g.p.lights, true)
+  g.s.autoLight = false
+  g.setPosition(byId.garage)
+  run(g, 2, {})
+  assert.equal(g.p.lights, true)
 })

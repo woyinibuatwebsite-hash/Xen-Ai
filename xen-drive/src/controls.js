@@ -24,7 +24,7 @@ const pressed = {
   KeyM: 'map',
   KeyB: 'activities',
 }
-export function inputs(g, active, act) {
+export function inputs(g, active, act, photo, redraw) {
   const keys = new Set(),
     fingers = new Map()
   let drag
@@ -81,20 +81,22 @@ export function inputs(g, active, act) {
   function camera(el) {
     el.oncontextmenu = (e) => e.preventDefault()
     el.onpointerdown = (e) => {
-      if (!active() || drag) return
+      if ((!active() && !photo()) || drag) return
       drag = e
       el.setPointerCapture(e.pointerId)
     }
     el.onpointermove = (e) => {
-      if (drag?.pointerId !== e.pointerId || !active()) return
+      if (drag?.pointerId !== e.pointerId || (!active() && !photo())) return
       const rate = (g.s.sense * 4.3) / Math.max(560, innerWidth)
       g.camYaw += (e.clientX - drag.clientX) * rate
       g.camPitch = clamp(g.camPitch + (e.clientY - drag.clientY) * rate * 0.61, -0.33, 0.62)
       drag = e
       g.look = 2
+      redraw()
     }
     el.ondblclick = () => {
       g.camYaw = g.camPitch = 0
+      redraw()
     }
     el.onpointerup =
       el.onpointercancel =

@@ -1,4 +1,6 @@
 import {
+  arena,
+  zones,
   clamp,
   wrap,
   delta,
@@ -20,12 +22,24 @@ export const cars = [
   { name: 'Renjana', type: 'Sedan', cost: 1200, power: 7.9, max: 56, grip: 1.1, height: 1.49, tint: 1 },
   { name: 'Rimba X', type: 'SUV', cost: 2100, power: 8.4, max: 54, grip: 0.94, height: 1.83, tint: 2 },
   { name: 'Kilat R', type: 'Supercar', cost: 4200, power: 13, max: 81, grip: 1.17, height: 1.16, tint: 3 },
+  { name: 'Bara RS', type: 'Rally', cost: 900, power: 10.7, max: 57, grip: 1.23, height: 1.52, tint: 7 },
+  {
+    name: 'Aurora HX',
+    type: 'Hypercar',
+    cost: 5950,
+    power: 15.7,
+    max: 90,
+    grip: 1.21,
+    height: 1.12,
+    tint: 4,
+  },
 ]
 export const palette = [0x184cff, 0xe1e6f2, 0x12695a, 0xff5826, 0xa67dfc, 0xe42b52, 0x353842, 0xffd421]
 export const tracks = [
   { title: 'Sagara Ring', path: 'C3 C2 C1 B1 A1 A2 A3 B3 C3', target: 105 },
   { title: 'Lintas Teluk', path: 'C2 C1 C0 J D0 D1 D2 C2', target: 126 },
   { title: 'Kala Endurance', path: 'C0 J K M N A4 B4 C4 C3 C2 C1 C0', target: 354 },
+  { title: 'Nila Circuit', path: 'P R Q P', target: 115 },
 ].map((t) => ({ ...t, ...itinerary(t.path) }))
 export const modNames = ['Mesin', 'Rem', 'Kendali', 'Nitro']
 export const modPrices = [350, 700, 1150]
@@ -36,6 +50,7 @@ export const awards = [
   'Parkir presisi',
   'Penjelajah Sagara',
   'Kolektor mobil',
+  'Raja drift',
 ]
 export const cash = (n) => '₡ ' + Math.floor(n).toLocaleString('id-ID')
 export const level = (s) => 1 + Math.floor(s.xp / 300)
@@ -51,6 +66,7 @@ export function loadSave(raw = {}, phone = false) {
     return {
       owned: i === 0 || a.owned === true,
       color: int(a.color, c.tint, 0, palette.length - 1),
+      neon: int(a.neon, 0, 0, 3),
       rim: int(a.rim, 0, 0, 2),
       wing: typeof a.wing === 'boolean' ? a.wing : i === 0 || i === 3,
       upgrades: modNames.map((_, k) => int(a.upgrades?.[k], 0, 0, 3)),
@@ -65,12 +81,25 @@ export function loadSave(raw = {}, phone = false) {
     money: int(s.money, 1500, 0, 1e10),
     xp: int(s.xp, 0, 0, 1e9),
     badges: awards.map((_, i) => s.badges?.[i] === true),
-    zones: Array.from({ length: 5 }, (_, i) => s.zones?.[i] === true),
+    zones: Array.from({ length: zones.length }, (_, i) => s.zones?.[i] === true),
     records: tracks.map((_, i) => num(s.records?.[i], 0, 0, 1e6)),
+    driftBest: int(s.driftBest, 0, 0, 10000000),
+    steerSense: num(s.steerSense, 1, 0.6, 1.4),
+    ghosts: tracks.map((_, i) => {
+      const line = s.ghosts?.[i]
+      return Array.isArray(line) &&
+        line.length <= 20000 &&
+        line.length % 4 === 0 &&
+        line.every((n) => Number.isFinite(n) && Math.abs(n) < 1e6)
+        ? line
+        : []
+    }),
     distance: num(s.distance, 0, 0, 1e10),
     jobs: int(s.jobs, 0, 0, 1e8),
     hour: num(s.hour, 17.55, 0, 24),
     weather: int(s.weather, 0, 0, 3),
+    guide: s.guide !== false,
+    autoLight: s.autoLight !== false,
     lite: s.lite === true,
     quality: int(s.quality, phone ? 1 : 2, 0, 2),
     manual: !!s.manual,
@@ -125,6 +154,7 @@ export function game(s, toast = () => {}, save = () => {}) {
     boost: false,
     brake: false,
     lights: false,
+    slip: 0,
     blink: 0,
     tilt: 0,
     roll: 0,
@@ -136,6 +166,7 @@ export function game(s, toast = () => {}, save = () => {}) {
     s,
     traffic,
     clock: 0,
+    drift: null,
     weather: 1,
     camYaw: 0,
     camPitch: 0,
@@ -188,6 +219,7 @@ export function game(s, toast = () => {}, save = () => {}) {
       tilt: 0,
       lift: 0,
       roll: 0,
+      slip: 0,
       blink: 0,
     })
     g.camYaw = g.camPitch = g.look = 0
@@ -201,7 +233,7 @@ export function game(s, toast = () => {}, save = () => {}) {
     return places.find((v) => dist(v, p) < 7.5)
   }
   function pin(q) {
-    if (g.race || g.job) {
+    if (g.race || g.job || g.drift) {
       toast('Akhiri aktivitas untuk mengganti GPS')
       return false
     }
@@ -211,7 +243,7 @@ export function game(s, toast = () => {}, save = () => {}) {
     return true
   }
   function cancel() {
-    g.race = g.job = g.mark = null
+    g.drift = g.race = g.job = g.mark = null
     g.gps = []
     g.lastPin = -1
   }
@@ -229,7 +261,7 @@ export function game(s, toast = () => {}, save = () => {}) {
       v = nearby()
     if (Math.abs(p.v) > 1.1) return toast('Berhenti dulu')
     if (!v) return toast('Pilih tujuan di peta lalu berhenti di area bertanda')
-    if (g.race) return toast('Selesaikan balapan dulu')
+    if (g.race || g.drift) return toast('Selesaikan aktivitas dulu')
     switch (v.kind) {
       case 'garage':
       case 'dealer':
@@ -280,7 +312,7 @@ export function game(s, toast = () => {}, save = () => {}) {
     save()
   }
   function taxi(v) {
-    if (g.race) return
+    if (g.race || g.drift) return
     const stops = places.filter((o) => o.kind === 'taxi').sort((a, b) => dist(p, a) - dist(p, b))
     const start = v || stops[0]
     const targets = stops.filter((o) => o !== start)
@@ -291,7 +323,7 @@ export function game(s, toast = () => {}, save = () => {}) {
     g.lastPin = -1
   }
   function select(i) {
-    if (!cars[i] || g.race || g.job) return false
+    if (!cars[i] || g.race || g.job || g.drift) return false
     const a = s.garage[i]
     if (!a.owned) {
       if (!spend(cars[i].cost)) return false
@@ -335,6 +367,8 @@ export function game(s, toast = () => {}, save = () => {}) {
       wait: 3,
       gates,
       k: 0,
+      recording: [],
+      ghost: null,
       rival: duel ? { ...t.at(26, 3), d: 0, v: 0 } : null,
     }
     setPosition(start)
@@ -346,6 +380,28 @@ export function game(s, toast = () => {}, save = () => {}) {
     const r = g.race
     if (!r) return
     r.time += dt
+    // Sample at 5 Hz. Interpolate the best run using heading wraparound at north.
+    const tape = r.recording
+    if (tape.length < 20000 && tape.length / 4 <= r.time * 5)
+      tape.push(
+        Math.round(p.x * 10),
+        Math.round(p.z * 10),
+        Math.round(p.h * 10),
+        Math.round(wrap(p.yaw, Math.PI * 2) * 1000),
+      )
+    const ghost = s.ghosts[r.id],
+      frame = r.time * 5,
+      k = Math.floor(frame) * 4
+    if (!r.duel && k + 7 < ghost.length) {
+      const tween = (j) => (ghost[k + j] + (ghost[k + j + 4] - ghost[k + j]) * (frame % 1)) * 0.1
+      const a = ghost[k + 3] / 1000
+      r.ghost = {
+        x: tween(0),
+        z: tween(1),
+        h: tween(2),
+        yaw: a + delta(a, ghost[k + 7] / 1000) * (frame % 1),
+      }
+    } else r.ghost = null
     if (r.rival) {
       const o = r.rival,
         angle = Math.abs(delta(o.yaw, r.t.at(o.d + 54).yaw))
@@ -366,13 +422,60 @@ export function game(s, toast = () => {}, save = () => {}) {
     }
     cancel()
     const best = !s.records[r.id] || r.time < s.records[r.id]
-    if (best) s.records[r.id] = r.time
+    if (best) {
+      s.records[r.id] = r.time
+      s.ghosts[r.id] = r.time < 999 ? tape : []
+    }
     const won = r.duel || r.time <= r.t.target
     pay(
       won ? 1150 : 375,
       won ? 240 : 100,
       (won ? 'Menang ' : 'Finis ') + timer(r.time) + (best ? ' · Rekor baru' : ''),
       won ? 1 : null,
+    )
+  }
+  function driftRun() {
+    cancel()
+    setPosition({ ...arena, z: 204, yaw: Math.PI / 2 })
+    g.drift = { left: 90, score: 0, combo: 0, grace: 0, mult: 1 }
+    p.nitro = 1
+  }
+  function scoreDrift(dt) {
+    const d = g.drift
+    if (!d) return
+    d.left -= dt
+    if (dist(p, arena) > arena.radius + 3) {
+      cancel()
+      toast('Keluar arena · Drift Rush berakhir')
+      return
+    }
+    if (g.hit > 0) {
+      d.grace = d.combo = 0
+      d.mult = 1
+    } else if (Math.abs(p.slip) > 0.19 && p.v > 7) {
+      d.grace = 1.05
+      d.combo += dt
+      d.mult = Math.min(5, 1 + Math.floor(d.combo / 2.5))
+      d.score += dt * Math.abs(p.slip) * p.v * d.mult * 5
+    } else if ((d.grace -= dt) <= 0) {
+      d.combo = 0
+      d.mult = 1
+    }
+    if (d.left > 0) return
+    const pts = Math.floor(d.score),
+      best = pts > s.driftBest
+    if (best) s.driftBest = pts
+    cancel()
+    if (pts < 50) {
+      toast('Drift Rush · ' + pts + ' poin · Minimal 50')
+      save()
+      return
+    }
+    pay(
+      Math.min(1800, 125 + Math.floor(pts * 0.45)),
+      Math.min(300, 40 + Math.floor(pts / 12)),
+      (best ? 'Rekor drift ' : 'Drift ') + pts,
+      pts >= 1000 ? 6 : null,
     )
   }
   function shift(k) {
@@ -399,8 +502,10 @@ export function game(s, toast = () => {}, save = () => {}) {
     const caps = [0, 0.24, 0.39, 0.55, 0.71, 0.86, 1]
 
     const dir = gas && !back ? 1 : back ? -1 : 0
-    const brake = !!input.stop || (s.manual && input.back) || !!(dir && dir * p.v < -0.3)
-    p.brake = brake
+    const sliding =
+      !!input.stop && gas && !back && Math.abs(turn) > 0.12 && p.v > 6 && a.fuel > 0 && a.damage < 100
+    const brake = (!!input.stop && !sliding) || (s.manual && input.back) || !!(dir && dir * p.v < -0.3)
+    p.brake = brake || sliding
     const throttle = !!dir && !brake && a.fuel > 0 && a.damage < 100
     const v0 = p.v
     if (!s.manual) {
@@ -413,7 +518,9 @@ export function game(s, toast = () => {}, save = () => {}) {
     p.boost = !!boost
     p.nitro = clamp(p.nitro + dt * (boost ? -1 / (3.5 + u[3] * 1.5) : input.boost ? 0 : 0.045), 0, 1)
     const limit = p.gear === -1 ? 12 : caps[p.gear] * (max + (boost ? 15 : 0))
-    if (brake) {
+    if (sliding) {
+      p.v += (Math.min(limit, 19 + u[2]) - p.v) * (1 - Math.exp(-dt * 1.7))
+    } else if (brake) {
       const decel = (input.stop ? 18 : 14 + u[1] * 2.6) * (wet ? 0.8 : 1)
       p.v -= Math.sign(p.v) * Math.min(Math.abs(p.v), decel * dt)
     } else if (throttle) {
@@ -432,8 +539,11 @@ export function game(s, toast = () => {}, save = () => {}) {
     const grip = car.grip * (wet ? 0.87 : 1) * (1 + u[2] * 0.09)
     const yawRate =
       (p.steer * clamp(p.v / 6, -1, 1) * grip * (input.stop ? 2.55 : 1.88)) / (1 + Math.abs(p.v) * 0.028)
-    const yaw = p.yaw + yawRate * dt
-    const next = move({ ...p, yaw }, 0, p.v * dt)
+    const yaw = p.yaw + yawRate * dt * s.steerSense
+    const targetSlip = sliding ? p.steer * (wet ? 0.69 : 0.58) : 0
+    p.slip += (targetSlip - p.slip) * (1 - Math.exp(-dt * (sliding ? 5 : 3.7)))
+    const next = move({ ...p, yaw: yaw - p.slip }, 0, p.v * dt)
+    next.yaw = yaw
     let crash = 0
     // The front and rear of the car must both stay in the road or marked lay-by.
     for (const dz of [1.38, -1.38, 0]) {
@@ -534,12 +644,23 @@ export function game(s, toast = () => {}, save = () => {}) {
     signalHeading = p.yaw
     turned = false
   }
+  let dark = null
+  function lighting(reset = false) {
+    const active =
+      s.hour >= 18 ||
+      s.hour < 6.1 ||
+      g.weather === 3 ||
+      (g.road?.edge.id === 'KA0' && g.road.s > 145 && g.road.s < 535)
+    if (s.autoLight && (reset || dark !== active)) p.lights = active
+    dark = active
+  }
   function tick(dt, i = {}) {
     g.clock += dt
     g.hit = Math.max(0, g.hit - dt)
     g.flash = Math.max(0, g.flash - dt)
     s.hour = wrap(s.hour + dt / 65, 24)
     g.weather = s.weather || [1, 2, 3, 2, 1, 1, 2, 1][Math.floor(s.hour / 3)]
+    lighting()
     bots(dt)
     if (g.race?.wait > 0) {
       g.race.wait -= dt
@@ -551,6 +672,7 @@ export function game(s, toast = () => {}, save = () => {}) {
       if (turned && Math.abs(p.steer) < 0.17) p.blink = 0
     }
     g.place = nearby()
+    scoreDrift(dt)
     races(dt)
     if (!g.race && g.mark && !g.job && dist(p, g.mark) < (g.mark.id ? 5 : 9)) {
       toast('Tujuan tercapai')
@@ -567,7 +689,9 @@ export function game(s, toast = () => {}, save = () => {}) {
   return Object.assign(g, {
     tick,
     signal,
+    lighting,
     startRace,
+    driftRun,
     shift,
     upgrade,
     select,

@@ -2,6 +2,7 @@
 <html lang="id">
   <head>
     <meta charset="utf-8" />
+    <base href="/xen-drive/" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
@@ -49,9 +50,19 @@
           <button class="glass square" data-do="settings" data-i="gear" aria-label="Pengaturan"></button>
         </nav>
       </section>
+      <button data-do="activities" class="event" aria-label="Buka aktivitas Neon Coast">
+        <svg viewBox="0 0 54 40" width="54" fill="none" aria-hidden="true">
+          <circle cx="28" cy="19" r="16" fill="#ff938a" />
+          <path d="M8 16h40M8 20h40M8 24h40M8 28h40M8 32h40" stroke="#442258" stroke-width="2" />
+          <path d="M0 36 14 24l8 4 11-9 21 17" fill="#171538" />
+          <path d="m0 36 14-12 8 4 11-9 21 17" stroke="#7af4fc" stroke-width="2" />
+        </svg>
+        <span><small>DRIFT RUSH · 90 S</small>NEON COAST</span>
+        <span data-i="right"></span>
+      </button>
       <footer>
         <div class="tiny place">
-          <span data-i="pin"></span>SAGARA <span class="muted"> / </span> ALPHA 1.0.1
+          <span data-i="pin"></span>SAGARA <span class="muted"> / </span> ALPHA 1.1
         </div>
         <button id="myCar" data-do="garage"></button>
       </footer>
@@ -77,6 +88,10 @@
         </svg>
         <div><b id="mission"></b><span id="guide"></span></div>
       </div>
+      <div id="driftScore" hidden>
+        <div><span id="driftClock"></span><strong id="driftValue"></strong><b id="multiplier"></b></div>
+        <small id="driftTip"></small>
+      </div>
       <div id="tools">
         <div class="row">
           <button id="wallet" class="glass" data-do="profile"></button
@@ -89,7 +104,20 @@
         <div id="dials">
           <div id="rpm"><i></i></div>
           <div class="speed">
-            <span id="speed">0</span><span class="unit">KM/H<small id="rev"></small></span
+            <svg id="speedRing" viewBox="0 0 78 78" aria-hidden="true">
+              <path d="M13 63a35 35 0 1 1 52 0" stroke="#ffffff22" stroke-width="4" fill="none" />
+              <path
+                id="speedArc"
+                d="M13 63a35 35 0 1 1 52 0"
+                pathLength="100"
+                stroke-dasharray="100"
+                stroke-dashoffset="100"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4"
+                stroke-linecap="round"
+              /></svg
+            ><span id="speed">0</span><span class="unit">KM/H<small id="rev"></small></span
             ><span id="gearNum"></span>
           </div>
           <div class="meters">
@@ -130,6 +158,13 @@
         </div>
       </div>
     </section>
+    <div id="photoUI" hidden>
+      <button class="glass square" data-do="photoExit" data-i="back" aria-label="Kembali ke jeda"></button>
+      <label class="glass"
+        >Zoom <input type="range" min=".7" max="2.1" value="1" step=".05" id="zoom"
+      /></label>
+      <button class="primary" data-do="snap"><span data-i="camera"></span>Simpan</button>
+    </div>
     <section id="overlay" hidden>
       <div id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
         <header>

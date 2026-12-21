@@ -15,7 +15,14 @@ export const rng = (seed) => () => (seed = (Math.imul(1664525, seed) + 101390422
 export const nodes = {},
   edges = [],
   links = {}
-export const zones = ['Pusat Sagara', 'Tol Samudra', 'Puncak Kala', 'Pesisir Timur', 'Bukit Amerta']
+export const zones = [
+  'Pusat Sagara',
+  'Tol Samudra',
+  'Puncak Kala',
+  'Pesisir Timur',
+  'Bukit Amerta',
+  'Teluk Nila',
+]
 export const X = [-380, -140, 100, 340],
   Z = [-420, -180, 60, 300, 570]
 function node(id, x, z, h = 0) {
@@ -209,6 +216,57 @@ connect(
   10,
 )
 
+// Nila circuit. Both causeways remain accessible in free roam.
+node('P', 775, 60, 7)
+node('Q', 775, 300, 7)
+node('R', 1350, 180, 7)
+for (const [a, b, z] of [
+  ['D2', 'P', 60],
+  ['D3', 'Q', 300],
+]) {
+  connect(
+    a,
+    b,
+    5,
+    [
+      [411, z, 2],
+      [498, z, 7],
+      [568, z, 7],
+      [679, z, 7],
+    ],
+    11,
+  )
+}
+connect('P', 'Q', 5, [], 12)
+connect(
+  'P',
+  'R',
+  5,
+  [
+    [775, -52, 7],
+    [858, -165, 7],
+    [1003, -176, 7],
+    [1100, -89, 9],
+    [1224, -104, 14],
+    [1336, -9, 13],
+  ],
+  12,
+)
+connect(
+  'R',
+  'Q',
+  5,
+  [
+    [1336, 372, 7],
+    [1260, 467, 7],
+    [1125, 491, 7],
+    [938, 491, 7],
+    [823, 462, 7],
+    [775, 395, 7],
+  ],
+  12,
+)
+export const arena = { x: 775, z: 180, h: 7, yaw: 0, radius: 58 }
 export const signals = Object.values(nodes).filter((n) => n.links.length >= 3 && n.h === 0 && n.z <= 570)
 export function green(n, now, vertical) {
   const phase = wrap(now + n.x * 0.02 + n.z * 0.034, 22)
@@ -283,6 +341,8 @@ place('west', 'SPBU Barat', 'fuel', 'A3A4', 0.46)
 place('hill', 'Pos Kala', 'park', 'KM', 0.55, 1)
 place('cafe', 'Kafe Lereng', 'taxi', 'MN', 0.4, -1)
 place('clinic', 'Bengkel Amerta', 'shop', 'C4C5', 0.47)
+place('marina', 'Marina Nila', 'taxi', 'D2P', 0.65, -1)
+place('pit', 'Pit Nila', 'shop', 'D3Q', 0.65, 1)
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]))
 export function surface(pos) {
   const n = nearest(pos, true)
@@ -290,6 +350,11 @@ export function surface(pos) {
   const bay = places.find((a) => a.edge === n.edge && Math.abs(a.s - n.s) < 22)
   const side = (pos.x - n.x) * Math.cos(n.yaw) + (pos.z - n.z) * Math.sin(n.yaw)
   const wide = bay && bay.side * side > 0 ? 11 * clamp((22 - Math.abs(bay.s - n.s)) / 7, 0, 1) : 0
+  if (n.edge.id === 'PQ') {
+    const d = dist(pos, arena)
+    if (arena.radius - d > n.edge.width - n.d)
+      return { ...n, x: arena.x, z: arena.z, d, side, limit: arena.radius }
+  }
   return { ...n, side, limit: n.edge.width + wide }
 }
 export function slice(e, a, b) {

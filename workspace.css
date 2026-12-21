@@ -2791,3 +2791,23 @@ textarea::placeholder {
   .drive-caption { font-size:10px; }
   .drive-start { margin-top:18px; padding:12px 19px; font-size:13px; }
 }
+
+/* Direct game links below the studio tiles. */
+.play-shortcuts { display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.play-shortcuts .city-shortcut { min-width:0; gap:10px; padding:10px 12px; }
+.play-shortcuts img {width:clamp(52px,5vw,76px);height:50px;}
+.play-shortcuts .drive-shortcut {background:linear-gradient(110deg,#241e45,#13141e 72%);border-color:#b99cff3b}
+.play-shortcuts .drive-shortcut:hover {border-color:#baa4ff}
+.drive-shortcut b {color:#bcb2ff}
+.drive-shortcut img {object-position:80% 60%}
+@media(max-width:1120px){
+  .play-shortcuts .city-shortcut b {font-size:0;gap:0}
+  .play-shortcuts .city-shortcut strong {font-size:14px}
+  .play-shortcuts .city-shortcut small {font-size:11px}
+}
+@media(max-width:700px){
+  .play-shortcuts {gap:0;grid-template-columns:1fr}
+  .play-shortcuts .city-shortcut {padding:8px 12px 8px 8px;margin-top:8px}
+  .play-shortcuts .city-shortcut b {font-size:12px;gap:6px}
+  .play-shortcuts img {width:70px;height:41px}
+}

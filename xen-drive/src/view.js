@@ -1,3 +1,4 @@
+import { effects } from './effects.js'
 import * as T from './three.js'
 import { vehicle, cockpit } from './motor.js'
 import { cars } from './drive.js'
@@ -136,7 +137,9 @@ function atmosphere(scene) {
       .lerp(col.setRGB(0.19, 0.23, 0.32).multiplyScalar(0.22 + day), cloud)
     sky.position.copy(cam.position)
     scene.fog.color.copy(u.horizon.value).convertSRGBToLinear()
-    scene.fog.density = [0.0076, 0.0056, 0.00395][s.quality] + cloud * 0.0027
+    // Clear air above the bay keeps the wheel visible even on the low preset.
+    const bay = clamp((p.x - 530) / 200, 0, 1)
+    scene.fog.density = [0.0076, 0.0056, 0.00395][s.quality] * (1 - 0.28 * bay) + cloud * 0.0027
     scene.environmentIntensity = (0.23 + 0.67 * day) * (1 - cloud * 0.38)
     key.target.position.set(Math.round(p.x), Math.round(p.h), Math.round(p.z))
     key.position.copy(key.target.position).addScaledVector(u.sun.value, 92)
@@ -207,6 +210,7 @@ export function view3D(canvas, game) {
     gate.pipe([0, 4.26, 0], [Math.sin(a) * 0.84, 3.34, Math.cos(a) * 0.84], 0.078, 0.078, 0xffffff, neon)
   }
   const pin = gate.build(scene, false)
+  const updateFX = effects(scene, game)
   const rival = vehicle(scene, 3, { color: 3 })
   let car,
     version = '',
@@ -252,7 +256,7 @@ export function view3D(canvas, game) {
     let pitch = -p.tilt * Math.cos(game.camYaw) + game.camPitch
     const target = new T.Vector3()
     if (!s.cam) {
-      const length = 7.35 + Math.abs(p.v) * 0.021
+      const length = (game.drift ? 8.3 : 7.35) + Math.abs(p.v) * 0.021
       const r = clamp(0.233 + pitch, 0.04 - p.tilt, 0.94)
       cam.position.set(
         p.x - Math.sin(yaw) * Math.cos(r) * length,
@@ -274,6 +278,8 @@ export function view3D(canvas, game) {
     cam.lookAt(target)
     cam.rotateZ(p.roll * (s.cam === 2 ? 0.68 : 0.21))
     cam.fov = (s.cam === 2 ? 72 : 59) + (cam.aspect < 1 ? 14 : 0) + Math.abs(p.v) * 0.126 + (p.boost ? 6 : 0)
+    if (!s.cam && game.drift) cam.fov += 10
+    if (game.zoom) cam.fov = clamp(cam.fov / game.zoom, 24, 106)
     cam.updateProjectionMatrix()
     inside.root.visible = s.cam === 2
     if (inside.root.visible) inside.update(p, cam.aspect)
@@ -323,6 +329,7 @@ export function view3D(canvas, game) {
     const [night, wet] = sky.update(game, cam, dt)
     area(p, s.quality, game.clock, night, wet)
     walk(game)
+    updateFX(night, wet)
     renderer.render(scene, cam)
   }
   resize()

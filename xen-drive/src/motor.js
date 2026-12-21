@@ -33,7 +33,9 @@ export function vehicle(scene, index, options, local = false) {
     sport = index === 0,
     sedan = index === 1,
     suv = index === 2,
-    exotic = index === 3
+    rally = index === 4,
+    hyper = index === 5,
+    exotic = index === 3 || hyper
   const h = c.height,
     hood = suv ? 1.1 : sedan ? 0.91 : exotic ? 0.67 : 0.8
   const paint = paints[options.color],
@@ -86,13 +88,13 @@ export function vehicle(scene, index, options, local = false) {
     0xffffff,
     paint,
   )
-  const rear = suv ? 1.97 : sedan ? 1.44 : 1.77
+  const rear = rally ? 1.94 : hyper ? 2.02 : suv ? 1.97 : sedan ? 1.44 : 1.77
   shell(
     [
       [-1.13, 0.895, hood - 0.13, hood + 0.056],
       [-0.345, 0.753, hood - 0.069, h - 0.039],
       [-0.12, 0.743, hood - 0.06, h],
-      [suv ? 1.62 : sedan ? 0.83 : 0.58, 0.734, tail - 0.105, h - 0.012],
+      [rally ? 1.53 : hyper ? 0.32 : suv ? 1.62 : sedan ? 0.83 : 0.58, 0.734, tail - 0.105, h - 0.012],
       [rear, 0.91, tail - 0.132, tail + 0.014],
     ],
     glassColor,
@@ -103,8 +105,15 @@ export function vehicle(scene, index, options, local = false) {
   for (const s of [-1, 1]) {
     const bar = (a, d, t = 0.039) => b.pipe(a, d, t, t, 0xffffff, paint, 5, false)
     bar([s * 0.89, hood + 0.024, -1.144], [s * 0.718, h - 0.049, -0.34])
-    bar([s * 0.717, h - 0.044, -0.34], [s * 0.707, h - 0.047, suv ? 1.65 : sedan ? 0.83 : 0.58])
-    bar([s * 0.7, h - 0.06, suv ? 1.65 : sedan ? 0.83 : 0.58], [s * 0.91, tail, rear], 0.069)
+    bar(
+      [s * 0.717, h - 0.044, -0.34],
+      [s * 0.707, h - 0.047, rally ? 1.53 : hyper ? 0.36 : suv ? 1.65 : sedan ? 0.83 : 0.58],
+    )
+    bar(
+      [s * 0.7, h - 0.06, rally ? 1.53 : hyper ? 0.36 : suv ? 1.65 : sedan ? 0.83 : 0.58],
+      [s * 0.91, tail, rear],
+      0.069,
+    )
     b.pipe([s * 0.913, tail - 0.056, 0.37], [s * 0.735, h - 0.052, 0.26], 0.047, 0.052, carbon, plain, 5)
     b.box(s * 0.97, 0.198, 0, 0.088, 0.128, 2.21, carbon)
     b.box(s * 1.05, hood + 0.107, -0.668, 0.269, 0.104, 0.173, carbon, chrome, -s * 0.18)
@@ -141,6 +150,26 @@ export function vehicle(scene, index, options, local = false) {
       }
       if (suv) b.box(s * 0.591, h + 0.035, 0.68, 0.062, 0.084, 1.72, mirror, chrome)
     }
+  }
+  if (rally) {
+    for (let s of [-1, 1]) {
+      b.box(s * 0.55, h + 0.034, 0.62, 0.045, 0.07, 1.41, tyre)
+      b.box(s * 0.93, 0.59, 1.63, 0.19, 0.5, 0.85, carbon)
+      for (let z of [-1.45, 1.46]) b.box(s * 0.985, 0.35, z, 0.16, 0.44, 1.1, carbon)
+    }
+    b.box(0, h + 0.084, -0.08, 1.17, 0.093, 0.146, 0xfcfdff, neon)
+    b.box(0, h - 0.009, 1.66, 1.64, 0.084, 0.33, carbon)
+    b.box(0, 0.61, 2.322, 0.74, 0.22, 0.027, 0x262538)
+  }
+  if (hyper) {
+    for (let i of [-1, 1]) {
+      b.box(i * 0.805, 0.8, 2, 0.072, 0.44, 0.41, carbon)
+      b.box(i * 0.46, 0.704, 2.344, 0.867, 0.047, 0.03, 0xff436c, neon)
+      b.box(i * 0.849, 0.377, -0.219, 0.26, 0.21, 1.38, tyre)
+      b.box(i * 1.044, 0.154, 0, 0.11, 0.066, 2.17, 0x78f8ff, neon)
+    }
+    for (let j = 0; j < 7; j++) b.box(0, 1.138 - j * 0.04, 0.843 + j * 0.157, 1.47, 0.031, 0.097, carbon)
+    b.box(0, 0.18, -2.26, 1.92, 0.06, 0.33, tyre)
   }
   if (local && options.wing) b.box(0, tail + 0.189, 1.975, 1.96, 0.05, 0.281, carbon, chrome)
   b.box(0, 0.31, -2.316, 0.874, 0.221, 0.049, carbon)

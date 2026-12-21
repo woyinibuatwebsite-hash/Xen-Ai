@@ -1,5 +1,5 @@
 // Software perspective for browsers without WebGL 2. Uses the same physics, locations and saves.
-import { signals, green, dist, move, edges, places, rng, nearest } from './network.js'
+import { arena, signals, green, dist, move, edges, places, rng, nearest } from './network.js'
 import { palette } from './drive.js'
 import { pins } from './map.js'
 const hue = (n) => '#' + palette[n].toString(16).padStart(6, '0')
@@ -52,11 +52,12 @@ export function liteView(canvas, g) {
     canvas.width = innerWidth * k
     canvas.height = innerHeight * k
   }
-  function car(x, y, a, t, brake, wing = false, blink = 0) {
+  function car(x, y, a, t, brake, wing = false, blink = 0, light = 0) {
     const tone = hue(t)
     c.save()
     c.translate(x, y)
     c.scale(a, a)
+    if (light) rect(-1.12, -0.075, 2.24, 0.11, ['', '#12ceff', '#bd39ff', '#ff244e'][light])
     rect(-1.05, -0.18, 2.1, 0.2, '#080c1d91')
     for (let i of [-1, 1]) rect(i * 0.84 - 0.14, -0.46, 0.28, 0.45, '#121426')
     rect(-0.97, -0.84, 1.94, 0.63, tone)
@@ -91,7 +92,7 @@ export function liteView(canvas, g) {
       yaw = p.yaw + g.camYaw,
       eye = move({ ...p, yaw }, 0, s.cam ? 1 : -7)
     const sky = s.hour < 6 || s.hour >= 18,
-      zoom = Math.min(h * 0.97, w * 0.9) * (s.cam === 1 ? 1.17 : 1),
+      zoom = (g.zoom || 1) * Math.min(h * 0.97, w * 0.9) * (s.cam === 1 ? 1.17 : 1),
       alt = s.cam ? 1.5 : 3.25
     const horizon = h * (s.cam ? 0.43 : 0.34) - g.camPitch * h * 0.6 + p.tilt * zoom
     const co = Math.cos(yaw),
@@ -109,7 +110,13 @@ export function liteView(canvas, g) {
       c.fillStyle = sky ? '#2f3051' : '#8c86a6'
       c.fill()
     }
-    rect(0, horizon, w, h, sky ? '#23283b' : g.zone === 3 || g.zone === 1 ? '#40869d' : '#495b53')
+    rect(
+      0,
+      horizon,
+      w,
+      h,
+      sky ? '#23283b' : g.zone === 5 || g.zone === 3 || g.zone === 1 ? '#40869d' : '#495b53',
+    )
     const proj = (q) => {
       const dx = q.x - eye.x,
         dz = q.z - eye.z
@@ -140,6 +147,7 @@ export function liteView(canvas, g) {
     for (let v of places) put({ lot: v }, v)
     for (let q of signals) put({ light: q }, q)
     for (let q of g.traffic) if (!q.hidden) put({ bot: q }, q)
+    if (g.race?.ghost && dist(p, g.race.ghost) > 3) put({ bot: { color: 4, ghost: true } }, g.race.ghost)
     if (g.race?.rival) put({ bot: { color: 3 } }, g.race.rival)
     if (g.mark) put({ mark: g.mark }, g.mark)
     visible.sort((a, b) => b.d - a.d)
@@ -149,10 +157,27 @@ export function liteView(canvas, g) {
         o.paint.forEach((parts, i) => poly(parts, i === 0 ? '#ffd779' : '#f1eaff'))
       }
     }
+    if (dist(p, arena) < 210) {
+      const arc = (j, r) => ({
+        ...arena,
+        x: arena.x + Math.sin(j * 0.09817477) * r,
+        z: arena.z + Math.cos(j * 0.09817477) * r,
+      })
+      for (let j = 0; j < 64; j++) {
+        const ring = (a, b, color) => poly([arc(j, a), arc(j, b), arc(j + 1, b), arc(j + 1, a)], color)
+        ring(0, 58, sky ? '#29283c' : '#494b60')
+      }
+      for (let j = 0; j < 64; j++) {
+        const col = j % 4 < 2 ? '#60eafa' : '#f050b8'
+        for (const r of [23, 55]) poly([arc(j, r), arc(j, r + 1), arc(j + 1, r + 1), arc(j + 1, r)], col)
+      }
+    }
     for (let { o, x, y, a, d } of visible) {
       if (d < 1) continue
       if (o.bot) {
+        if (o.bot.ghost) c.globalAlpha = 0.5
         car(x, y, a, o.bot.color, o.bot.v < 2)
+        c.globalAlpha = 1
         continue
       }
       if (o.mark) {
@@ -210,6 +235,7 @@ export function liteView(canvas, g) {
         p.brake,
         g.current().wing,
         p.blink,
+        g.current().neon,
       )
     if (s.cam === 2) {
       rect(0, h * 0.76, w, h * 0.24, '#131624')

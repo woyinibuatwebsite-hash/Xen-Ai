@@ -1,4 +1,4 @@
-import { edges, places, nearest, dir, dist, total, delta, zones } from './network.js'
+import { arena, edges, places, nearest, dir, dist, total, delta, zones } from './network.js'
 export const pins = {
   fuel: '#ffbd70',
   dealer: '#cc9cff',
@@ -7,8 +7,8 @@ export const pins = {
   park: '#91abff',
   taxi: '#ffd566',
 }
-const center = { x: -565, z: -48 },
-  span = 2160
+const center = { x: -62, z: -48 },
+  span = 3150
 function line(c, points, color, width) {
   if (points.length < 2) return
   c.strokeStyle = color
@@ -31,7 +31,7 @@ function mapBase() {
   c.translate(span / 2 - center.x, span / 2 - center.z)
   c.lineJoin = c.lineCap = 'round'
   c.fillStyle = '#0c364f'
-  c.fillRect(-1800, -1200, 2600, 2400)
+  c.fillRect(-1800, -1750, 3600, 3500)
   c.fillStyle = '#102d32'
   c.beginPath()
   for (let [x, z] of [
@@ -56,8 +56,11 @@ function mapBase() {
       c.fillStyle = '#154543'
       c.fillRect(-302 + 240 * i, -342 + 240 * j, 83, 83)
     }
+  dot(c, arena, '#a46bff', arena.radius + 4)
+  dot(c, arena, '#412863', arena.radius)
   for (const e of edges) line(c, e.samples, '#101422', e.width * 2 + 6)
-  for (const e of edges) line(c, e.samples, e.zone === 1 ? '#9096af' : '#60667d', e.width * 2)
+  for (const e of edges)
+    line(c, e.samples, e.zone === 5 ? '#bc95ff' : e.zone === 1 ? '#9096af' : '#60667d', e.width * 2)
   for (const e of edges) line(c, e.samples, '#999db045', 1.6)
   for (const p of places) dot(c, p, '#657089', 10)
   return img
@@ -86,23 +89,25 @@ export function drawMap(g) {
     line(c, g.gps, '#14184d', (6 * m) / scale)
     line(c, g.gps, '#93f5ff', (3.6 * m) / scale)
     if (!big) for (let a of g.traffic) if (!a.hidden && dist(a, p) < 300) dot(c, a, '#fff9', (2 * m) / scale)
+    if (g.race?.ghost) dot(c, g.race.ghost, '#c49cff', (5 * m) / scale)
     if (g.race?.rival) dot(c, g.race.rival, '#ff5632', (5 * m) / scale)
     if (big) {
       c.textAlign = 'center'
-      c.font = `800 ${(Math.max(dim * 0.028, 9) * m) / scale}px Manrope`
+      c.font = `800 ${(Math.max(dim * 0.023, 9) * m) / scale}px Manrope`
       c.fillStyle = '#eaeaff99'
       for (const [i, x, z] of [
         [0, -16, -490],
         [1, -387, -845],
         [2, -1325, 346],
         [3, 307, 12],
-        [4, -115, 959],
+        [4, -115, 1000],
+        [5, 1060, 176],
       ])
         c.fillText(zones[i].toUpperCase(), x, z)
     }
     places.forEach((a, i) => {
       if (!big && dist(a, p) > 300) return
-      let r = ((big ? Math.min(11, dim * 0.029) : 3.6) * m) / scale
+      let r = ((big ? Math.min(11, dim * 0.026) : 3.6) * m) / scale
       dot(c, a, '#101426', r * 1.19)
       dot(c, a, pins[a.kind], r)
       if (big) {

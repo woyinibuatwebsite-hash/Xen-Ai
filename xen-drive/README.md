@@ -1,10 +1,10 @@
 # XEN DRIVE — Ultimate Driving Simulator
 
-**Alpha 1.0.1** · Game mengemudi satu pemain untuk browser Android dan PC. Sagara adalah pulau fiktif dengan jaringan jalan baru yang dibuat khusus untuk XEN DRIVE.
+**Alpha 1.1 · Neon Coast** · Game mengemudi satu pemain untuk browser Android dan PC. Sagara adalah pulau fiktif dengan jaringan jalan baru yang dibuat khusus untuk XEN DRIVE.
 
 ## Mainkan
 
-- Dari Xen AI, buka **Games** dan tekan **PLAY XEN DRIVE**. Tombol **Xen AI** di layar judul membawa pemain kembali.
+- [Mainkan XEN DRIVE](https://xinai.my.id/xen-drive). Dari beranda XinAI, pilih kartu XEN DRIVE atau buka **Games** dan tekan **PLAY XEN DRIVE**. Tombol **Xen AI** di layar judul membawa pemain kembali.
 - Dari ZIP, ekstrak semua file dan buka **Mainkan-Drive.html** di browser. Three.js, gambar, font, serta lisensi tertanam di dalam file. Jalur kembali ke situs Xen AI memerlukan internet.
 - Untuk menjalankan versi sumber, buka terminal di folder yang berisi `xen-drive/`, lalu jalankan perintah di bawah. Kunjungi [alamat lokal](http://localhost:8000/xen-drive/).
 
@@ -20,11 +20,19 @@ GPS kini menampilkan panah dan jarak menuju belokan berikutnya saat simpang mend
 
 1. Tekan **Mulai berkendara**. Mobil awal adalah Vela S dengan 1.500 kredit. Gunakan mode otomatis untuk awal permainan.
 2. Tekan bendera lalu pilih **Kerja taksi**. Ikuti garis biru pada minimap ke titik jemput kuning. Berhenti di kotak dan tekan **E** atau tombol interaksi. Ulangi di tujuan untuk menerima tarif dan XP.
-3. Tekan minimap untuk memilih salah satu dari 14 lokasi atau ketuk jalan untuk tujuan bebas. Rute mengikuti jaringan jalan dan dihitung ulang saat berpindah ruas. Batalkan aktivitas lebih dulu jika ingin mengganti tujuan aktif.
+3. Tekan minimap untuk memilih salah satu dari 16 lokasi atau ketuk jalan untuk tujuan bebas. Rute mengikuti jaringan jalan dan dihitung ulang saat berpindah ruas. Batalkan aktivitas lebih dulu jika ingin mengganti tujuan aktif.
 4. Untuk latihan parkir, pilih **Parkir presisi**. Posisikan bagian tengah mobil di dalam garis biru, sejajarkan dengan panjang kotak, berhenti dan gunakan interaksi. Pindah ke lokasi parkir lain sebelum mengulang hadiah.
-5. Buka **Jeda → Garasi** untuk membeli, memilih dan memodifikasi mobil. Cat, velg dan spoiler gratis. Mesin, rem, kendali dan nitro punya tiga tingkat berbayar. Saldo dan hadiah memakai kredit dalam game.
+5. Buka **Jeda → Garasi** untuk membeli, memilih dan memodifikasi mobil. Cat, velg, neon dan spoiler gratis. Mesin, rem, kendali dan nitro punya tiga tingkat berbayar. Saldo dan hadiah memakai kredit dalam game.
 6. Pilih SPBU atau bengkel di peta. Berhenti di kotak dan gunakan tombol interaksi untuk membayar layanan. Jika terjebak atau mogok, gunakan **Jeda → Derek gratis**. Derek membatalkan aktivitas dan memulihkan sebagian kondisi mobil.
-7. Ketuk saldo untuk melihat XP, level, enam pencapaian dan rekor waktu.
+7. Ketuk saldo untuk melihat XP, level, tujuh pencapaian dan rekor waktu.
+
+## Neon Coast
+
+- **Drift Rush** ada di Aktivitas. Mulai di arena Teluk Nila. Capai 30 km/j, lalu tahan gas, belok dan rem tangan bersama. Jaga mobil tetap meluncur menyamping selama 90 detik untuk mengejar skor. Pengali naik tiap 2,5 detik sampai 5×. Tabrakan memutus kombo. Keluar arena membatalkan sesi. Minimal 50 poin untuk hadiah kredit dan XP, 1.000 untuk pencapaian Raja drift.
+- **Kejar waktu** menampilkan mobil transparan mengikuti jalur rekor pribadi dari sesi yang selesai. Rekaman baru disimpan saat mencetak rekor dalam waktu kurang dari 999 detik. Rekor versi lama tetap ada. Pecahkan rekornya agar rekaman pertama tersimpan.
+- **Jeda → Mode foto** menghentikan waktu. Geser untuk mengatur sudut, geser bilah zoom, lalu tekan **Simpan** untuk mengunduh JPG tanpa HUD. Gunakan kamera luar untuk mengitari mobil.
+- **Dealer** memiliki enam mobil, termasuk Bara RS seharga 900 kredit dan Aurora HX seharga 5.950 kredit. Pilih warna neon di Garasi. Efek neon bawah mobil, asap, jejak ban dan panah di permukaan jalan tersedia di tampilan 3D.
+- Atur sensitivitas kemudi, panah GPS dan lampu otomatis di Pengaturan. Lampu merespons malam, hujan dan terowongan. Kontrol manual bertahan sampai kondisi berubah jika mode otomatis dipakai.
 
 ## Kontrol
 
@@ -51,13 +59,14 @@ Di mode otomatis, tahan rem sampai berhenti untuk mundur. Di mode manual, berhen
 
 ## Dunia dan aktivitas
 
-Ada 44 ruas, 26 simpul dan sekitar 17,65 km jalan berdasarkan panjang garis tengah di bidang horizontal. Pusat Sagara memiliki simpang bersinyal dan menara kembar. Tol Samudra menghubungkan jembatan, jalur layang dan terowongan. Puncak Kala punya observatorium dan tikungan pegunungan. Pesisir Timur melewati pantai dan pelabuhan. Bukit Amerta memiliki perumahan dan menara air.
+Ada 49 ruas, 29 simpul dan sekitar 20,71 km jalan berdasarkan panjang garis tengah di bidang horizontal. Pusat Sagara memiliki simpang bersinyal dan menara kembar. Tol Samudra menghubungkan jembatan, jalur layang dan terowongan. Puncak Kala punya observatorium dan tikungan pegunungan. Pesisir Timur melewati pantai dan pelabuhan. Bukit Amerta memiliki perumahan dan menara air. Dua jembatan dari Pesisir Timur menuju Teluk Nila, dengan bianglala, arena drift, Marina Nila, Pit Nila dan sirkuit di atas laut.
 
 | Balapan | Panjang | Batas waktu |
 | --- | ---: | ---: |
 | Sagara Ring | 1,92 km | 1 menit 45 detik |
 | Lintas Teluk | 2,43 km | 2 menit 6 detik |
 | Kala Endurance | 7,18 km | 5 menit 54 detik |
+| Nila Circuit | 2,19 km | 1 menit 55 detik |
 
 Mulai balapan dari menu aktivitas. Lewati gerbang biru sesuai urutan untuk melawan waktu atau satu rival NPC. Rival bersifat nonkontak. Lalu lintas umum di sepanjang lintasan dikurangi selama lomba. Gunakan menu aktivitas untuk membatalkan atau kembali menjelajah.
 
@@ -75,8 +84,8 @@ Mulai balapan dari menu aktivitas. Lewati gerbang biru sesuai urutan untuk melaw
 | `index.html`, `style.css` | Layar judul, HUD dan kontrol responsif |
 | `src/network.js` | Kurva jalan, elevasi, sinyal, fasilitas, indeks spasial dan GPS Dijkstra |
 | `src/drive.js` | Fisika, AI kendaraan, progres, layanan, misi dan balapan |
-| `src/geo.js`, `world.js`, `people.js` | Geometri gabungan per area, lingkungan dan pejalan kaki |
-| `src/motor.js`, `view.js`, `lite.js` | Mobil, interior, kamera, pencahayaan dan tampilan ringan |
+| `src/geo.js`, `world.js`, `nila.js`, `people.js` | Geometri gabungan per area, lingkungan dan pejalan kaki |
+| `src/motor.js`, `view.js`, `effects.js`, `lite.js` | Mobil, interior, kamera, pencahayaan dan tampilan ringan |
 | `src/main.js`, `controls.js` | Siklus permainan, penyimpanan, input dan audio sintetis |
 | `src/hud.js`, `map.js`, `panels.js`, `icons.js` | Instrumen, menu, navigasi dan ikon SVG |
 | `tests/drive.test.mjs` | Tes logika dan perjalanan otomatis di setiap lintasan |
@@ -95,12 +104,12 @@ npm install
 npm run offline
 ```
 
-Tes logika mencakup konektivitas, 182 rute antarlokasi, tabrakan, lampu, misi, pembelian, pemulihan simpanan dan pengemudi otomatis untuk tiga lintasan. Tes tampilan dijalankan terpisah di Chromium dengan SwiftShader dan emulasi sentuh. Kinerja HP Android fisik belum diukur.
+Tes logika mencakup konektivitas, 240 rute antarlokasi, tabrakan, lampu, misi, pembelian, Drift Rush, pemulihan simpanan 1.0, uji kemudi otomatis dan rekaman pada empat lintasan. Tes tampilan dijalankan terpisah di Chromium dengan SwiftShader dan emulasi sentuh. Kinerja HP Android fisik belum diukur.
 
 ## Aset dan integrasi
 
 - `src/three.js` memuat bagian Three.js r180 yang dipakai game. Lisensi MIT disertakan di `licenses/three.txt`.
 - Anton dan Manrope disimpan lokal beserta lisensi di `licenses/anton.txt` dan `licenses/manrope.txt`.
 - Model kendaraan, bentuk kota, tekstur jalan, ikon, lingkungan dan audio dibuat secara prosedural atau digambar dengan kode untuk proyek ini. Sampul `assets/cover.webp` dibuat dengan bantuan generasi gambar untuk XEN DRIVE.
-- Integrasi situs memakai kartu di halaman Games dan aturan CSS berawalan `drive-`. Folder game dapat dipindahkan sendiri. ZIP berisi sumber XEN DRIVE dan versi mandiri. File utama Xen AI dan XEN CITY tetap berada di repositori induk.
+- Integrasi situs memakai kartu di beranda dan Games. Situs induk melayani `/xen-drive` dan `/xen-drive/`. Untuk memasang di jalur berbeda, sesuaikan `<base href="/xen-drive/">` di index.html. ZIP berisi sumber XEN DRIVE dan versi mandiri. File utama Xen AI dan XEN CITY tetap berada di repositori induk.
 

@@ -42,7 +42,7 @@ const g = game(s, toast, save),
   audio = motorAudio(s, toast)
 const panel = panels(g, save, map, play, () => unavailable)
 const active = () => mode === 'play' && !panel.page()
-const input = inputs(g, active, act)
+const input = inputs(g, active, act, () => mode === 'photo', redrawPhoto)
 for (const t of document.querySelectorAll('[data-i]')) t.innerHTML = icon(t.dataset.i)
 if (!document.fullscreenEnabled) $('home').querySelector('.fullscreen').hidden = true
 if (location.protocol === 'file:') $('backToXen').href = 'https://www.xinai.my.id/#games'
@@ -153,6 +153,7 @@ function play() {
   document.activeElement?.blur()
   const launch = () => {
     g.weather = s.weather || [1, 2, 3, 2, 1, 1, 2, 1][Math.floor(s.hour / 3)]
+    g.lighting()
     activate(s.lite || unavailable)
     sample = frames = 0
     try {
@@ -177,7 +178,66 @@ function play() {
     requestAnimationFrame(() => requestAnimationFrame(launch))
   }
 }
+let priorCamera
+function redrawPhoto() {
+  if (mode !== 'photo') return
+  cancelAnimationFrame(frame)
+  frame = requestAnimationFrame(() => {
+    if (mode === 'photo') view.render(0)
+  })
+}
+function takePhoto() {
+  view.render(0)
+  $('world').toBlob(
+    (blob) => {
+      if (!blob) {
+        toast('Gagal membuat foto')
+        return
+      }
+      const a = document.createElement('a')
+      a.download = 'XEN-DRIVE-' + Date.now() + '.jpg'
+      a.href = URL.createObjectURL(blob)
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 12000)
+    },
+    'image/jpeg',
+    0.96,
+  )
+}
+$('zoom').oninput = () => {
+  g.zoom = +$('zoom').value
+  redrawPhoto()
+}
 function act(id) {
+  if (mode === 'photo') {
+    if (id === 'snap') takePhoto()
+    if (['escape', 'photoExit'].includes(id)) {
+      mode = 'play'
+      g.zoom = 1
+      Object.assign(g, priorCamera)
+      $('photoUI').hidden = true
+      $('hud').hidden = false
+      input.clear()
+      view.render(0)
+      open('pause')
+    }
+    return
+  }
+  if (id === 'photo' && mode === 'play') {
+    pause()
+    panel.reset()
+    priorCamera = { camYaw: g.camYaw, camPitch: g.camPitch, look: g.look }
+    mode = 'photo'
+    $('hud').hidden = true
+    $('tint').className = ''
+    $('notice').hidden = true
+    $('photoUI').hidden = false
+    $('zoom').value = 1
+    g.zoom = 1
+    redrawPhoto()
+    return
+  }
+
   if (mode === 'loading') return
   if (id === 'escape') {
     if (panel.page()) close()
@@ -273,6 +333,7 @@ window.addEventListener('resize', () => {
   view?.resize()
   if (panel.page() === 'map') panel.refresh()
   if (active()) heads.draw(lite, true)
+  redrawPhoto()
 })
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -286,4 +347,5 @@ window.addEventListener('pagehide', () => {
 })
 window.addEventListener('pageshow', (e) => {
   if (e.persisted && active()) open('pause')
+  redrawPhoto()
 })

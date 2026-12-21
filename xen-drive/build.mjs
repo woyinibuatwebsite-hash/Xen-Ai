@@ -20,6 +20,7 @@ const css = read('style.css').replace(
 const js = outputFiles[0].text.replace(/<\/script/gi, '<\\/script')
 const licenses = ['three', 'anton', 'manrope'].map((k) => read('licenses/' + k + '.txt')).join('\n')
 const page = read('index.html')
+  .replace(/<base [^>]+>/, '')
   .replace(/<link rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
   .replace(/<script type="module"[^>]*><\/script>/, () => '<script>' + js + '</script>')
   .replace(

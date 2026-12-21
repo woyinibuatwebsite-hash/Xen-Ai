@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/xen-drive", "destination": "/xen-drive/index.html" },
+    { "source": "/xen-city", "destination": "/xen-city/index.html" }
+  ]
+}

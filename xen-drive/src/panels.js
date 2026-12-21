@@ -22,7 +22,7 @@ const help = [
   ['W / ↑', 'Gas. Di gigi R, gas untuk mundur.'],
   ['S / ↓', 'Rem. Tahan untuk mundur di mode otomatis.'],
   ['A D / ← →', 'Belok kiri dan kanan'],
-  ['Spasi', 'Rem tangan'],
+  ['Spasi', 'Rem tangan. Untuk drift, tekan bersama gas dan kemudi saat di atas 22 km/j.'],
   ['Shift', 'Tahan untuk nitro. Lepaskan untuk isi ulang.'],
   ['Q / F', 'Turun atau naik gigi manual. Dari 1, berhenti lalu turun ke R.'],
   ['E', 'Gunakan fasilitas saat berhenti di kotak berwarna'],
@@ -58,16 +58,17 @@ const swatches = ['Biru', 'Putih', 'Hijau', 'Oranye', 'Ungu', 'Merah', 'Grafit',
 function silhouette(o, i) {
   const tint = hex(palette[o.color]),
     rim = ['#c0ccde', '#3d4550', '#f2b467'][o.rim],
-    top = [37, 27, 15, 43][i]
+    top = [37, 27, 15, 43, 22, 46][i]
   return `<svg class="car-preview" viewBox="0 0 350 138" aria-label="${cars[i].name}">
   <defs>
    <linearGradient id="carpaint" x1="0" y1="0" x2=".1" y2="1"><stop stop-color="#e5eeff"/><stop offset=".15" stop-color="${tint}"/><stop offset=".61" stop-color="${tint}"/><stop offset="1" stop-color="#11121f"/></linearGradient>
    <linearGradient id="window" x2=".7" y2="1"><stop stop-color="#8993b7"/><stop offset="1" stop-color="#101327"/></linearGradient>
   </defs>
+  ${o.neon ? `<ellipse cx="175" cy="118" rx="146" ry="9" fill="${['', '#12ceff', '#bd39ff', '#ff244e'][o.neon]}" opacity=".8"/>` : ''}
   <ellipse cx="175" cy="115" rx="158" ry="8" fill="#080916"/>
   ${o.wing ? '<path d="M26 63l6-12H15v-5h45v5H40l5 14" fill="#090e18" stroke="#939ab5"/>' : ''}
-  <path fill="url(#carpaint)" d="M22 64L62 ${i === 2 ? top + 5 : 58}Q105 ${top} 155 ${top}H173Q205 ${top} 248 62L301 70Q330 75 330 97L326 105H23L14 95Z"/>
-  <path fill="url(#window)" d="M77 61L${i === 2 ? 83 : 111} ${top + 8}Q186 ${top - 6} 207 ${top + 13}L236 62Z"/>
+  <path fill="url(#carpaint)" d="M22 64L62 ${i === 2 || i === 4 ? top + 5 : 58}Q105 ${top} 155 ${top}H173Q205 ${top} 248 62L301 70Q330 75 330 97L326 105H23L14 95Z"/>
+  <path fill="url(#window)" d="M77 61L${i === 2 || i === 4 ? 83 : 111} ${top + 8}Q186 ${top - 6} 207 ${top + 13}L236 62Z"/>
   <path stroke="#10132b" stroke-width="5" d="M147 ${top + 4}l-5 ${58 - top}"/>
   <path fill="#ffffff59" d="M37 66L303 69 138 72Z"/>
   <path d="M24 76h28l-6-7H20z" fill="#ff435f"/><path fill="#cefcff" d="M288 76L320 78 325 85H302Z"/>
@@ -94,16 +95,17 @@ export function panels(g, store, map, play, isLite) {
       car = cars[s.index],
       job = g.job,
       r = g.race,
-      active = job || r
+      active = job || r || g.drift
     switch (name) {
       case 'pause':
         return (
           btn('go', icon('play') + 'Lanjut berkendara', 'primary') +
           `<div class="group">
      ${tile('map', 'map', 'Peta', zones[g.zone])}
-     ${tile('activities', 'flag', 'Aktivitas', r ? r.t.title : job ? 'Taksi' : 'Pilih tantangan')}
+     ${tile('activities', 'flag', 'Aktivitas', g.drift ? 'Drift Rush' : r ? r.t.title : job ? 'Taksi' : 'Pilih tantangan')}
      ${tile('profile', 'star', 'Pencapaian', 'Level ' + level(s))}
      ${tile('garage', 'garage', 'Garasi', car.name)}
+     ${tile('photo', 'camera', 'Mode foto', 'Putar kamera dan simpan')}
      ${tile('settings', 'gear', 'Pengaturan')}
      ${tile('controls', 'help', 'Kontrol')}
      ${tile('tow', 'tool', 'Derek gratis', active ? 'Batalkan aktivitas dan pulang' : 'Kembali ke garasi')}
@@ -119,6 +121,9 @@ export function panels(g, store, map, play, isLite) {
           choice('Transmisi', 'manual', ['Otomatis', 'Manual']) +
           choice('Tombol sentuh', 'touch', ['Mati', 'Aktif']) +
           choice('Kamera', 'cam', ['Luar', 'Depan', 'Kokpit']) +
+          choice('Panah di aspal', 'guide', ['Mati', 'Aktif']) +
+          choice('Lampu otomatis', 'autoLight', ['Mati', 'Aktif']) +
+          slider('Respons setir', 'steerSense', 0.6, 1.4, 0.1) +
           slider('Volume', 'volume', 0, 100, 1) +
           slider('Sensitivitas', 'sense', 0.3, 2, 0.1) +
           slider('Waktu', 'hour', 0, 23.99, 0.01) +
@@ -134,15 +139,19 @@ export function panels(g, store, map, play, isLite) {
         )
       case 'profile':
         return `<h3>Level ${level(s)} · ${s.xp} XP</h3><p>${300 - (s.xp % 300)} XP menuju level berikutnya. Jarak tempuh ${metres(s.distance)} · ${s.jobs} perjalanan taksi.</p>
-      <h3>Pencapaian · ${s.badges.filter(Boolean).length} / 6</h3><p>Setiap pencapaian memberi 200 kredit dan 75 XP.</p>
-      <div class="group">${awards.map((v, i) => `<div class="tile ${s.badges[i] ? 'sel' : ''}">${icon(s.badges[i] ? 'star' : 'flag')}<span>${v}<small>${s.badges[i] ? 'Diraih' : ['Tempuh 500 m', 'Menangi balapan', 'Antar satu penumpang', 'Parkir di kotak bertanda', 'Kunjungi semua kawasan', 'Miliki empat mobil'][i]}</small></span></div>`).join('')}</div>
-      <h3>Catatan tercepat</h3>${tracks.map((t, i) => `<div class="stat">${t.title} <b>${s.records[i] ? timer(s.records[i]) : '—'}</b></div>`).join('')}`
+      <h3>Pencapaian · ${s.badges.filter(Boolean).length} / 7</h3><p>Setiap pencapaian memberi 200 kredit dan 75 XP.</p>
+      <div class="group">${awards.map((v, i) => `<div class="tile ${s.badges[i] ? 'sel' : ''}">${icon(s.badges[i] ? 'star' : 'flag')}<span>${v}<small>${s.badges[i] ? 'Diraih' : ['Tempuh 500 m', 'Menangi balapan', 'Antar satu penumpang', 'Parkir di kotak bertanda', 'Kunjungi semua kawasan', 'Miliki keenam mobil', 'Raih 1.000 poin di Drift Rush'][i]}</small></span></div>`).join('')}</div>
+      <h3>Rekor Drift Rush · ${s.driftBest.toLocaleString('id-ID')}</h3><h3>Catatan tercepat</h3>${tracks.map((t, i) => `<div class="stat">${t.title} <b>${s.records[i] ? timer(s.records[i]) : '—'}</b></div>`).join('')}`
       case 'activities':
+        if (g.drift)
+          return `<h3>Drift Rush · ${Math.ceil(g.drift.left)} detik</h3><p>Tetap di lingkaran. Gas, belok, dan tekan rem tangan secara bersamaan di atas 22 km/j. Jaga selip agar pengali naik hingga 5×. Tabrakan memutus kombo.</p><div class="group">${btn('go', 'Lanjut', 'primary')}${btn('cancel', 'Batalkan')}</div>`
         if (active)
           return `<h3>${r ? r.t.title : 'Taksi · ' + g.mark.name}</h3><p>${r ? `Gerbang ${r.k + 1} dari ${r.gates.length} · ${timer(r.time)}` : `${job.on ? 'Antar' : 'Jemput'} penumpang dengan berhenti di area kuning lalu tekan E atau tombol interaksi. Tarif ${cash(job.fare)}.`}</p><div class="group">${btn('go', 'Lanjut', 'primary')}${btn('cancel', 'Batalkan aktivitas')}</div>`
         return `<div class="group three">${tile('go', 'car', 'Jelajah bebas', 'Tanpa batas waktu')}${tile('taxi', 'pin', 'Kerja taksi', 'Jemput lalu antar')}${tile('park', 'park', 'Parkir presisi', 'Sejajarkan · +230 ₡')}</div>
-      <h3>Balapan</h3><p>Pilih mode untuk pindah ke garis start. Lewati semua gerbang biru sesuai urutan. Kemenangan memberi 1.150 kredit dan 240 XP.</p>
-      ${tracks.map((t, i) => `<div class="opt"><span class="flex">${t.title} <small>${metres(t.length)} · ${timer(t.target)}</small></span>${options('race' + i, ['Kejar waktu', 'Lawan NPC'], -1)}</div>`).join('')}
+      <div class="driftEntry"><div><span class="tiny">TELUK NILA &nbsp; / &nbsp; 90 DETIK</span><h2>Drift Rush</h2><small>Rekor ${s.driftBest.toLocaleString('id-ID')} poin</small></div>${btn('drift', 'Mulai ' + icon('play'), 'primary')}</div>
+      <p>Di arena, tahan gas, belok, dan tekan rem tangan saat kecepatan di atas 22 km/j. Hindari pagar agar kombo bertahan.</p>
+      <h3>Balapan</h3><p>Pilih mode untuk pindah ke garis start. Lewati semua gerbang biru sesuai urutan. Kemenangan memberi 1.150 kredit dan 240 XP. Di Kejar Waktu, mobil transparan mengikuti rekaman terbaikmu jika sudah tersedia.</p>
+      ${tracks.map((t, i) => `<div class="opt"><span class="flex">${t.title} <small>${s.ghosts[i].length ? '◈ ' : ''}${metres(t.length)} · ${timer(t.target)}</small></span>${options('race' + i, ['Kejar waktu', 'Lawan NPC'], -1)}</div>`).join('')}
       <div class="group">${tile('map', 'map', 'Peta & fasilitas')}${tile('profile', 'star', 'Pencapaian')}</div>`
       case 'dealer':
       case 'garage': {
@@ -164,7 +173,8 @@ export function panels(g, store, map, play, isLite) {
             : `<div class="split"><div>
       <h3>${car.name} · ${car.type}</h3>${silhouette(a, s.index)}
       <div class="options" id="swatches">${palette.map((c, i) => `<button class="swatch ${i === a.color ? 'sel' : ''}" data-do="color-${i}" style="background:${hex(c)}" aria-label="Cat ${swatches[i]}"></button>`).join('')}</div>
-      <h3>Velg</h3>${options('rim', ['Silver', 'Karbon', 'Emas'], a.rim)}<h3>Spoiler</h3>${options('wing', ['Lepas', 'Pasang'], Number(a.wing))}</div>
+      <h3>Velg</h3>${options('rim', ['Silver', 'Karbon', 'Emas'], a.rim)}<h3>Spoiler</h3>${options('wing', ['Lepas', 'Pasang'], Number(a.wing))}
+      <h3>Neon bawah mobil</h3>${options('neon', ['Mati', 'Es', 'Ungu', 'Merah'], a.neon)}</div>
       <div><h3>Peningkatan</h3>${modNames.map((name, i) => `<div class="stat"><span>${name} <small>${a.upgrades[i]}/3</small></span>${btn('mod-' + i, a.upgrades[i] === 3 ? 'Maks' : '+ ' + cash(modPrices[a.upgrades[i]]), 'choice', a.upgrades[i] === 3 || s.money < modPrices[a.upgrades[i]] || active)}</div>`).join('')}
       <p>Bahan bakar ${Math.ceil(a.fuel)}% · Kerusakan ${Math.round(a.damage)}%</p><br>${btn('go', 'Kendarai ' + car.name, 'primary')}</div></div>`)
         )
@@ -187,7 +197,7 @@ export function panels(g, store, map, play, isLite) {
       const el = $('bigmap')
       map.paint(el, true)
       el.onclick = (e) => {
-        if (!g.race && !g.job && g.pin(map.resolve(e))) play()
+        if (!g.race && !g.job && !g.drift && g.pin(map.resolve(e))) play()
       }
     }
   }
@@ -225,6 +235,11 @@ export function panels(g, store, map, play, isLite) {
       if (g.pin(nearest)) play()
       return
     }
+    if (key === 'drift') {
+      g.driftRun()
+      play()
+      return
+    }
     if (key === 'taxi') {
       g.taxi()
       play()
@@ -249,10 +264,11 @@ export function panels(g, store, map, play, isLite) {
       if (g.select(i) && page() === 'dealer') open('garage')
     }
     if (key === 'mod') g.upgrade(i)
-    if (key === 'color' || key === 'rim') g.current()[key] = i
+    if (key === 'color' || key === 'rim' || key === 'neon') g.current()[key] = i
     if (key === 'wing') g.current().wing = !!i
-    if (['manual', 'touch', 'lite'].includes(key)) {
+    if (['manual', 'touch', 'lite', 'autoLight', 'guide'].includes(key)) {
       s[key] = !!i
+      if (key === 'autoLight') g.lighting(true)
       if (key === 'manual' && p.v < -0.3) p.gear = -1
     }
     if (['quality', 'weather', 'cam'].includes(key)) {
@@ -264,7 +280,7 @@ export function panels(g, store, map, play, isLite) {
   }
   box.oninput = (e) => {
     const k = e.target.id
-    if (!['hour', 'sense', 'volume'].includes(k)) return
+    if (!['hour', 'sense', 'volume', 'steerSense'].includes(k)) return
     s[k] = +e.target.value
     $('out-' + k).textContent = formatted(k)
     store()

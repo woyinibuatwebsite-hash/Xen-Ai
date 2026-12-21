@@ -1,3 +1,4 @@
+import { nila, circuit } from './nila.js'
 import * as T from './three.js'
 import {
   Geo,
@@ -225,7 +226,7 @@ function home(b, x, z, style) {
 
 function roadWork(bucket, e) {
   const w = e.width,
-    high = e.zone === 1 || e.zone === 2 || e.h > 0 || e.id === 'D0J' || e.id === 'NA4'
+    high = e.zone === 5 || e.zone === 1 || e.zone === 2 || e.h > 0 || e.id === 'D0J' || e.id === 'NA4'
   const bays = places.filter((a) => a.edge === e)
   const wall = (s, p, q) => bays.every((v) => v.side !== s || Math.abs((p.s + q.s) * 0.5 - v.s) > 26)
   const tunnel = e.id === 'KA0'
@@ -235,6 +236,8 @@ function roadWork(bucket, e) {
       g = bucket(p.x, p.z)
     const atNode = p.s < 11 || p.s > e.len - 15
     strip(g, p, q, -w, w, 0.05, 0xffffff, road, 1, 1)
+    if (e.id === 'PQ' && Math.abs((p.s + q.s) * 0.5 - 120) < 59) continue
+    if (e.zone === 5 && !atNode) circuit(g, e, p, q, i, strip, paint)
     if (!atNode) {
       strip(g, p, q, -0.14, 0.14, 0.077, 0xffbd47, paint)
       if (i % 2 === 0)
@@ -464,7 +467,7 @@ export function world(scene) {
   // Distant ridges fall away behind the water and town.
   for (let i = 0; i < 68; i++) {
     const t = (tau * i) / 68,
-      x = -510 + 2050 * Math.cos(t),
+      x = -510 + (Math.cos(t) > 0 ? 2690 : 2050) * Math.cos(t),
       z = 1900 * Math.sin(t)
     ground.pipe([x, -18, z], [x + 18, 71 + 160 * rnd(), z], 328, 24, 0x405970, plain, 9)
   }
@@ -605,6 +608,7 @@ export function world(scene) {
   for (let i = 0; i < 19; i++) {
     let x = 495 + rnd() * 457,
       z = -340 + rnd() * 1030
+    if (Math.abs(z - 60) < 37 || Math.abs(z - 300) < 37 || x > 680) continue
     const b = bucket(x, z)
     b.pipe([x, -2.6, z], [x, 0.68, z], 3, 5, 0xeae4d4, plain)
     b.pipe([x, 0.4, z], [x, 19, z], 0.094, 0.08, dark)
@@ -613,16 +617,19 @@ export function world(scene) {
   for (let i = 0; i < 44; i++) {
     const x = 384 + rnd() * 14,
       z = -195 + i * 22
+    if (Math.abs(z - 60) < 16 || Math.abs(z - 300) < 16) continue
     const b = bucket(x, z)
     b.pipe([x, -0.2, z], [x, 2.52, z], 0.06, 0.048, dark)
     b.pipe([x, 2, z], [x, 2.88, z], 2.21, 0.08, i % 2 ? 0xffad47 : 0xf9eacf)
   }
+  const spin = nila(scene, bucket, road, tower)
   const all = [...groups.values()]
   for (const cell of all) {
     cell.root = cell.geom.build(scene)
     delete cell.geom
   }
   function update(p, level, clock, night, wet) {
+    spin(p, clock, level)
     updateTerrain(p, level)
     for (const c of all) {
       let d = dist(c, p)
