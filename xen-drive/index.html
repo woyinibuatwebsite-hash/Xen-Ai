@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#080914" />
+    <title>XEN DRIVE — Ultimate Driving Simulator</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d1134'/%3E%3Cpath fill='%23c5aaff' d='M10 14h13l10 11 10-11h14L40 32l15 18H41l-9-11-10 11H8l17-18Z'/%3E%3Cpath fill='%2361eafa' d='M45 32l7-8h6l-7 8 7 8h-6Z'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="world" aria-label="Dunia Sagara"></canvas>
+    <div id="tint"></div>
+    <main id="home">
+      <header>
+        <div class="studio">
+          <svg viewBox="0 0 44 27" width="40" fill="currentColor">
+            <path d="M0 0h10l8 9 7-9h12L24 14l11 13H24l-7-8-7 8H0l12-13zM35 14l5-6h4l-5 6 5 6h-4z" /></svg
+          >XEN STUDIOS
+        </div>
+        <div class="row">
+          <a href="../#games" id="backToXen" class="glass" aria-label="Kembali ke Xen AI"
+            ><span data-i="back"></span>Xen AI</a
+          >
+          <button class="glass square audio" data-do="sound" aria-label="Audio"></button>
+          <button
+            class="glass square fullscreen"
+            data-do="full"
+            aria-label="Layar penuh"
+            data-i="full"
+          ></button>
+        </div>
+      </header>
+      <section class="hero">
+        <div class="tagline tiny"><b></b> ULTIMATE DRIVING SIMULATOR</div>
+        <h1 aria-label="XEN DRIVE">XEN <em>DRIVE</em></h1>
+        <nav>
+          <button id="start" data-do="go" class="primary">
+            <span data-i="play"></span>Mulai berkendara<span data-i="right"></span>
+          </button>
+          <button class="glass" data-do="garage"><span data-i="garage"></span>Garasi</button>
+          <button class="glass" data-do="activities"><span data-i="flag"></span>Aktivitas</button>
+          <button class="glass square" data-do="settings" data-i="gear" aria-label="Pengaturan"></button>
+        </nav>
+      </section>
+      <footer>
+        <div class="tiny place">
+          <span data-i="pin"></span>SAGARA <span class="muted"> / </span> ALPHA 1.0
+        </div>
+        <button id="myCar" data-do="garage"></button>
+      </footer>
+    </main>
+    <section id="hud" hidden>
+      <div id="mapCluster">
+        <button data-do="map" id="radar" aria-label="Buka peta">
+          <canvas id="mini"></canvas><kbd>M</kbd>
+        </button>
+        <div id="zone"></div>
+      </div>
+      <div id="objective" hidden><b id="mission"></b><span id="guide"></span></div>
+      <div id="tools">
+        <div class="row">
+          <button id="wallet" class="glass" data-do="profile"></button
+          ><button data-do="activities" class="glass square" data-i="flag" aria-label="Aktivitas"></button
+          ><button class="glass square" data-do="pause" data-i="pause" aria-label="Jeda"></button>
+        </div>
+        <div id="conditions"></div>
+      </div>
+      <div id="dash">
+        <div id="dials">
+          <div id="rpm"><i></i></div>
+          <div class="speed">
+            <span id="speed">0</span><span class="unit">KM/H<small id="rev"></small></span
+            ><span id="gearNum"></span>
+          </div>
+          <div class="meters">
+            <div><span data-i="fuel"></span><span id="gasLeft"></span></div>
+            <div><span data-i="tool"></span><span id="damage"></span></div>
+            <div class="nit"><span data-i="bolt"></span><i id="nitro"></i></div>
+          </div>
+        </div>
+      </div>
+      <div id="status"></div>
+      <div id="hint">
+        <strong>WASD</strong> Kemudi　 <strong>C</strong> Kamera　 <strong>E</strong> Interaksi　
+        <strong>Esc</strong> Jeda
+      </div>
+      <div id="count"></div>
+      <button id="context" data-do="interact" class="glass" hidden></button>
+      <div id="touch">
+        <div id="steer">
+          <button data-hold="left" data-i="left" aria-label="Belok kiri"></button
+          ><button data-hold="right" data-i="right" aria-label="Belok kanan"></button>
+        </div>
+        <div id="pedals">
+          <button data-hold="brake" aria-label="Rem"><i></i>REM</button
+          ><button data-hold="gas" aria-label="Gas"><i></i>GAS</button>
+        </div>
+        <div id="extra">
+          <button data-hold="stop" data-i="stop" aria-label="Rem tangan"></button
+          ><button data-hold="boost" data-i="bolt" aria-label="Nitro"></button>
+        </div>
+        <div id="shifts"><button data-do="down">−</button><button data-do="up">+</button></div>
+        <div id="quick">
+          <button data-do="cam" data-i="camera" aria-label="Ganti kamera"></button>
+          <button data-do="lights" data-i="lamp" aria-label="Lampu"></button>
+          <button data-hold="horn" data-i="horn" aria-label="Klakson"></button>
+          <button data-do="bl" data-i="arrL" aria-label="Sein kiri"></button>
+          <button data-do="br" data-i="arrR" aria-label="Sein kanan"></button>
+          <button data-do="interact" data-i="hand" aria-label="Interaksi"></button>
+        </div>
+      </div>
+    </section>
+    <section id="overlay" hidden>
+      <div id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+        <header>
+          <button data-do="close" data-i="back" class="glass square" aria-label="Kembali"></button>
+          <h2 id="panelTitle"></h2>
+          <div id="balance"></div>
+        </header>
+        <div id="content"></div>
+      </div>
+    </section>
+    <div id="load" hidden>
+      <div>
+        <span class="tiny">XEN DRIVE &nbsp; / &nbsp; SAGARA</span>
+        <h2>Menyiapkan jalan</h2>
+        <i></i>
+      </div>
+    </div>
+    <div id="notice" role="status" hidden></div>
+    <noscript>Aktifkan JavaScript untuk memainkan XEN DRIVE.</noscript>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

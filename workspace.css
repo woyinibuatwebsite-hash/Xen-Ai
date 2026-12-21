@@ -2696,3 +2696,98 @@ textarea::placeholder {
   .city-release span { background: #17141cbd; color: #ffcca7; }
   .city-start { padding: 12px 19px; font-size: 14px; }
 }
+
+/* Games · XEN DRIVE */
+.drive-feature {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  box-sizing: border-box;
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  min-height: clamp(360px, 33vw, 495px);
+  margin: 0 0 24px;
+  padding: clamp(26px, 5vw, 76px);
+  width: 100%;
+  border-radius: 23px;
+  color: #fff;
+  text-decoration: none;
+  background: #09081a;
+}
+.drive-feature::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg,#060617cb,transparent 68%),
+    url(xen-drive/assets/cover.webp) 65% 54% / cover;
+  transition: transform .5s;
+}
+.drive-release, .drive-start {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  letter-spacing: .11em;
+  font-size: 12px;
+  font-weight: 800;
+}
+.drive-release span {
+  padding: 4px 9px;
+  background: #201733aa;
+  color: #d4beff;
+  border: 1px solid #cfb8ff66;
+  border-radius: 5px;
+}
+.drive-title {
+  margin: .28em 0 .1em;
+  transform: skew(-10deg);
+  font: 400 clamp(62px, 7vw, 110px)/1.14 "Xen City Display", Impact, sans-serif;
+  letter-spacing: -.018em;
+}
+.drive-title em {
+  font-style: normal;
+  color: #baacff;
+  background: linear-gradient(145deg,#f1e8ff,#b397ff 52%,#72c4ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.drive-caption {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  font-weight: 700;
+  color: #ebe5ff;
+}
+.drive-start {
+  background: linear-gradient(105deg,#e2d9ff,#b2a0ff);
+  color: #110e26;
+  padding: 15px 24px;
+  margin-top: 29px;
+  border-radius: 11px;
+  font-size: 14px;
+  letter-spacing: .035em;
+}
+.drive-start svg { width: 17px; height: 17px; fill: currentColor; }
+@media (hover:hover) {
+  .drive-feature:hover::before { transform: scale(1.025); }
+  .drive-feature:hover .drive-start { filter: brightness(1.12); }
+}
+@media (max-width: 680px) {
+  .drive-feature {
+    min-height: clamp(345px, 49svh, 452px);
+    padding: 23px;
+    border-radius: 18px;
+    justify-content: flex-end;
+  }
+  .drive-feature::before {
+    background: linear-gradient(0deg,#050516 0%,#100b25ae 32%,transparent 70%),
+      url(xen-drive/assets/cover.webp) 84% 45% / cover;
+  }
+  .drive-release { margin-bottom:auto; font-size:10px; }
+  .drive-title { font-size:clamp(41px,12.8vw,70px); }
+  .drive-caption { font-size:10px; }
+  .drive-start { margin-top:18px; padding:12px 19px; font-size:13px; }
+}

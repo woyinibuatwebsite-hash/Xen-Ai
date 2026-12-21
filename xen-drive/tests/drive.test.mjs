@@ -1,0 +1,232 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { game, loadSave, tracks, level } from '../src/drive.js'
+import {
+  nodes,
+  edges,
+  places,
+  byId,
+  signals,
+  green,
+  total,
+  route,
+  onRoad,
+  links,
+  surface,
+  nearest,
+  dist,
+  delta,
+  dir,
+  clamp,
+  move,
+} from '../src/network.js'
+function setup(opts = {}, traffic = false) {
+  const g = game(loadSave(opts))
+  if (!traffic) g.traffic.length = 0
+  return g
+}
+function run(g, frames, input) {
+  for (let i = 0; i < frames; i++) g.tick(1 / 60, input)
+}
+
+test('44 ruas terhubung dan ketinggian menyambung di setiap simpang', () => {
+  const seen = new Set(['A0'])
+  for (const id of seen) for (const n of nodes[id].links) seen.add(n.to)
+  assert.equal(seen.size, Object.keys(nodes).length)
+  assert.equal(edges.length, 44)
+  for (const e of edges) {
+    for (const [id, q] of [
+      [e.a, e.samples[0]],
+      [e.b, e.samples.at(-1)],
+    ]) {
+      assert.ok(dist(nodes[id], q) < 0.001)
+      assert.equal(nodes[id].h, q.h)
+    }
+    for (const q of e.samples) assert.ok(nearest(q, true).d < 0.01)
+  }
+})
+test('182 rute GPS dan semua kantong layanan dapat dicapai', () => {
+  let count = 0
+  for (const a of places) {
+    for (let j = 0; j <= 14; j++) {
+      const q = surface(move(a, -a.side * j))
+      assert.ok(q && q.d < q.limit - 1)
+    }
+    for (const b of places)
+      if (a !== b) {
+        const line = route(a, b)
+        assert.ok(total(line) >= dist(a, b) - 0.01)
+        for (const [i, q] of line.entries()) {
+          const road = surface(q)
+          assert.ok(road && road.d <= road.limit)
+          if (i) assert.ok(dist(line[i - 1], q) < 17)
+        }
+        count++
+      }
+  }
+  assert.equal(count, 182)
+})
+test('gas, putaran mesin, rem tangan, kemudi, mundur dan nitro', () => {
+  const g = setup(),
+    p = g.p
+  run(g, 80, { gas: true })
+  assert.ok(p.v > 10 && p.rpm > 3000 && p.z < 154 && g.current().fuel < 100)
+  run(g, 12, { gas: true, boost: true, x: 1 })
+  assert.ok(p.steer > 0 && p.x > 96.75 && p.nitro < 1 && p.boost)
+  run(g, 120, { stop: true })
+  assert.equal(p.v, 0)
+  run(g, 30, { back: true })
+  assert.ok(p.gear === -1 && p.v < 0)
+})
+test('gigi manual dan penolakan mundur saat bergerak maju', () => {
+  const g = setup({ manual: true })
+  run(g, 45, { gas: true })
+  g.shift(-1)
+  assert.equal(g.p.gear, 1)
+  g.shift(1)
+  assert.equal(g.p.gear, 2)
+  g.shift(-1)
+  run(g, 90, { back: true })
+  g.shift(-1)
+  run(g, 40, { gas: true })
+  assert.ok(g.p.v < 0 && g.p.gear < 0)
+  run(g, 50, { back: true })
+  assert.equal(g.p.v, 0)
+})
+test('pembatas jalan menghentikan mobil, menimbulkan kerusakan tanpa keluar jalan', () => {
+  const g = setup()
+  g.p.yaw = Math.PI / 2
+  g.p.v = 26
+  run(g, 50, { gas: true })
+  const road = surface(g.p)
+  assert.ok(g.current().damage > 0 && road.d < road.limit && Math.abs(g.p.v) < 8)
+})
+test('tabrakan dengan kendaraan lalu lintas', () => {
+  const g = setup({}, true)
+  const o = g.traffic[0]
+  g.traffic.splice(1)
+  Object.assign(o, { ...o.line.at(128, -3.2), d: 128, max: 0 })
+  g.setPosition(move(o, 0, -12))
+  g.p.v = 23
+  run(g, 36, {})
+  assert.ok(g.current().damage > 0)
+  assert.ok(dist(g.p, o) > 3.9)
+})
+test('lampu dua arah tidak sama-sama hijau dan NPC berhenti saat merah', () => {
+  for (let n of signals) for (let t = 0; t < 22; t++) assert.ok(!green(n, t, true) || !green(n, t, false))
+  const g = setup({}, true),
+    bot = g.traffic[0],
+    stop = bot.line.parts[0].stop
+  g.traffic.splice(1)
+  bot.d = bot.line.parts[0].end - 16
+  Object.assign(bot, bot.line.at(bot.d, -3.2))
+  g.clock = 11 - stop.x * 0.02 - stop.z * 0.034
+  run(g, 240, {})
+  assert.ok(bot.remain > 12 && bot.v < 0.1)
+  run(g, 600, {})
+  assert.ok(bot.v > 2)
+})
+test('siklus waktu, cuaca otomatis dan traksi hujan', () => {
+  const dry = setup({ weather: 1 }),
+    wet = setup({ weather: 3 }),
+    auto = setup({ hour: 5.99 })
+  run(dry, 70, { gas: true })
+  run(wet, 70, { gas: true })
+  assert.ok(dry.p.v > wet.p.v)
+  run(auto, 45, {})
+  assert.equal(auto.weather, 3)
+  auto.s.hour = 23.999
+  run(auto, 10, {})
+  assert.ok(auto.s.hour < 0.1)
+})
+test('taksi, parkir, fasilitas, dana, garasi, upgrade dan pemulihan simpanan', () => {
+  const g = setup(),
+    s = g.s
+  assert.ok(g.select(1))
+  assert.equal(s.money, 300)
+  assert.equal(g.select(3), false)
+  g.taxi()
+  assert.ok(g.job && g.mark)
+  g.setPosition(g.mark)
+  g.service()
+  assert.ok(g.job.on)
+  g.setPosition(g.mark)
+  g.service()
+  assert.equal(s.jobs, 1)
+  assert.equal(g.job, null)
+  g.setPosition(byId.park)
+  g.service()
+  let amount = s.money
+  g.service()
+  assert.equal(s.money, amount)
+  assert.ok(s.badges[2] && s.badges[3] && level(s) > 1)
+  assert.ok(g.upgrade(1))
+  g.current().color = 4
+  g.current().rim = 2
+  g.current().wing = true
+  g.current().damage = 40
+  g.setPosition(byId.shop)
+  g.service()
+  assert.equal(g.current().damage, 0)
+  g.current().fuel = 10
+  g.setPosition(byId.fuel)
+  g.service()
+  assert.equal(g.current().fuel, 100)
+  const restored = loadSave(JSON.parse(JSON.stringify(s)))
+  assert.deepEqual(restored, s)
+  assert.equal(loadSave({ index: 3, garage: [], money: -1 }).index, 0)
+})
+test('derek bisa dipakai setelah bahan bakar dan kredit habis', () => {
+  const g = setup({ money: 0 })
+  Object.assign(g.current(), { damage: 100, fuel: 0 })
+  g.tow()
+  assert.equal(g.place, byId.garage)
+  assert.ok(g.current().fuel > 0 && g.current().damage < 100)
+})
+test('kejar waktu gagal tetap mencatat waktu dan NPC dapat menang', () => {
+  const g = setup()
+  g.startRace(0, false)
+  g.race.wait = 0
+  g.race.time = 130
+  while (g.race) {
+    const k = g.race.k
+    g.setPosition(g.mark)
+    g.tick(1 / 60)
+    if (g.race) assert.equal(g.race.k, k + 1)
+  }
+  assert.ok(g.s.records[0] > 130 && !g.s.badges[1])
+  g.startRace(0, true)
+  run(g, 60 * 160, {})
+  assert.equal(g.race, null)
+  assert.ok(!g.s.badges[1])
+})
+// Drive through every gate with simulated inputs and physical steering. No teleporting.
+for (const [i, t] of tracks.entries())
+  test('tes kemudi melawan NPC · ' + t.title, () => {
+    const g = setup({ weather: 1 }, true),
+      p = g.p
+    g.startRace(i, true)
+    let aim = 26
+    for (let k = 0; k < t.target * 60 + 600 && g.race; k++) {
+      let d = Infinity,
+        a = aim
+      for (let j = -3; j <= 8; j++) {
+        const dd = dist(p, t.at(aim + j))
+        if (dd < d) {
+          d = dd
+          a = aim + j
+        }
+      }
+      aim = a
+      const speed = Math.abs(p.v)
+      const target = t.at(aim + Math.max(7, speed * 0.61))
+      const e = delta(p.yaw, dir(p, target))
+      const turn = Math.max(...[7, 15, 25, 37, 51, 67].map((n) => Math.abs(delta(p.yaw, t.at(aim + n).yaw))))
+      const lim = turn > 0.98 ? 11 : turn > 0.6 ? 17 : turn > 0.28 ? 24 : 40
+      g.tick(1 / 60, { gas: speed < lim, stop: speed > lim + 2, x: clamp(e * 3.2, -1, 1) })
+    }
+    assert.ok(g.s.records[i] > 0 && g.s.records[i] < t.target)
+    assert.equal(g.current().damage, 0)
+    assert.equal(g.race, null)
+    assert.equal(g.s.badges[1], true)
+  })

@@ -1,0 +1,104 @@
+# XEN DRIVE — Ultimate Driving Simulator
+
+**Alpha 1.0** · Game mengemudi satu pemain untuk browser Android dan PC. Sagara adalah pulau fiktif dengan jaringan jalan baru yang dibuat khusus untuk XEN DRIVE.
+
+## Mainkan
+
+- Dari Xen AI, buka **Games** dan tekan **PLAY XEN DRIVE**. Tombol **Xen AI** di layar judul membawa pemain kembali.
+- Dari ZIP, ekstrak semua file dan buka **Mainkan-Drive.html** di browser. Three.js, gambar, font, serta lisensi tertanam di dalam file. Jalur kembali ke situs Xen AI memerlukan internet.
+- Untuk menjalankan versi sumber, buka terminal di folder yang berisi `xen-drive/`, lalu jalankan perintah di bawah. Kunjungi [alamat lokal](http://localhost:8000/xen-drive/).
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+File `xen-drive/index.html` memakai modul ES dan perlu disajikan lewat HTTP. Kalau ingin membuka langsung dari penyimpanan, gunakan file HTML mandiri dari ZIP. Sebagian pengelola file Android membatasi JavaScript di layar pratinjau. Pilih buka dengan browser atau gunakan versi web.
+
+## Perjalanan pertama
+
+1. Tekan **Mulai berkendara**. Mobil awal adalah Vela S dengan 1.500 kredit. Gunakan mode otomatis untuk awal permainan.
+2. Tekan bendera lalu pilih **Kerja taksi**. Ikuti garis biru pada minimap ke titik jemput kuning. Berhenti di kotak dan tekan **E** atau tombol interaksi. Ulangi di tujuan untuk menerima tarif dan XP.
+3. Tekan minimap untuk memilih salah satu dari 14 lokasi atau ketuk jalan untuk tujuan bebas. Rute mengikuti jaringan jalan dan dihitung ulang saat berpindah ruas. Batalkan aktivitas lebih dulu jika ingin mengganti tujuan aktif.
+4. Untuk latihan parkir, pilih **Parkir presisi**. Posisikan bagian tengah mobil di dalam garis biru, sejajarkan dengan panjang kotak, berhenti dan gunakan interaksi. Pindah ke lokasi parkir lain sebelum mengulang hadiah.
+5. Buka **Jeda → Garasi** untuk membeli, memilih dan memodifikasi mobil. Cat, velg dan spoiler gratis. Mesin, rem, kendali dan nitro punya tiga tingkat berbayar. Saldo dan hadiah memakai kredit dalam game.
+6. Pilih SPBU atau bengkel di peta. Berhenti di kotak dan gunakan tombol interaksi untuk membayar layanan. Jika terjebak atau mogok, gunakan **Jeda → Derek gratis**. Derek membatalkan aktivitas dan memulihkan sebagian kondisi mobil.
+7. Ketuk saldo untuk melihat XP, level, enam pencapaian dan rekor waktu.
+
+## Kontrol
+
+| Aksi | PC | Android |
+| --- | --- | --- |
+| Gas | W atau ↑ | Tahan GAS |
+| Rem | S atau ↓ | Tahan REM |
+| Belok | A dan D atau ← dan → | Tahan panah kiri atau kanan |
+| Rem tangan | Spasi | Ikon rem dalam lingkaran |
+| Nitro | Shift | Tahan kilat biru |
+| Kamera luar, depan, kokpit | C | Ikon kamera |
+| Lihat sekitar | Seret mouse | Geser area jalan |
+| Kembalikan pandangan | Klik ganda di jalan | Ketuk jalan dua kali |
+| Interaksi | E | Ikon tangan atau tombol di dekat lokasi |
+| Peta | M | Minimap |
+| Aktivitas | B | Bendera kotak-kotak |
+| Jeda atau kembali | Esc | Ikon jeda atau panah kembali |
+| Lampu depan | L | Ikon lampu |
+| Sein kiri dan kanan | Z dan X | Panah kecil kuning |
+| Klakson | Tahan H | Tahan ikon klakson |
+| Turun dan naik gigi manual | Q dan F | Tombol − dan + |
+
+Di mode otomatis, tahan rem sampai berhenti untuk mundur. Di mode manual, berhenti di gigi 1 lalu turun ke R dan tekan gas. Berhenti lagi sebelum menaikkan gigi ke 1. Lepas nitro untuk mengisi ulang. Di HP, orientasi mendatar memberi ruang pandang lebih luas. Aktifkan tombol sentuh di pengaturan bila browser mendeteksi perangkat sebagai PC.
+
+## Dunia dan aktivitas
+
+Ada 44 ruas, 26 simpul dan sekitar 17,65 km jalan berdasarkan panjang garis tengah di bidang horizontal. Pusat Sagara memiliki simpang bersinyal dan menara kembar. Tol Samudra menghubungkan jembatan, jalur layang dan terowongan. Puncak Kala punya observatorium dan tikungan pegunungan. Pesisir Timur melewati pantai dan pelabuhan. Bukit Amerta memiliki perumahan dan menara air.
+
+| Balapan | Panjang | Batas waktu |
+| --- | ---: | ---: |
+| Sagara Ring | 1,92 km | 1 menit 45 detik |
+| Lintas Teluk | 2,43 km | 2 menit 6 detik |
+| Kala Endurance | 7,18 km | 5 menit 54 detik |
+
+Mulai balapan dari menu aktivitas. Lewati gerbang biru sesuai urutan untuk melawan waktu atau satu rival NPC. Rival bersifat nonkontak. Lalu lintas umum di sepanjang lintasan dikurangi selama lomba. Gunakan menu aktivitas untuk membatalkan atau kembali menjelajah.
+
+## Grafis, progres dan batas Alpha
+
+- Render utama menggunakan Three.js WebGL 2 dengan material PBR, peta pantulan lingkungan buatan, shader langit dan laut, siklus waktu, lampu dan cuaca. Mode Medium dan High mengaktifkan peta bayangan. Low mengurangi resolusi serta jarak gambar dan memakai bayangan kontak sederhana. Detail bangunan dimuat dan dilepas menurut jarak. Resolusi 3D ikut menyesuaikan beban.
+- Jika perangkat lambat, pilih **Pengaturan → Grafis → Low**. Pilihan **Tampilan → Lite** menggunakan Canvas 2D berperspektif dengan detail visual lebih sederhana. Mode ini juga aktif otomatis bila WebGL 2 tidak tersedia. Simulasi, peta, kendaraan, dan progres tetap sama.
+- Tampilan 3D memakai model prosedural bergaya semi-realistis. Ilustrasi sampul merupakan karya promosi terpisah. Refleksi memakai lingkungan simulasi. Kendaraan memakai model kemudi, suspensi dan kerusakan sederhana. Area berkendara dibatasi jalan dan kantong layanan. Pejalan kaki bersifat dekoratif. Penjemputan penumpang memakai interaksi di titik layanan. Interior memakai satu desain kokpit bersama. Belum ada multipemain atau sinkronisasi akun.
+- Progres disimpan otomatis di `localStorage` pada kunci `xen-drive.sagara.v1`. Penyimpanan mencakup mobil, pembelian, kondisi, kredit, statistik, waktu, rekor dan pengaturan. Misi aktif dan koordinat kendaraan dimulai kembali sesudah halaman dimuat ulang. Penyimpanan terpisah menurut browser dan alamat situs. Mode privat, penghapusan data situs, serta kebijakan penyimpanan file lokal dapat membatasi penyimpanan.
+
+## Struktur dan pengembangan
+
+| Bagian | Tanggung jawab |
+| --- | --- |
+| `index.html`, `style.css` | Layar judul, HUD dan kontrol responsif |
+| `src/network.js` | Kurva jalan, elevasi, sinyal, fasilitas, indeks spasial dan GPS Dijkstra |
+| `src/drive.js` | Fisika, AI kendaraan, progres, layanan, misi dan balapan |
+| `src/geo.js`, `world.js`, `people.js` | Geometri gabungan per area, lingkungan dan pejalan kaki |
+| `src/motor.js`, `view.js`, `lite.js` | Mobil, interior, kamera, pencahayaan dan tampilan ringan |
+| `src/main.js`, `controls.js` | Siklus permainan, penyimpanan, input dan audio sintetis |
+| `src/hud.js`, `map.js`, `panels.js`, `icons.js` | Instrumen, menu, navigasi dan ikon SVG |
+| `tests/drive.test.mjs` | Tes logika dan perjalanan otomatis di setiap lintasan |
+| `build.mjs` | Ekspor satu HTML mandiri |
+
+Dari dalam folder `xen-drive`, jalankan tes dengan Node.js 22 atau lebih baru.
+
+```sh
+npm test
+```
+
+Ekspor mandiri opsional memakai esbuild. Hasilnya berada satu folder di atas folder proyek. Pemakaian web biasa cukup dengan server statis.
+
+```sh
+npm install
+npm run offline
+```
+
+Tes logika mencakup konektivitas, 182 rute antarlokasi, tabrakan, lampu, misi, pembelian, pemulihan simpanan dan pengemudi otomatis untuk tiga lintasan. Tes tampilan dijalankan terpisah di Chromium dengan SwiftShader dan emulasi sentuh. Kinerja HP Android fisik belum diukur.
+
+## Aset dan integrasi
+
+- `src/three.js` memuat bagian Three.js r180 yang dipakai game. Lisensi MIT disertakan di `licenses/three.txt`.
+- Anton dan Manrope disimpan lokal beserta lisensi di `licenses/anton.txt` dan `licenses/manrope.txt`.
+- Model kendaraan, bentuk kota, tekstur jalan, ikon, lingkungan dan audio dibuat secara prosedural atau digambar dengan kode untuk proyek ini. Sampul `assets/cover.webp` dibuat dengan bantuan generasi gambar untuk XEN DRIVE.
+- Integrasi situs memakai kartu di halaman Games dan aturan CSS berawalan `drive-`. Folder game dapat dipindahkan sendiri. ZIP berisi sumber XEN DRIVE dan versi mandiri. File utama Xen AI dan XEN CITY tetap berada di repositori induk.
+
