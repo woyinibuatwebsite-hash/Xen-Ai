@@ -545,15 +545,13 @@ export function game(s, toast = () => {}, save = () => {}) {
     const next = move({ ...p, yaw: yaw - p.slip }, 0, p.v * dt)
     next.yaw = yaw
     let crash = 0
-    // The front and rear of the car must both stay in the road or marked lay-by.
-    for (const dz of [1.38, -1.38, 0]) {
-      const q = move(next, 0, dz),
-        road = surface(q)
-      if (!road || road.d <= road.limit - 0.94) continue
-      const d = road.d - road.limit + 0.94
-      next.x -= ((q.x - road.x) * d) / road.d
-      next.z -= ((q.z - road.z) * d) / road.d
-      crash = Math.max(crash, Math.abs(p.v) * Math.min(1, d / Math.max(0.01, Math.abs(p.v) * dt)))
+    // Sidewalks and forecourts are drivable. Curbs are a soft bump, not invisible walls.
+    // Slow down on the pavement, but retain collision with actual traffic.
+    const curb = surface(next)
+    const offroad = curb ? Math.max(0, curb.d - curb.limit + 0.94) : 0
+    if (offroad > 0 && offroad < 3 && Math.abs(p.v) > 3) {
+      p.v *= Math.max(0.88, 1 - dt * 0.6)
+      p.lift += Math.min(0.035, offroad * 0.012)
     }
     for (const o of traffic) {
       if (o.hidden || Math.abs(next.x - o.x) > 6 || Math.abs(next.z - o.z) > 6) continue
@@ -578,10 +576,14 @@ export function game(s, toast = () => {}, save = () => {}) {
       }
     }
     const road = surface(next)
-    if (!road || road.d > road.limit) {
+    // Allow travel up to 26 m beyond the carriageway (sidewalks, parking lots,
+    // shop fronts and shoulders). Beyond that, stop at the world boundary.
+    if (!road || road.d > road.limit + 26) {
       p.v = 0
       return
     }
+    const pavement = Math.max(0, road.d - road.limit)
+    if (pavement > 0) p.v = clamp(p.v, -12, 22)
     const travel = dist(p, next)
     const slope = onRoad(road.edge, road.s + 2).h - onRoad(road.edge, road.s - 2).h
     const grade = Math.atan2(slope, 4) * Math.cos(road.yaw - yaw)
