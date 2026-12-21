@@ -253,10 +253,10 @@ function act(id) {
       p.lights = !p.lights
       break
     case 'bl':
-      p.blink = p.blink === -1 ? 0 : -1
+      g.signal(-1)
       break
     case 'br':
-      p.blink = p.blink === 1 ? 0 : 1
+      g.signal(1)
       break
     case 'up':
     case 'down':

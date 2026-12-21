@@ -1470,3 +1470,31 @@ nav .glass .glyph {
   color: #aaaecf;
   margin-top: 2px;
 }
+
+#objective {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+#objective svg {
+  color: var(--blue);
+  width: 25px;
+  height: 25px;
+}
+#objective.soon {
+  border-color: #ffcf73;
+}
+#objective.soon svg,
+#objective.soon #guide {
+  color: #ffcf73;
+}
+@media (max-width: 680px) {
+  #objective {
+    gap: 6px;
+  }
+  #objective svg {
+    width: 20px;
+    height: 20px;
+  }
+}

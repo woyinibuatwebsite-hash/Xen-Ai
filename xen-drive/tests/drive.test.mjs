@@ -230,3 +230,36 @@ for (const [i, t] of tracks.entries())
     assert.equal(g.race, null)
     assert.equal(g.s.badges[1], true)
   })
+
+import { nextTurn } from '../src/map.js'
+test('GPS memberi tanda ke kiri 94 m sebelum simpang, tujuan di belakang dan arah kanan', () => {
+  const g = setup()
+  g.pin(byId.mall)
+  let cue = nextTurn(g)
+  assert.equal(cue.turn, 'left')
+  assert.match(cue.text, /94 m/)
+  g.pin(byId.garage)
+  assert.equal(nextTurn(g).turn, 'back')
+  g.pin(byId.shop)
+  assert.equal(nextTurn(g).turn, 'right')
+  g.setPosition(move(onRoad(links.C2C3, 28, true), -3))
+  g.pin(byId.mall)
+  assert.equal(nextTurn(g).soon, true)
+})
+test('sein mati saat kemudi lurus setelah berbelok searah', () => {
+  const g = setup()
+  g.signal(1)
+  g.p.v = 4
+  g.p.yaw -= 1
+  g.tick(1 / 60)
+  assert.equal(g.p.blink, 1)
+  g.p.yaw += 2
+  g.p.steer = 0.6
+  g.tick(1 / 60)
+  assert.equal(g.p.blink, 1)
+  run(g, 25, {})
+  assert.equal(g.p.blink, 0)
+  g.signal(-1)
+  g.signal(-1)
+  assert.equal(g.p.blink, 0)
+})

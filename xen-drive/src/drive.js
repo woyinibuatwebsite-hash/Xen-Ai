@@ -527,6 +527,13 @@ export function game(s, toast = () => {}, save = () => {}) {
       o.hidden = !!g.race && (o.leg.edge.zone !== 0 || g.race.t.parts.some((t) => t.edge === o.leg.edge))
     }
   }
+  let signalHeading = 0,
+    turned = false
+  function signal(side) {
+    p.blink = p.blink === side ? 0 : side
+    signalHeading = p.yaw
+    turned = false
+  }
   function tick(dt, i = {}) {
     g.clock += dt
     g.hit = Math.max(0, g.hit - dt)
@@ -539,6 +546,10 @@ export function game(s, toast = () => {}, save = () => {}) {
       return
     }
     drive(dt, i)
+    if (p.blink && p.v > 0) {
+      if (p.blink * delta(signalHeading, p.yaw) > Math.PI / 4) turned = true
+      if (turned && Math.abs(p.steer) < 0.17) p.blink = 0
+    }
     g.place = nearby()
     races(dt)
     if (!g.race && g.mark && !g.job && dist(p, g.mark) < (g.mark.id ? 5 : 9)) {
@@ -555,6 +566,7 @@ export function game(s, toast = () => {}, save = () => {}) {
   setPosition(move(onRoad(links.C2C3, 94, true), -3.25))
   return Object.assign(g, {
     tick,
+    signal,
     startRace,
     shift,
     upgrade,

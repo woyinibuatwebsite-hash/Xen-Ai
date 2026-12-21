@@ -163,12 +163,43 @@ export function drawMap(g) {
   return { paint, resolve }
 }
 export const metres = (n) => (n >= 1000 ? (n / 1000).toFixed(2) + ' km' : Math.round(n) + ' m')
-export function nextTurn(g) {
-  const { mark, p, gps, race } = g
-  if (!mark) return ''
-  const q = race ? mark : gps.find((a) => dist(p, a) >= 27) || mark
-  const t = delta(p.yaw, dir(p, q))
-  const label =
-    Math.abs(t) > 2.25 ? 'Putar balik' : t > 0.46 ? 'Belok kanan' : t < -0.46 ? 'Belok kiri' : 'Lurus'
-  return label + ' · ' + metres(race ? dist(p, q) : total(gps))
+// The first leg connects the car to the road centre. Ignore it when reading headings.
+export function nextTurn({ mark, p, gps, race }) {
+  if (!mark) return null
+  const direct = dist(p, mark)
+  const answer = (angle, d, now = false) => {
+    const turn = Math.abs(angle) > 2.25 ? 'back' : angle > 0.46 ? 'right' : angle < -0.46 ? 'left' : 'ahead'
+    const label = { back: 'Putar balik', right: 'Kanan', left: 'Kiri', ahead: 'Lurus' }[turn]
+    return {
+      turn,
+      text: label + ' · ' + (now ? 'sekarang' : metres(d)),
+      soon: turn !== 'ahead' && (now || d < 42),
+    }
+  }
+  if (race) return answer(delta(p.yaw, dir(p, mark)), direct)
+  if (direct < 7.5) return { turn: 'end', text: 'Tiba di tujuan', soon: false }
+  let heading,
+    along = 0
+  const look = Math.max(120, Math.abs(p.v) * 4)
+  for (let i = 2; i < gps.length; i++) {
+    const a = gps[i - 1],
+      b = gps[i],
+      length = dist(a, b)
+    if (length < 0.05) continue
+    const h = dir(a, b)
+    if (heading === undefined) {
+      const facing = delta(p.yaw, h)
+      if (Math.abs(facing) > 2.25) return answer(facing, 0, true)
+      if (Math.abs(facing) > 0.86 && dist(a, p) < 12) return answer(facing, 0, true)
+      along = (a.x - p.x) * Math.sin(h) - (a.z - p.z) * Math.cos(h)
+    } else {
+      const bend = delta(heading, h)
+      if (Math.abs(bend) > 0.7 && along >= -6) return answer(bend, along, along <= 9)
+    }
+    heading = h
+    along += length
+    if (along > look) break
+  }
+  const q = gps.find((a) => dist(p, a) >= 27) || mark
+  return answer(delta(p.yaw, dir(p, q)), Math.max(direct, total(gps)))
 }

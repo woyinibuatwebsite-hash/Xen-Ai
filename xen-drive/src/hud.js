@@ -49,7 +49,23 @@ export function hud(g, map) {
           (r.duel ? ' · VS NPC' : ' / ' + timer(r.t.target))
         : (j ? (j.on ? 'Antar · ' : 'Jemput · ') : '') + (g.mark.name || 'Titik GPS')
       put('mission', title)
-      put('guide', nextTurn(g))
+      const cue = nextTurn(g)
+      put('guide', cue.text)
+      $('objective').classList.toggle('soon', cue.soon)
+      const arrow = $('navArrow')
+      if (arrow.dataset.turn !== cue.turn) {
+        arrow.dataset.turn = cue.turn
+        arrow.setAttribute(
+          'd',
+          {
+            left: 'M18 21v-8a5 5 0 0 0-5-5H4m5-5L4 8l5 5',
+            right: 'M6 21v-8a5 5 0 0 1 5-5h9m-5-5 5 5-5 5',
+            ahead: 'M12 21V3m-7 7 7-7 7 7',
+            back: 'M5 21V10a7 7 0 0 1 14 0v8m-4-4 4 4 4-4',
+            end: 'M4 12l5 5L20 6',
+          }[cue.turn],
+        )
+      }
     }
     let msg = []
     if (!a.fuel || a.damage >= 100) msg.push('Mogok · Jeda untuk derek')

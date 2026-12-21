@@ -51,7 +51,7 @@
       </section>
       <footer>
         <div class="tiny place">
-          <span data-i="pin"></span>SAGARA <span class="muted"> / </span> ALPHA 1.0
+          <span data-i="pin"></span>SAGARA <span class="muted"> / </span> ALPHA 1.0.1
         </div>
         <button id="myCar" data-do="garage"></button>
       </footer>
@@ -63,7 +63,20 @@
         </button>
         <div id="zone"></div>
       </div>
-      <div id="objective" hidden><b id="mission"></b><span id="guide"></span></div>
+      <div id="objective" hidden>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path id="navArrow" />
+        </svg>
+        <div><b id="mission"></b><span id="guide"></span></div>
+      </div>
       <div id="tools">
         <div class="row">
           <button id="wallet" class="glass" data-do="profile"></button

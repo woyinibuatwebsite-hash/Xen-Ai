@@ -1,6 +1,6 @@
 # XEN DRIVE — Ultimate Driving Simulator
 
-**Alpha 1.0** · Game mengemudi satu pemain untuk browser Android dan PC. Sagara adalah pulau fiktif dengan jaringan jalan baru yang dibuat khusus untuk XEN DRIVE.
+**Alpha 1.0.1** · Game mengemudi satu pemain untuk browser Android dan PC. Sagara adalah pulau fiktif dengan jaringan jalan baru yang dibuat khusus untuk XEN DRIVE.
 
 ## Mainkan
 
@@ -13,6 +13,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 File `xen-drive/index.html` memakai modul ES dan perlu disajikan lewat HTTP. Kalau ingin membuka langsung dari penyimpanan, gunakan file HTML mandiri dari ZIP. Sebagian pengelola file Android membatasi JavaScript di layar pratinjau. Pilih buka dengan browser atau gunakan versi web.
+
+GPS kini menampilkan panah dan jarak menuju belokan berikutnya saat simpang mendekat. Panah berubah kuning saat hampir tiba di belokan. Sein yang dinyalakan manual akan mati sendiri setelah mobil berbelok searah minimal 45° dan kemudi diluruskan.
 
 ## Perjalanan pertama
 
