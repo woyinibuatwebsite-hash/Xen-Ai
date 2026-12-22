@@ -24,8 +24,10 @@
     return window.xinCurrentSession || null;
   }
 
+  let active = null, owner = getSession()?.user?.id;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (active) return;
     const session = getSession();
     const prompt = promptInput.value.trim();
     const imageUrl = imageUrlInput.value.trim();
@@ -45,6 +47,8 @@
       return;
     }
 
+    active = new AbortController();
+    const timer = setTimeout(() => active?.abort("timeout"), 120000);
     generateButton.disabled = true;
     generateButton.textContent = "Sedang membuat video…";
     result.hidden = true;
@@ -55,6 +59,7 @@
     try {
       const response = await fetch("/api/video", {
         method: "POST",
+        signal: active.signal,
         headers: {
           "Content-Type": "application/json",
           Authorization: "Bearer " + session.access_token,
@@ -74,6 +79,8 @@
       }
 
       const videoBlob = await response.blob();
+      if (active.signal.aborted) return;
+      if (!videoBlob.type.startsWith("video/")) throw Error("Format video belum didukung.");
       if (!videoBlob.size) throw new Error("File video kosong.");
       if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
       currentVideoUrl = URL.createObjectURL(videoBlob);
@@ -83,14 +90,18 @@
       setStatus("Video berhasil dibuat! Kamu bisa preview atau download MP4.");
       preview.load();
     } catch (error) {
-      setStatus(error.message || "Terjadi kesalahan saat membuat video.", true);
+      if (active.signal.reason === "timeout") setStatus("Waktu tunggu habis. Coba lagi.",true);
+      else if (!active.signal.aborted) setStatus(error.message || "Permintaan belum berhasil.", true);
     } finally {
+      clearTimeout(timer);
+      active = null;
       generateButton.disabled = false;
       generateButton.textContent = "Buat video";
     }
   });
 
   clearButton.addEventListener("click", () => {
+    active?.abort();
     preview.pause();
     preview.removeAttribute("src");
     download.removeAttribute("href");
@@ -101,6 +112,10 @@
   });
 
   window.addEventListener("xin-auth-session", (event) => {
+    const next = event.detail?.session?.user?.id;
+    if (owner === next) return;
+    if (owner) { clearButton.click(); form.reset(); }
+    owner = next;
     if (event.detail?.session?.access_token) {
       setStatus("Siap membuat video. Tulis prompt kamu!");
     } else {

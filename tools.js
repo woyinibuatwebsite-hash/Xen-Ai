@@ -262,7 +262,36 @@ case "readtime":
     output(words + " kata · " + Math.floor(seconds/60) + " menit " + seconds%60 + " detik (200 kata/menit)");
   });
   break;
-case "qr": button("GENERATE QR",()=>{if(!val("xinInput").trim())return output("Enter text first.");const img=document.createElement("img");img.alt="QR code";img.referrerPolicy="no-referrer";img.onerror=()=>output("QR belum bisa dibuat. Periksa koneksi.");img.width=190;img.style.cssText="display:block;margin:10px auto;background:white;padding:8px";img.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(val("xinInput"));result.replaceChildren(img)});break;
+case "qr": {
+  const encode = new TextEncoder();
+  source.placeholder = "Teks atau tautan · diproses di perangkat ini";
+  button("BUAT QR",async()=>{
+    const value = val("xinInput").trim();
+    if (!value) return output("Masukkan teks atau URL.");
+    if (encode.encode(value).length > 2200) return output("Data terlalu panjang untuk QR ini.");
+    try {
+      const {qrcode} = await import("./vendor/qr-2.0.4.js");
+      qrcode.stringToBytes = text => Array.from(encode.encode(text));
+      const qr = qrcode(0,"M");
+      qr.addData(value);
+      qr.make();
+      const img = document.createElement("img");
+      img.src = qr.createDataURL(5,20);
+      img.alt = "QR untuk teks masukan";
+      img.width = Math.min(350, 5 * qr.getModuleCount() + 40);
+      result.replaceChildren(img);
+    } catch {output("QR belum bisa dibuat. Muat ulang dan coba teks lebih pendek.");}
+  });
+  button("UNDUH QR",()=>{
+    const img=result.querySelector("img");
+    if (!img) return XenUI.toast("Buat QR terlebih dahulu.");
+    const link=document.createElement("a");
+    link.download="xen-qr.gif";
+    link.href=img.src;
+    link.click();
+  });
+  break;
+}
 case "case": ["UPPERCASE","lowercase","Title Case"].forEach((x,i)=>button(x,()=>output([val("xinInput").toUpperCase(),val("xinInput").toLowerCase(),val("xinInput").toLowerCase().replace(/\b\p{L}/gu,c=>c.toUpperCase())][i])));break;
 case "json": button("FORMAT",()=>{try{output(JSON.stringify(JSON.parse(val("xinInput")),null,2))}catch(e){output("Invalid JSON: "+e.message)}});button("MINIFY",()=>{try{output(JSON.stringify(JSON.parse(val("xinInput"))))}catch(e){output("Invalid JSON: "+e.message)}});break;
 case "base64": button("ENCODE",()=>{try{output(btoa(Array.from(new TextEncoder().encode(val("xinInput")),b=>String.fromCharCode(b)).join("")))}catch(e){output(e.message)}});button("DECODE",()=>{try{const bin=atob(val("xinInput").replace(/\s/g,""));output(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))))}catch(e){output("Invalid Base64")}});break;

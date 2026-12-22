@@ -46,7 +46,7 @@
         return value;
       }
       const token = take();
-      if (token === undefined || !/^\d*\.?\d+$/.test(token)) throw new Error("Expected number");
+      if (token === undefined || !/^\d*\.?\d+(?:e[+-]?\d+)?$/i.test(token)) throw new Error("Expected number");
       return Number(token);
     }
     function mulDiv() {
@@ -105,7 +105,7 @@
       return;
     }
     if (action === "percent") {
-      const match = expression.match(/(\d*\.?\d+)$/);
+      const match = expression.match(/(\d*\.?\d+(?:e[+-]?\d+)?)$/i);
       if (!match) return;
       if (!Number.isFinite(Number(match[1]))) return showError();
       const converted = format(Number(match[1]) / 100);

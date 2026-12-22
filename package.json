@@ -9,6 +9,10 @@
     "test:browser": "node tests/browser.cjs"
   },
   "devDependencies": {
-    "esbuild": "0.25.12"
+    "esbuild": "0.25.12",
+    "jszip": "3.10.1",
+    "mammoth": "1.13.1",
+    "pdfjs-dist": "4.10.38",
+    "qrcode-generator": "2.0.4"
   }
 }

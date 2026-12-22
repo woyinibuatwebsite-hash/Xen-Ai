@@ -213,6 +213,10 @@
       usedTabs = new Set();
     for (const file of files) {
       const ext = (file.name.split(".").pop() || "").toLowerCase();
+      if (!file.size || file.size > 2 * 1024 * 1024) {
+        skipped.push(file.name + " (pilih berkas berisi teks hingga 2 MB)");
+        continue;
+      }
       if (!supportedExtensions.has(ext)) {
         skipped.push(file.name + " (format belum didukung editor teks)");
         continue;
@@ -230,7 +234,9 @@
         continue;
       }
       try {
-        editors[tab].value = await file.text();
+        const value = await file.text();
+        if (value.includes("\0")) throw Error("Bukan teks");
+        editors[tab].value = value;
         usedTabs.add(tab);
         loaded.push(file.name + " → " + tab.toUpperCase());
       } catch (_) {

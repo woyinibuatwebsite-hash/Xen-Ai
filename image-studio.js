@@ -30,8 +30,10 @@
     });
   }
 
+  let active = null, owner = getSession()?.user?.id;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (active) return;
     const session = getSession();
     const prompt = promptInput.value.trim();
     const file = fileInput.files && fileInput.files[0];
@@ -51,6 +53,8 @@
       return;
     }
 
+    active = new AbortController();
+    const timer = setTimeout(() => active?.abort("timeout"), 120000);
     generateButton.disabled = true;
     generateButton.textContent = "Sedang membuat…";
     result.hidden = true;
@@ -60,6 +64,7 @@
       const image = file ? await fileToDataUrl(file) : null;
       const response = await fetch("/api/image", {
         method: "POST",
+        signal: active.signal,
         headers: {
           "Content-Type": "application/json",
           Authorization: "Bearer " + session.access_token,
@@ -74,19 +79,25 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Gagal membuat gambar.");
       if (!data.image) throw new Error("API tidak mengembalikan gambar.");
+      if (active.signal.aborted) return;
+      if (!/^data:image\/(png|jpeg|webp|gif);base64,/.test(data.image)) throw Error("Format gambar belum didukung.");
       preview.src = data.image;
       download.href = data.image;
       result.hidden = false;
       setStatus("Gambar berhasil dibuat!");
     } catch (error) {
-      setStatus(error.message || "Terjadi kesalahan saat membuat gambar.", true);
+      if (active.signal.reason === "timeout") setStatus("Waktu tunggu habis. Coba lagi.",true);
+      else if (!active.signal.aborted) setStatus(error.message || "Permintaan belum berhasil.", true);
     } finally {
+      clearTimeout(timer);
+      active = null;
       generateButton.disabled = false;
       generateButton.textContent = "Buat gambar";
     }
   });
 
   clearButton.addEventListener("click", () => {
+    active?.abort();
     preview.removeAttribute("src");
     download.removeAttribute("href");
     result.hidden = true;
@@ -94,6 +105,10 @@
   });
 
   window.addEventListener("xin-auth-session", (event) => {
+    const next = event.detail?.session?.user?.id;
+    if (owner === next) return;
+    if (owner) { clearButton.click(); form.reset(); }
+    owner = next;
     if (event.detail?.session?.access_token) {
       setStatus("Siap membuat gambar. Tulis prompt kamu!");
     } else {

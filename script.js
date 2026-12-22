@@ -67,16 +67,19 @@
     }
   }
   async function xenReadPdf(file) {
-    const pdfjs = await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs");
-    pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+    const pdfjs = await import("./vendor/pdf-4.10.38.js");
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL("./vendor/pdf-worker-4.10.38.js",document.baseURI).href;
     const pdf = await pdfjs.getDocument({data: await file.arrayBuffer(), isEvalSupported: false}).promise;
     try {
     const pages = [];
     for (let pageNo = 1; pageNo <= Math.min(pdf.numPages, 25); pageNo++) {
       const page = await pdf.getPage(pageNo);
       const content = await page.getTextContent();
-      pages.push("PAGE " + pageNo + ": " + content.items.map((item) => item.str || "").join(" "));
+      const text = content.items.map((item) => item.str || "").join(" ").trim();
+      if (text) pages.push("Halaman " + pageNo + " · " + text);
+      page.cleanup();
     }
+    if (!pages.length) throw Error("PDF tidak berisi teks yang dapat dibaca. Gunakan gambar untuk halaman hasil pindai.");
     return (
       "PDF · " +
       pdf.numPages +
@@ -90,22 +93,29 @@
   async function xenReadDocx(file) {
     await xenLoadLibrary(
       "mammoth",
-      "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js",
+      "vendor/mammoth-1.13.1.js",
       () => !!window.mammoth,
     );
-    const result = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+    const doc = await readZip(file);
+    if (!doc.file("word/document.xml")) throw Error("Struktur DOCX tidak lengkap.");
+    const result = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer(), externalFileAccess: false });
     return result.value || "";
   }
-  async function xenReadArchive(file) {
+  async function readZip(file) {
     await xenLoadLibrary(
       "jszip",
-      "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",
+      "vendor/jszip-3.10.1.js",
       () => !!window.JSZip,
     );
     const archive = await window.JSZip.loadAsync(file, { checkCRC32: false });
     const names = Object.keys(archive.files);
     if (names.length > 2000 || names.reduce((n, key) => n + (archive.files[key]._data?.uncompressedSize || 0), 0) > 64 * 1024 * 1024)
       throw Error("Arsip terlalu besar setelah diekstrak.");
+    return archive;
+  }
+  async function xenReadArchive(file) {
+    const archive = await readZip(file);
+    const names = Object.keys(archive.files);
     const output = [
       "ARCHIVE CONTENTS (" + names.length + " entries):",
       ...names.slice(0, 250).map((name) => "- " + name),
