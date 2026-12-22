@@ -25,7 +25,7 @@
   // Retain complete documents and their inline scripts. Preview only in opaque-origin iframes.
   function assemble({ html = "", css = "", js = "" }, bridge = "") {
     const head =
-      '<meta charset="utf-8">' +
+      '<meta charset="utf-8"><meta name="referrer" content="no-referrer">' +
       (/<meta\s+[^>]*name=["']?viewport/i.test(html)
         ? ""
         : '<meta name="viewport" content="width=device-width,initial-scale=1">') +
@@ -52,6 +52,8 @@
   function syncVideo() {
     const active =
       !document.hidden &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      !navigator.connection?.saveData &&
       !root.hasAttribute("data-xin-wallpaper-active") &&
       (body.dataset.route === "home" || root.dataset.xinTheme === "midnight");
     if (!active) {
@@ -61,6 +63,7 @@
     if (!video.src) video.src = video.dataset.src;
     video.play().catch(() => {});
   }
+  matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", syncVideo);
   document.addEventListener("visibilitychange", syncVideo);
   new MutationObserver(syncVideo).observe(root, {
     attributes: true,
@@ -217,18 +220,21 @@
     const tiles = all(".xin-tool-tile");
     $("toolCount").textContent = tiles.length;
     const search = $("findTool");
+    const category = $("categoryTool");
+    for (const name of new Set(tiles.map(t => t.dataset.category))) category.add(new Option(name,name));
+    category.onchange = () => search.oninput();
     search.oninput = () => {
       const q = search.value.trim().toLowerCase();
-      tiles.forEach((tile) => (tile.hidden = !tile.textContent.toLowerCase().includes(q)));
+      tiles.forEach((tile) => (tile.hidden = (category.value && tile.dataset.category !== category.value) || !tile.textContent.toLowerCase().includes(q)));
       $("toolEmpty").hidden = tiles.some((t) => !t.hidden);
     };
     new MutationObserver(() => {
-      $("toolSearch").hidden = $("xinToolsGrid").hidden;
+      $("toolFilter").hidden = $("xinToolsGrid").hidden;
       search.oninput();
     }).observe($("xinToolsGrid"), { attributes: true, attributeFilter: ["hidden"] });
     $("openXinTools").addEventListener("click", () => {
       $("backXinTools").click();
-      search.value = "";
+      category.value = search.value = "";
       search.oninput();
       $("closeXinTools").focus();
     });

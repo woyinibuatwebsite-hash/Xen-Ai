@@ -13,11 +13,13 @@
       content="Ngobrol dengan Xen AI, tulis kode, buat website, gambar, dan video di ruang kreatif Xin."
     />
     <link rel="icon" href="assets/xen.svg" type="image/svg+xml" />
-    <link rel="preload" as="image" href="assets/horizon-mobile.webp" media="(max-width:660px)" />
-    <link rel="preload" as="image" href="assets/horizon.webp" media="(min-width:661px)" />
+    <link rel="preload" fetchpriority="high" as="image" href="assets/sky-840.webp" media="(max-width:660px) and (max-resolution:2dppx)" />
+    <link rel="preload" fetchpriority="high" as="image" href="assets/horizon-mobile.webp" media="(max-width:660px) and (min-resolution:2.01dppx)" />
+    <link rel="preload" fetchpriority="high" as="image" href="assets/horizon.webp" media="(min-width:661px)" />
     <link rel="preload" as="font" type="font/woff2" href="assets/dm-sans.woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="workspace.css" />
+    <link rel="stylesheet" href="enhancements.css" />
   </head>
   <body data-route="ai">
     <video class="bg-video" muted playsinline loop preload="none" data-src="assets/anime-bg.mp4"></video>
@@ -36,6 +38,9 @@
         <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#square-pen" /></svg>
       </button>
       <nav id="navMenu">
+        <button id="x5FindSmall" type="button">
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#search" /></svg><span>Cari fitur</span>
+        </button>
         <a href="#ai"
           ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#message-square-text" /></svg
           ><span>Obrolan</span></a
@@ -112,6 +117,9 @@
           <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#panel-left" /></svg></button
         ><a href="#ai" class="x-brand"><img src="assets/xen.svg" alt="" width="35" height="35" />Xen AI</a
         ><span id="routeName"></span>
+        <button id="x5Find" type="button" aria-haspopup="dialog" aria-keyshortcuts="/">
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#search" /></svg>Cari fitur <kbd>/</kbd>
+        </button>
       </div>
       <div class="bar-end">
         <button id="quickNew" class="icbtn" aria-label="Chat baru" title="Chat baru" hidden>
@@ -230,6 +238,10 @@
           <button class="auth-submit" id="authSubmit" type="submit">Masuk</button>
         </form>
 
+        <div class="x5-auth">
+          <button type="button" id="authForgot">Lupa kata sandi?</button>
+          <button type="button" id="authGoogle" hidden>Masuk dengan Google</button>
+        </div>
         <div class="auth-switch">
           <span id="authSwitchText">Belum punya akun?</span>
           <button id="authSwitchBtn" type="button">Daftar</button>
@@ -264,6 +276,7 @@
             <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-down" /></svg>
           </button>
           <form id="compose">
+            <div id="editBranch" hidden>Edit sebagai chat baru <button type="button" id="cancelEdit">Batal</button></div>
             <div id="xenAttachmentPreview" aria-live="polite"></div>
             <textarea
               rows="2"
@@ -284,7 +297,8 @@
               >
                 <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#plus" /></svg>
               </button>
-              <input id="xenAttachmentInput" type="file" multiple hidden />
+              <input id="xenAttachmentInput" type="file" multiple hidden
+                accept=".jpg,.jpeg,.png,.gif,.webp,.txt,.csv,.md,.markdown,.pdf,.docx,.zip,.apk,.json,.js,.ts,.tsx,.jsx,.css,.html,.svg,.php,.java,.xml,.lua,.sql,.sh,.cpp,.c,.h,.hpp,.py,.yaml,.yml,.rb,.go,.rs,.log,.cs,.bat,.ini,.toml,text/*,audio/*,video/*" />
               <div class="mode-box">
                 <button
                   id="modeBtn"
@@ -309,6 +323,7 @@
                     ><span>Profesional<small>Rapi dan terstruktur</small></span
                     ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#check" /></svg>
                   </button>
+                  <label class="x5-memory"><input type="checkbox" id="rememberXen" checked /> Gunakan memori akun</label>
                   <a href="#language"
                     ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#languages" /></svg
                     ><span>Bahasa jawaban<small id="modeLanguage">Indonesian</small></span
@@ -369,12 +384,12 @@
           </div>
           <div class="play-shortcuts">
           <a href="/xen-drive" class="city-shortcut drive-shortcut" aria-label="Main XEN DRIVE">
-            <img src="xen-drive/assets/cover.webp" alt="" width="82" height="52" loading="lazy" />
+            <img src="assets/drive-card.webp" alt="" width="82" height="52" loading="lazy" />
             <span><strong>XEN DRIVE</strong><small>Neon Coast · Alpha 1.1</small></span>
             <b><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#play" /></svg>Main</b>
           </a>
           <a href="/xen-city" class="city-shortcut" aria-label="Main XEN CITY: New Era">
-            <img src="xen-city/assets/aruna.webp" alt="" width="82" height="52" loading="lazy" />
+            <img src="assets/city-card.webp" alt="" width="82" height="52" loading="lazy" />
             <span><strong>XEN CITY: New Era</strong><small>Open world 3D · Alpha 1.1</small></span>
             <b><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#play" /></svg>Main</b>
           </a>
@@ -521,7 +536,7 @@
           </div>
         </div>
         <form id="xinProfileForm" hidden>
-          <label>Nama tampilan<input id="xinProfileName" maxlength="32" required /></label
+          <label>Nama tampilan<input id="xinProfileName" maxlength="50" required /></label
           ><label>Bio<input id="xinProfileBio" maxlength="160" /></label
           ><label>Foto profil (URL HTTPS)<input type="url" id="xinProfileAvatarUrl" maxlength="500" /></label
           ><button id="xinProfileSave">Simpan profil</button
@@ -745,7 +760,7 @@
       <div class="calculator">
         <div class="calc-top">
           <span>XIN CALCULATOR</span>
-          <span class="calc-status">● ONLINE</span>
+          <span class="calc-status">LOKAL</span>
         </div>
 
         <div class="calc-display">
@@ -801,6 +816,9 @@
               hidden
               accept=".html,.htm,.css,.js,.mjs,.cjs,.txt,.json,.xml,.svg,.md,.py,.lua,.ts,.jsx,.tsx,.php,.java,.c,.cpp,.h,.sql,.yml,.yaml,.toml,.sh,.csv"
             /><button id="xinCodeRun" type="button">Jalankan</button
+            ><button type="button" id="xinCodeAuto" aria-pressed="false">Live · nonaktif</button
+            ><button type="button" id="xinCodeCopy">Salin kode</button
+            ><button type="button" id="xinCodeSize" aria-pressed="false">Simulasi HP</button
             ><button id="xinCodeFix" type="button">Perbaiki</button
             ><button id="xinCodeDownload" type="button">Unduh HTML</button
             ><button id="xinCodeReset" type="button">Reset</button>
@@ -916,7 +934,7 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
           <iframe
             id="xenBuilderPreview"
             title="Xen website builder preview"
-            sandbox="allow-scripts allow-forms"
+            sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"
             referrerpolicy="no-referrer"
           ></iframe>
           <div class="xen-builder-actions">
@@ -1010,10 +1028,13 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
           </div>
           <button id="closeXinTools" class="xin-tools-close" type="button" aria-label="Tutup alat">×</button>
         </div>
-        <label class="finder" id="toolSearch"
+        <div id="toolFilter">
+          <label class="finder" id="toolSearch"
           ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#search" /></svg
           ><input type="search" id="findTool" aria-label="Cari alat" placeholder="Cari nama atau fungsi alat..."
         /></label>
+          <select id="categoryTool" aria-label="Kategori alat"><option value="">Semua</option></select>
+        </div>
         <p id="toolEmpty" hidden>Tidak ada alat yang cocok.</p>
         <div class="xin-tools-grid" id="xinToolsGrid"></div>
         <div class="xin-tool-workspace" id="xinToolWorkspace" hidden>
@@ -1042,7 +1063,10 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
         <div class="xin-theme-presets" aria-label="Theme presets">
           <button type="button" data-xin-theme-choice="sky">
             <i class="xin-theme-swatch sky"></i><span>Langit</span></button
-          ><button type="button" data-xin-theme-choice="midnight">
+          ><button type="button" data-xin-theme-choice="light">
+            <i class="xin-theme-swatch light"></i><span>Terang</span>
+          </button>
+          <button type="button" data-xin-theme-choice="midnight">
             <i class="xin-theme-swatch midnight"></i><span>Anime BG</span>
           </button>
           <button type="button" data-xin-theme-choice="crimson">
@@ -1091,7 +1115,7 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
           persistSession: true,
           autoRefreshToken: true,
           detectSessionInUrl: true,
-          storage: window.localStorage,
+          // Let the SDK fall back to memory if browser storage is unavailable.
         },
       });
     </script>
@@ -1116,6 +1140,31 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
         const userEmail = document.getElementById("authUserEmail");
 
         let authMode = "login";
+        let googleAvailable = false, checking = false, lastFocus = null;
+        const forgot = document.getElementById("authForgot");
+        const google = document.getElementById("authGoogle");
+        const labels = {login: "Masuk", register: "Daftar", reset: "Kirim tautan", recover: "Simpan kata sandi"};
+        async function checkGoogle() {
+          if (googleAvailable || checking || !client) return;
+          checking = true;
+          try {
+            const res = await fetch(SUPABASE_URL + "/auth/v1/settings", {
+              headers: { apikey: SUPABASE_ANON_KEY }, signal: AbortSignal.timeout(5500)
+            });
+            googleAvailable = res.ok && (await res.json()).external?.google === true;
+            google.hidden = !googleAvailable || !["login", "register"].includes(authMode);
+          } catch {} finally {checking = false;}
+        }
+        forgot.onclick = () => setMode("reset");
+        google.onclick = async () => {
+          if (!googleAvailable || !client || google.disabled) return;
+          google.disabled = true;
+          try {
+            const {error} = await client.auth.signInWithOAuth({provider: "google", options: {redirectTo: location.origin + "/"}});
+            if (error) throw error;
+          } catch {showMessage("Google belum bisa terhubung. Coba masuk dengan email.");}
+          finally {google.disabled = false;}
+        };
 
         function showMessage(text) {
           message.textContent = text;
@@ -1123,6 +1172,23 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
 
         function setMode(mode) {
           authMode = mode;
+          passwordInput.hidden = passwordInput.disabled = mode === "reset";
+          emailInput.hidden = emailInput.disabled = mode === "recover";
+          passwordInput.value = "";
+          passwordInput.autocomplete = mode === "login" ? "current-password" : "new-password";
+          forgot.hidden = mode !== "login";
+          google.hidden = !googleAvailable || !["login", "register"].includes(mode);
+          switchButton.parentElement.hidden = mode === "recover";
+          if (mode === "reset" || mode === "recover") {
+            showMessage("");
+            title.textContent = mode === "reset" ? "Pulihkan akun" : "Kata sandi baru";
+            subtitle.textContent = mode === "reset" ? "Kirim tautan pemulihan ke email akunmu." : "Gunakan sedikitnya 6 karakter.";
+            submitButton.textContent = labels[mode];
+            switchText.textContent = "Sudah ingat?";
+            switchButton.textContent = "Masuk";
+            (mode === "reset" ? emailInput : passwordInput).focus();
+            return;
+          }
           showMessage("");
 
           if (mode === "login") {
@@ -1143,16 +1209,19 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
         }
 
         function openModal(mode = "login") {
+          lastFocus = document.activeElement;
           setMode(mode);
+          checkGoogle();
           modal.classList.add("active");
           if (!client) showMessage("Koneksi akun belum tersedia. Muat ulang halaman.");
-          emailInput.focus();
+          (mode === "recover" ? passwordInput : emailInput).focus();
         }
 
         function closeModal() {
           if (!modal.classList.contains("active")) return;
           modal.classList.remove("active");
           form.reset();
+          if (lastFocus?.isConnected) lastFocus.focus();
           showMessage("");
         }
 
@@ -1167,7 +1236,7 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
             logoutButton.hidden = false;
             userEmail.hidden = false;
             document.getElementById("accountOpen").hidden = false;
-            document.getElementById("accountInitial").textContent = (
+            document.getElementById("accountInitial").textContent = String(
               user.user_metadata?.display_name ||
               user.email ||
               "X"
@@ -1181,7 +1250,7 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
             logoutButton.hidden = true;
             userEmail.hidden = true;
             document.getElementById("accountOpen").hidden = true;
-            userEmail.textContent = "";
+            userEmail.textContent = userEmail.title = "";
           }
         }
 
@@ -1197,7 +1266,13 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
         });
 
         document.addEventListener("keydown", (event) => {
+          if (!modal.classList.contains("active")) return;
           if (event.key === "Escape") closeModal();
+          if (event.key === "Tab") {
+            const buttons = [...modal.querySelectorAll("button,input")].filter(el => el.offsetWidth && !el.disabled);
+            if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons.at(-1)?.focus(); }
+            else if (!event.shiftKey && document.activeElement === buttons.at(-1)) { event.preventDefault(); buttons[0]?.focus(); }
+          }
         });
 
         form.addEventListener("submit", async (event) => {
@@ -1206,17 +1281,31 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
           const email = emailInput.value.trim();
           const password = passwordInput.value;
 
-          if (!email || !password) {
+          if (!client || submitButton.disabled) return;
+          if ((authMode !== "recover" && !email) || (authMode !== "reset" && !password)) {
             showMessage("Isi email dan password terlebih dahulu.");
             return;
           }
 
-          submitButton.disabled = true;
+          submitButton.disabled = switchButton.disabled = forgot.disabled = google.disabled = true;
           submitButton.textContent = "Tunggu sebentar...";
           showMessage("Menghubungkan ke Supabase...");
 
           try {
             let result;
+            if (authMode === "reset") {
+              const {error} = await client.auth.resetPasswordForEmail(email, {redirectTo: location.origin + "/"});
+              if (error) throw error;
+              showMessage("Jika email terdaftar, periksa kotak masuk dan folder spam.");
+              return;
+            }
+            if (authMode === "recover") {
+              const {error} = await client.auth.updateUser({password});
+              if (error) throw error;
+              closeModal();
+              window.XenUI?.toast("Kata sandi diperbarui.");
+              return;
+            }
 
             if (authMode === "login") {
               result = await client.auth.signInWithPassword({ email, password });
@@ -1237,8 +1326,8 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
           } catch (error) {
             showMessage(error.message || "Terjadi kesalahan autentikasi.");
           } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = authMode === "login" ? "Masuk" : "Daftar";
+            submitButton.disabled = switchButton.disabled = forgot.disabled = google.disabled = false;
+            submitButton.textContent = labels[authMode];
           }
         });
 
@@ -1268,6 +1357,7 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
 
         const { data: authListener } = client.auth.onAuthStateChange((event, session) => {
           authEventReceived = true;
+          if (event === "PASSWORD_RECOVERY" && session) openModal("recover");
           updateAuthUI(session);
           window.dispatchEvent(
             new CustomEvent("xin-auth-session", {
@@ -1305,9 +1395,9 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
     </script>
 
     <!-- MAIN SCRIPTS -->
-    <script src="vendor/markdown-it.js"></script>
     <script src="workspace.js"></script>
     <script src="calculator.js"></script>
+    <script src="enhancements.js"></script>
     <script src="script.js"></script>
     <script src="dashboard.js"></script>
     <script src="admin.js"></script>

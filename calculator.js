@@ -24,7 +24,7 @@
   };
 
   function calculate(source) {
-    const tokens = source.match(/(?:\d+\.?\d*|\.\d+)|[()+*/-]/g);
+    const tokens = source.match(/(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|[()+*/-]/gi);
     if (!tokens || tokens.join("") !== source.replace(/\s+/g, "")) throw new Error("Invalid expression");
     let index = 0;
     const peek = () => tokens[index];
@@ -74,6 +74,7 @@
   }
 
   function append(value) {
+    if (expression.length > 256) return;
     if (justEvaluated && /[0-9.]/.test(value)) expression = "";
     justEvaluated = false;
     if (/[+*/-]/.test(value)) {
@@ -106,6 +107,7 @@
     if (action === "percent") {
       const match = expression.match(/(\d*\.?\d+)$/);
       if (!match) return;
+      if (!Number.isFinite(Number(match[1]))) return showError();
       const converted = format(Number(match[1]) / 100);
       expression = expression.slice(0, -match[1].length) + converted;
       justEvaluated = false;

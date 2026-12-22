@@ -32,12 +32,14 @@
   function switchTab(tab) {
     active = tab;
     Object.entries(editors).forEach(([key, editor]) => {
-      editor.hidden = key !== tab;
+      editor.parentElement.hidden = editor.hidden = key !== tab;
+      if (key === tab) repaint(editor);
     });
     document
       .querySelectorAll("[data-code-tab]")
       .forEach((button) => button.classList.toggle("active", button.dataset.codeTab === tab));
     $("xinCodeEditorLabel").textContent = tab.toUpperCase() + " EDITOR";
+    $("xinCodeEditorLabel").htmlFor = editors[tab].id;
     editors[tab].focus();
   }
   document
@@ -45,6 +47,8 @@
     .forEach((button) => button.addEventListener("click", () => switchTab(button.dataset.codeTab)));
 
   function runCode() {
+    clearTimeout(timer);
+    repaint(editors[active]);
     const code = currentCode();
     const id = ++lastRun;
     lastError = "";
@@ -75,6 +79,7 @@
 })();
 <\/script>
 `;
+    preview.referrerPolicy = "no-referrer";
     preview.srcdoc = XenUI.assemble(code, bridge);
   }
 
@@ -89,7 +94,7 @@
       consoleBox.textContent = (consoleBox.textContent + "\n" + event.data.detail).slice(-30000);
       consoleBox.scrollTop = consoleBox.scrollHeight;
     } else if (event.data.type === "error") {
-      lastError = event.data.detail || "Terjadi error JavaScript.";
+      lastError = typeof event.data.detail === "string" ? event.data.detail.slice(0,5000) : "Terjadi error JavaScript.";
       setConsole("✕ " + lastError, true);
       if (status) status.textContent = "ERROR";
       setMessage("Ada error. Klik Perbaiki untuk meminta bantuan Xen.");
@@ -303,20 +308,84 @@
     runCode();
   });
   $("xinCodeClearConsole").addEventListener("click", () => setConsole("Console dibersihkan."));
-  Object.values(editors).forEach((editor) =>
-    editor.addEventListener("keydown", (event) => {
-      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
-        event.preventDefault();
-        runCode();
+  let live = false, timer;
+  function repaint(editor) {
+    const paint = editor.parentElement.firstElementChild;
+    XenUI.highlight(paint,editor.value + "\n");
+    paint.scrollTop = editor.scrollTop;
+    paint.scrollLeft = editor.scrollLeft;
+  }
+  $("xinCodeAuto").onclick = (e) => {
+    live = !live;
+    e.currentTarget.setAttribute("aria-pressed",String(live));
+    e.currentTarget.textContent = live ? "Live · aktif" : "Live · nonaktif";
+    clearTimeout(timer);
+    if (live) runCode();
+  };
+  $("xinCodeCopy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(editors[active].value);
+      XenUI.toast(active.toUpperCase() + " disalin.");
+    } catch {
+      editors[active].select();
+      XenUI.toast("Blok terpilih. Gunakan Salin pada perangkat.");
+    }
+  };
+  $("xinCodeSize").onclick = (e) => {
+    const small = preview.classList.toggle("x5-phone");
+    e.currentTarget.setAttribute("aria-pressed",String(small));
+    e.currentTarget.textContent = small ? "Lebar penuh" : "Simulasi HP";
+  };
+  for (const editor of Object.values(editors)) {
+    const frame = document.createElement("div");
+    frame.className = "x5-editor";
+    frame.hidden = editor.hidden;
+    const layer = document.createElement("pre");
+    layer.setAttribute("aria-hidden","true");
+    editor.before(frame);
+    frame.append(layer,editor);
+    editor.wrap = "off";
+    editor.oninput = () => {
+      repaint(editor);
+      clearTimeout(timer);
+      if (live) timer = setTimeout(runCode, 620);
+    };
+    editor.onscroll = () => {
+      layer.scrollTop = editor.scrollTop;
+      layer.scrollLeft = editor.scrollLeft;
+    };
+    editor.addEventListener("keydown", (e) => {
+      if (e.isComposing) return;
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault(); runCode(); return;
       }
-      if (event.key === "Tab") {
-        event.preventDefault();
-        const start = editor.selectionStart;
-        const end = editor.selectionEnd;
-        editor.setRangeText("  ", start, end, "end");
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const {selectionStart:a, selectionEnd:b, value} = editor;
+      const pairs = {"(":")","[":"]","{":"}"};
+      const pair = pairs[value[a-1]] && pairs[value[a-1]] === value[b];
+      function insert(text, shift = text.length) {
+        e.preventDefault();
+        editor.setRangeText(text,a,b,"end");
+        editor.setSelectionRange(a+shift,a+shift);
+        editor.dispatchEvent(new Event("input",{bubbles:true}));
       }
-    }),
-  );
+      if (e.key === "Tab" && !e.shiftKey) insert("  ");
+      else if (e.key === "Enter") {
+        const indent = value.slice(0,a).split("\n").pop().match(/^\s*/)[0];
+        const next = "\n" + indent + (pairs[value[a-1]] ? "  " : "");
+        insert(next + (pair ? "\n" + indent : ""),next.length);
+      } else if (Object.hasOwn(pairs,e.key)) {
+        insert(e.key + value.slice(a,b) + pairs[e.key], b-a+1);
+      } else if (a === b && e.key === value[b] && ")]}".includes(e.key)) {
+        e.preventDefault();
+        editor.setSelectionRange(b+1,b+1);
+      } else if (a === b && e.key === "Backspace" && pair) {
+        e.preventDefault();
+        editor.setRangeText("",a-1,b+1,"end");
+        editor.dispatchEvent(new Event("input",{bubbles:true}));
+      }
+    });
+  }
   Object.keys(starter).forEach((key) => (editors[key].value = starter[key]));
   runCode();
 })();

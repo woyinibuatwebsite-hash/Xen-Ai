@@ -93,9 +93,27 @@ test('gigi manual dan penolakan mundur saat bergerak maju', () => {
   run(g, 50, { back: true })
   assert.equal(g.p.v, 0)
 })
-test('pembatas jalan menghentikan mobil, menimbulkan kerusakan tanpa keluar jalan', () => {
+test('Trotoar dua sisi dapat dilalui dan mobil dapat kembali ke jalan', () => {
+  for (const side of [-1, 1]) {
+    const g = setup()
+    const point = onRoad(links.C2C3, 94)
+    g.setPosition(move(point, side * 8))
+    g.p.yaw = point.yaw + side * Math.PI / 2
+    g.p.v = 12
+    run(g, 26, {gas: true})
+    const road = surface(g.p)
+    assert.ok(road.d > road.limit + 1 && g.p.v > 0)
+    assert.equal(g.current().damage, 0)
+    g.p.yaw += Math.PI
+    run(g, 32, {gas: true})
+    assert.ok(surface(g.p).d < road.limit)
+  }
+})
+test('Pembatas tol menghentikan mobil dan menimbulkan kerusakan', () => {
   const g = setup()
-  g.p.yaw = Math.PI / 2
+  const point = onRoad(links.JK, 255)
+  g.setPosition(point)
+  g.p.yaw = point.yaw + Math.PI / 2
   g.p.v = 26
   run(g, 50, { gas: true })
   const road = surface(g.p)

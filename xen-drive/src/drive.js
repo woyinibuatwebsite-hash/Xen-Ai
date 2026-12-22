@@ -547,8 +547,9 @@ export function game(s, toast = () => {}, save = () => {}) {
     let crash = 0
     // Sidewalks and forecourts are drivable. Curbs are a soft bump, not invisible walls.
     // Slow down on the pavement, but retain collision with actual traffic.
+    const curbX = next.x, curbZ = next.z
     const curb = surface(next)
-    const offroad = curb ? Math.max(0, curb.d - curb.limit + 0.94) : 0
+    const offroad = curb && curb.shoulder ? Math.max(0, curb.d - curb.limit + 0.94) : 0
     if (offroad > 0 && offroad < 3 && Math.abs(p.v) > 3) {
       p.v *= Math.max(0.88, 1 - dt * 0.6)
       p.lift += Math.min(0.035, offroad * 0.012)
@@ -575,11 +576,16 @@ export function game(s, toast = () => {}, save = () => {}) {
         g.hit = 0.65
       }
     }
-    const road = surface(next)
-    // Allow travel up to 26 m beyond the carriageway (sidewalks, parking lots,
-    // shop fronts and shoulders). Beyond that, stop at the world boundary.
-    if (!road || road.d > road.limit + 26) {
-      p.v = 0
+    const road = crash > 0 || next.x !== curbX || next.z !== curbZ ? surface(next) : curb
+    // A barrier stops the outward component. Keep steering & reverse usable on contact.
+    if (!road || road.d > road.limit + road.shoulder) {
+      const impact = Math.abs(p.v)
+      if (impact > 4 && g.hit <= 0) {
+        a.damage = clamp(a.damage + impact * 0.5, 0, 100)
+        g.hit = 0.65
+      }
+      p.yaw = next.yaw
+      p.v = -p.v * 0.12
       return
     }
     const pavement = Math.max(0, road.d - road.limit)

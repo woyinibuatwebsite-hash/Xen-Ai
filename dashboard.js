@@ -188,7 +188,7 @@
   function showProfile(user) {
     if (profileForm) profileForm.hidden = !user;
     const meta = user?.user_metadata || {};
-    const name = meta.display_name || user?.email?.split("@")[0] || "Xin User";
+    const name = String(meta.display_name || user?.email?.split("@")[0] || "Xin User").slice(0,50);
     if ($("xinProfileName")) $("xinProfileName").value = meta.display_name || "";
     if ($("xinProfileBio")) $("xinProfileBio").value = meta.bio || "";
     if ($("xinProfileAvatarUrl")) $("xinProfileAvatarUrl").value = meta.avatar_url || "";
@@ -198,10 +198,11 @@
       $("xinProfileDisplayBio").textContent = meta.bio || "Tambahkan bio singkat tentang dirimu.";
     if (avatar) {
       avatar.textContent = initials(name);
-      avatar.style.backgroundImage = meta.avatar_url
+      const valid = typeof meta.avatar_url === "string" && /^https:\/\//i.test(meta.avatar_url);
+      avatar.style.backgroundImage = valid
         ? "url('" + String(meta.avatar_url).replace(/['()\\\\]/g, "") + "')"
         : "";
-      avatar.classList.toggle("has-image", Boolean(meta.avatar_url));
+      avatar.classList.toggle("has-image", valid);
     }
   }
   profileForm?.addEventListener("submit", async (event) => {
@@ -210,7 +211,7 @@
       if (profileStatus) profileStatus.textContent = "Login terlebih dahulu untuk menyimpan profil.";
       return;
     }
-    const display_name = $("xinProfileName").value.trim().slice(0, 32);
+    const display_name = $("xinProfileName").value.trim().slice(0, 50);
     const bio = $("xinProfileBio").value.trim().slice(0, 160);
     const avatar_url = $("xinProfileAvatarUrl").value.trim().slice(0, 500);
     if (avatar_url && !/^https:\/\//i.test(avatar_url)) {
@@ -255,6 +256,7 @@
     });
     row.append(author, body, time);
     communityMessages.appendChild(row);
+    while (communityMessages.childElementCount > 150) communityMessages.firstElementChild.remove();
     communityMessages.scrollTop = communityMessages.scrollHeight;
   }
   function connectCommunity(user) {
@@ -272,7 +274,7 @@
     const channel = communityChannel;
     communityChannel.on("broadcast", { event: "chat-message" }, ({ payload }) => {
       if (channel !== communityChannel) return;
-      if (!payload || typeof payload.text !== "string") return;
+      if (!payload || typeof payload.text !== "string" || payload.text.length > 500 || typeof payload.name !== "string" || payload.name.length > 100) return;
       appendCommunityMessage(payload, payload.userId === user?.id);
       if (payload.userId !== user?.id)
         addNotice("Pesan komunitas baru", (payload.name || "Pengguna") + ": " + payload.text.slice(0, 90));
@@ -291,6 +293,10 @@
   }
   window.addEventListener("xin-route", (e) => {
     if (e.detail === "xin-community" && !communityChannel) connectCommunity(currentUser);
+    if (e.detail !== "xin-community" && !currentUser && communityChannel) {
+      client.removeChannel(communityChannel);
+      communityChannel = null;
+    }
   });
   communityForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -347,6 +353,7 @@
           "TOKEN_REFRESHED",
           "USER_UPDATED",
           "SESSION_UPDATED",
+          "PASSWORD_RECOVERY",
         ].includes(name)
       )
         return;

@@ -13,6 +13,7 @@
   if (!panel || !openButton) return;
 
   const presets = {
+    light: { accent: "#5741c9", blue: "#6355da" },
     sky: { accent: "#a69cff", blue: "#735bfc" },
     midnight: { accent: "#55eaff", blue: "#5378ff" },
     crimson: { accent: "#ff4b64", blue: "#b51f42" },

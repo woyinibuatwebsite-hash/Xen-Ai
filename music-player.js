@@ -40,6 +40,7 @@
       ? !!(ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === 1)
       : !audio.paused;
     $("musicPanelOpen").classList.toggle("playing", active);
+    $("musicPanelOpen").setAttribute("aria-label", "Musik · " + tracks[current].title + (active ? " diputar" : " dijeda"));
     if (topPlay) {
       topPlay.textContent = active ? "Ⅱ PAUSE" : "▶ PLAY";
       topPlay.classList.toggle("is-playing", active);
@@ -72,6 +73,7 @@
       playerVars: { playsinline: 1, rel: 0 },
       events: {
         onError: () => {
+          if (!isYoutube()) return;
           $("musicStatus").textContent = "Lagu tidak bisa diputar di sini. Pilih lagu lain.";
         },
         onReady: () => {
@@ -116,7 +118,10 @@
       if (ytWrap) ytWrap.hidden = true;
       audio.preload = "none";
       audio.src = track.src;
-      if (autoplay) audio.play().catch(() => sync());
+      if (autoplay) audio.play().catch(() => {
+        if (track === tracks[current]) $("musicStatus").textContent = "Musik belum bisa diputar. Coba tekan putar lagi.";
+        sync();
+      });
     } else {
       audio.pause();
       if (ytWrap) ytWrap.hidden = false;
@@ -180,9 +185,18 @@
     volume.addEventListener("input", () => {
       const v = Number(volume.value) / 100;
       audio.volume = v;
+      try {localStorage.setItem("xen:volume",volume.value);} catch {}
       if (ytPlayer && ytReady) ytPlayer.setVolume(Math.round(v * 100));
     });
-  audio.volume = 0.5;
+  try {
+    const saved = localStorage.getItem("xen:volume");
+    if (saved !== null && Number.isFinite(Number(saved))) volume.value = saved;
+  } catch {}
+  audio.volume = Number(volume.value) / 100;
+  audio.addEventListener("error", () => {
+    if (!isYoutube()) $("musicStatus").textContent = "Audio tidak tersedia. Coba lagu lain.";
+    sync();
+  });
   audio.addEventListener("loadedmetadata", () => {
     if ($("xinMusicDuration") && !isYoutube()) $("xinMusicDuration").textContent = time(audio.duration);
   });
@@ -197,7 +211,7 @@
   audio.addEventListener("pause", sync);
   audio.addEventListener("ended", () => change(1));
   setInterval(() => {
-    if (!isYoutube() || !ytReady || seeking || $("musicPanel").hidden) return;
+    if (document.hidden || !isYoutube() || !ytReady || seeking || $("musicPanel").hidden) return;
     const at = ytPlayer.getCurrentTime(),
       duration = ytPlayer.getDuration();
     if (duration) seek.value = (1000 * at) / duration;

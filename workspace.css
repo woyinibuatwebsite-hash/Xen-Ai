@@ -775,7 +775,7 @@ body.is-scrolled .x-top {
   width: 82px;
   height: 82px;
   margin: -9px 0 5px -13px;
-  background: url(assets/studios.webp) 0 0/200% 200% no-repeat;
+  background: url(assets/studios-540.webp) 0 0/200% 200% no-repeat;
   mix-blend-mode: screen;
   filter: contrast(1.08);
   transition: 0.25s ease;
@@ -2810,4 +2810,12 @@ textarea::placeholder {
   .play-shortcuts .city-shortcut {padding:8px 12px 8px 8px;margin-top:8px}
   .play-shortcuts .city-shortcut b {font-size:12px;gap:6px}
   .play-shortcuts img {width:70px;height:41px}
+}
+
+@media(max-width:660px) and (max-resolution:2dppx) {
+  .landing-art {
+    background-image:
+      linear-gradient(180deg, #05072129, transparent 39%, #090b130a 62%, var(--bg)),
+      url(assets/sky-840.webp);
+  }
 }

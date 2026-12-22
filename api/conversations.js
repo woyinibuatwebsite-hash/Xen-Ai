@@ -1,4 +1,6 @@
+import { guard, request } from "../lib/server.mjs";
 export default async function handler(req, res) {
+  if (!guard(req, res, "conversations")) return;
   const SUPABASE_URL = process.env.SUPABASE_URL;
   const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
   const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -18,7 +20,7 @@ export default async function handler(req, res) {
 
   try {
     // Verifikasi sesi pengguna
-    const authResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    const authResponse = await request(`${SUPABASE_URL}/auth/v1/user`, {
       headers: {
         apikey: SUPABASE_ANON_KEY,
         Authorization: `Bearer ${accessToken}`,
@@ -45,6 +47,9 @@ export default async function handler(req, res) {
     };
 
     const id = req.query?.id;
+    const validId = (v) => typeof v === "string" && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(v);
+    if ((id != null && !validId(id)) || (req.body?.id != null && !validId(req.body.id)))
+      return res.status(400).json({ error: "ID percakapan tidak valid." });
 
     // GET: mengambil daftar atau satu percakapan
     if (req.method === "GET") {
@@ -64,13 +69,12 @@ export default async function handler(req, res) {
         url.searchParams.set("limit", "1");
       }
 
-      const response = await fetch(url, { headers });
+      const response = await request(url, { headers });
       const data = await response.json();
 
       if (!response.ok) {
         return res.status(500).json({
           error: "Gagal mengambil percakapan",
-          detail: data,
         });
       }
 
@@ -81,25 +85,38 @@ export default async function handler(req, res) {
     if (req.method === "POST") {
       const body = req.body || {};
 
-      if (!Array.isArray(body.messages)) {
+      if (!Array.isArray(body.messages) || body.messages.some((m) =>
+        !m || !["user", "assistant"].includes(m.role) || typeof m.content !== "string"
+      )) {
         return res.status(400).json({
           error: "Format messages tidak valid",
         });
       }
 
+      const messages = body.messages.map((m) => ({
+        role: m.role, content: m.content,
+        ...(m.files ? {files: true} : {}),
+        ...(m.role === "assistant" && typeof m.source?.model === "string" ?
+          {source: {model: m.source.model.slice(0, 100), provider: String(m.source.provider || "").slice(0, 30)}} : {}),
+      }));
       if (body.id) {
         const url = new URL(tableURL);
         url.searchParams.set("id", `eq.${body.id}`);
         url.searchParams.set("user_id", `eq.${userId}`);
 
-        const response = await fetch(url, {
+        if (body.version) {
+          if (typeof body.version !== "string" || !Number.isFinite(Date.parse(body.version)))
+            return res.status(400).json({ error: "Versi percakapan tidak valid." });
+          url.searchParams.set("updated_at", "eq." + body.version);
+        }
+        const response = await request(url, {
           method: "PATCH",
           headers: {
             ...headers,
             Prefer: "return=representation",
           },
           body: JSON.stringify({
-            messages: body.messages,
+            messages,
             updated_at: new Date().toISOString(),
           }),
         });
@@ -109,15 +126,16 @@ export default async function handler(req, res) {
         if (!response.ok) {
           return res.status(500).json({
             error: "Gagal memperbarui percakapan",
-            detail: data,
           });
         }
 
+        if (!data[0] && body.version)
+          return res.status(409).json({ error: "Obrolan berubah di tab lain. Simpan salinan agar perubahan tetap aman." });
         if (!data[0]) return res.status(404).json({ error: "Obrolan sudah dihapus." });
         return res.status(200).json(data[0]);
       }
 
-      const response = await fetch(tableURL, {
+      const response = await request(tableURL, {
         method: "POST",
         headers: {
           ...headers,
@@ -125,8 +143,8 @@ export default async function handler(req, res) {
         },
         body: JSON.stringify({
           user_id: userId,
-          title: body.title || "Chat Baru",
-          messages: body.messages,
+          title: String(body.title || "").trim().slice(0, 110) || "Chat Baru",
+          messages,
         }),
       });
 
@@ -135,7 +153,6 @@ export default async function handler(req, res) {
       if (!response.ok) {
         return res.status(500).json({
           error: "Gagal membuat percakapan",
-          detail: data,
         });
       }
 
@@ -152,9 +169,9 @@ export default async function handler(req, res) {
 
       const title = String(req.body?.title || "").trim();
 
-      if (!title) {
+      if (!title || title.length > 110) {
         return res.status(400).json({
-          error: "Judul tidak boleh kosong",
+          error: "Judul harus 1–110 karakter",
         });
       }
 
@@ -162,7 +179,7 @@ export default async function handler(req, res) {
       url.searchParams.set("id", `eq.${id}`);
       url.searchParams.set("user_id", `eq.${userId}`);
 
-      const response = await fetch(url, {
+      const response = await request(url, {
         method: "PATCH",
         headers: {
           ...headers,
@@ -179,11 +196,11 @@ export default async function handler(req, res) {
       if (!response.ok) {
         return res.status(500).json({
           error: "Gagal mengganti judul",
-          detail: data,
         });
       }
 
-      return res.status(200).json(data[0] || null);
+      if (!data[0]) return res.status(404).json({error: "Obrolan tidak ditemukan."});
+      return res.status(200).json(data[0]);
     }
 
     // DELETE: menghapus percakapan
@@ -198,20 +215,19 @@ export default async function handler(req, res) {
       url.searchParams.set("id", `eq.${id}`);
       url.searchParams.set("user_id", `eq.${userId}`);
 
-      const response = await fetch(url, {
+      const response = await request(url, {
         method: "DELETE",
-        headers,
+        headers: { ...headers, Prefer: "return=representation" },
       });
 
       if (!response.ok) {
-        const detail = await response.text();
 
         return res.status(500).json({
           error: "Gagal menghapus percakapan",
-          detail,
         });
       }
 
+      if (!(await response.json()).length) return res.status(404).json({error: "Obrolan tidak ditemukan."});
       return res.status(200).json({
         success: true,
         message: "Percakapan berhasil dihapus",
@@ -224,7 +240,6 @@ export default async function handler(req, res) {
   } catch (error) {
     return res.status(500).json({
       error: "Terjadi kesalahan server",
-      detail: error.message,
     });
   }
 }

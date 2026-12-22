@@ -50,7 +50,7 @@ try {
 }
 document.body.classList.toggle('touch', state.touch)
 const backToXen = $('#backToXen')
-backToXen.hidden = !/^https?:$/.test(location.protocol) || !location.pathname.includes('/xen-city/')
+backToXen.hidden = !/^https?:$/.test(location.protocol) || !/\/xen-city(?:\/|$)/.test(location.pathname)
 let sim,
   renderer,
   lite,

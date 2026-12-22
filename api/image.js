@@ -1,3 +1,4 @@
+import { guard, request } from "../lib/server.mjs";
 const ALLOWED_MIME_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
 const IMAGE_SIZES = {
@@ -13,6 +14,7 @@ function jsonError(res, status, message) {
 }
 
 export default async function handler(req, res) {
+  if (!guard(req, res, "image")) return;
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return jsonError(res, 405, "Method not allowed");
@@ -29,7 +31,7 @@ export default async function handler(req, res) {
     const accessToken = req.headers.authorization?.replace(/^Bearer\s+/i, "") || "";
     if (!accessToken) return jsonError(res, 401, "Login diperlukan.");
 
-    const authResponse = await fetch(supabaseUrl.replace(/\/$/, "") + "/auth/v1/user", {
+    const authResponse = await request(supabaseUrl.replace(/\/$/, "") + "/auth/v1/user", {
       headers: { apikey: anonKey, Authorization: "Bearer " + accessToken }
     });
     if (!authResponse.ok) return jsonError(res, 401, "Sesi login tidak valid. Silakan login kembali.");
@@ -63,6 +65,11 @@ export default async function handler(req, res) {
       // Kontext is used for image-to-image editing; ordinary prompts use the faster Flux model.
       const editModel = process.env.POLLINATIONS_EDIT_MODEL || "black-forest-labs/flux.1-kontext-pro";
       const buffer = Buffer.from(match[2], "base64");
+      const mime = buffer.subarray(0, 8).toString("hex") === "89504e470d0a1a0a" ? "image/png"
+        : buffer.subarray(0, 3).toString("hex") === "ffd8ff" ? "image/jpeg"
+        : buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP" ? "image/webp" : "";
+      if (mime !== match[1] || buffer.length > 3 * 1024 * 1024 || buffer.length < 24)
+        return jsonError(res, 400, "Isi gambar rusak atau format tidak cocok.");
       const form = new FormData();
       form.append("model", editModel);
       form.append("prompt", "Edit or transform the supplied reference image. Keep relevant subject identity and composition unless asked otherwise. Visual style: " +
@@ -92,12 +99,11 @@ export default async function handler(req, res) {
       };
     }
 
-    const providerResponse = await fetch(endpoint, requestOptions);
+    const providerResponse = await request(endpoint, requestOptions);
     const payload = await providerResponse.json().catch(() => ({}));
 
     if (!providerResponse.ok) {
-      const providerMessage = payload.error?.message || payload.error || "Pollinations image request failed.";
-      console.error("POLLINATIONS IMAGE ERROR:", providerResponse.status, providerMessage);
+      console.warn("Upstream request failed", "image");
       if (providerResponse.status === 401) {
         return jsonError(res, 502, "API key Pollinations tidak valid. Periksa POLLINATIONS_API_KEY di Vercel.");
       }
@@ -121,7 +127,10 @@ export default async function handler(req, res) {
 
     const imageUrl = payload.data?.[0]?.url;
     if (imageUrl && /^https:\/\//i.test(imageUrl)) {
-      const imageResponse = await fetch(imageUrl);
+      const source = new URL(imageUrl);
+      if (!/(^|\.)pollinations\.ai$/i.test(source.hostname) || source.port || source.username || source.password)
+        return jsonError(res, 502, "Sumber gambar belum didukung.");
+      const imageResponse = await request(source, { redirect: "error" });
       if (!imageResponse.ok) return jsonError(res, 502, "Gambar berhasil dibuat tetapi gagal diambil dari penyimpanan.");
       const contentType = imageResponse.headers.get("content-type") || "image/png";
       const imageBuffer = Buffer.from(await imageResponse.arrayBuffer());
@@ -133,7 +142,7 @@ export default async function handler(req, res) {
 
     return jsonError(res, 502, "Pollinations tidak mengembalikan data gambar. Coba prompt lain.");
   } catch (error) {
-    console.error("IMAGE API ERROR:", error);
+    console.warn("Upstream request failed", "image");
     return jsonError(res, 500, "Terjadi kesalahan pada server Image Studio.");
   }
 }

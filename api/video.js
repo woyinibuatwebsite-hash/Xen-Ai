@@ -1,3 +1,4 @@
+import { guard, request } from "../lib/server.mjs";
 const ALLOWED_MODELS = new Set([
   "bytedance/seedance-2.0",
   "bytedance/seedance-2.0-fast",
@@ -15,6 +16,7 @@ function jsonError(res, status, message) {
 export const config = { maxDuration: 300 };
 
 export default async function handler(req, res) {
+  if (!guard(req, res, "video")) return;
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return jsonError(res, 405, "Method not allowed");
@@ -30,7 +32,7 @@ export default async function handler(req, res) {
     const accessToken = req.headers.authorization?.replace(/^Bearer\s+/i, "") || "";
     if (!accessToken) return jsonError(res, 401, "Login diperlukan.");
 
-    const authResponse = await fetch(supabaseUrl.replace(/\/$/, "") + "/auth/v1/user", {
+    const authResponse = await request(supabaseUrl.replace(/\/$/, "") + "/auth/v1/user", {
       headers: { apikey: anonKey, Authorization: "Bearer " + accessToken }
     });
     if (!authResponse.ok) return jsonError(res, 401, "Sesi login tidak valid. Silakan login kembali.");
@@ -55,14 +57,13 @@ export default async function handler(req, res) {
     });
     if (imageUrl) params.append("image[0]", imageUrl);
     const endpoint = "https://gen.pollinations.ai/video/" + encodeURIComponent(prompt) + "?" + params.toString();
-    const providerResponse = await fetch(endpoint, {
+    const providerResponse = await request(endpoint, {
       method: "GET",
       headers: { Authorization: "Bearer " + apiKey }
     });
 
     if (!providerResponse.ok) {
-      const errorText = await providerResponse.text().catch(() => "");
-      console.error("POLLINATIONS VIDEO ERROR:", providerResponse.status, errorText.slice(0, 1200));
+      console.warn("Upstream request failed", "video");
       if (providerResponse.status === 401) return jsonError(res, 502, "API key Pollinations tidak valid.");
       if (providerResponse.status === 402) return jsonError(res, 402, "Saldo atau kredit Pollinations tidak mencukupi.");
       if (providerResponse.status === 429) return jsonError(res, 429, "Terlalu banyak permintaan. Coba lagi sebentar.");
@@ -71,8 +72,7 @@ export default async function handler(req, res) {
 
     const contentType = providerResponse.headers.get("content-type") || "";
     if (!contentType.includes("video/") && !contentType.includes("application/octet-stream")) {
-      const textBody = await providerResponse.text().catch(() => "");
-      console.error("Unexpected video response:", contentType, textBody.slice(0, 500));
+      console.warn("Upstream request failed", "video");
       return jsonError(res, 502, "Provider tidak mengembalikan file video MP4.");
     }
 
@@ -86,7 +86,7 @@ export default async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store");
     return res.status(200).send(videoBuffer);
   } catch (error) {
-    console.error("VIDEO API ERROR:", error);
+    console.warn("Upstream request failed", "video");
     return jsonError(res, 500, "Terjadi kesalahan pada server Video Studio.");
   }
 }

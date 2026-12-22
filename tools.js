@@ -37,7 +37,17 @@ const extraTools=[["Remove punctuation","Utility tool · TEXT","✦","extra0","p
 tools.push(...extraTools);
 const secureTools=[["Lua Decrypt → TXT","Extract readable Lua text and strings from .lua / .luac files","📄","secure-lua-txt"],["AES Encrypt","Password-based AES-GCM encryption","🔐","secure-aes-encrypt"],["AES Decrypt","Decrypt XIN AES-GCM text","🔓","secure-aes-decrypt"],["XOR Encrypt","Simple reversible text obfuscation","⌁","secure-xor-encrypt"],["XOR Decrypt","Reverse XOR-obfuscated text","⌁","secure-xor-decrypt"],["JS Decompiler","Make minified JavaScript easier to read","JS","secure-js-decompiler"]];
 tools.push(...secureTools);
+tools.push(["CSV → JSON","Ubah data CSV menjadi JSON","↦","csvjson"],["Estimasi waktu baca","Hitung waktu baca teks Indonesia","◷","readtime"]);
 grid.innerHTML=tools.map((t,i)=>'<button class="xin-tool-tile" type="button" data-tool="'+t[3]+'"><span class="tile-icon">'+t[2]+'</span><strong>'+String(i+1).padStart(2,"0")+' / '+t[0].toUpperCase()+'</strong><small>'+t[1]+'</small></button>').join("");
+const categories = {TEXT:"Teks",WORDS:"Teks",LINES:"Teks",CODE:"Kode",WEB:"Web",MATH:"Hitung",COLOR:"Warna",DATE:"Waktu"};
+[...grid.children].forEach((tile,i) => {
+  const [, desc,,key] = tools[i];
+  tile.dataset.category = categories[desc.split(" · ")[1]] ||
+    (["json","csvjson","js","css","html","markdown"].includes(key) ? "Kode" :
+    ["qr","url","base64","uuid"].includes(key) ? "Web" : key === "color" ? "Warna" :
+    key === "timestamp" ? "Waktu" : key === "units" ? "Hitung" :
+    key.startsWith("secure-") || key === "password" ? "Utilitas" : "Teks");
+});
 const extraActions={
 punct:s=>s.replace(/[\p{P}]/gu,""),symbols:s=>s.replace(/[^\p{L}\p{N}\s]/gu,""),digits:s=>s.replace(/\d/g,""),letters:s=>s.replace(/[^\p{L}\s]/gu,""),numbers:s=>s.replace(/[^\d.\-]/g,""),reverse:s=>Array.from(s).reverse().join(""),upper:s=>s.toUpperCase(),lower:s=>s.toLowerCase(),title:s=>s.toLowerCase().replace(/\b\p{L}/gu,c=>c.toUpperCase()),alt:s=>Array.from(s).map((c,i)=>i%2?c.toLowerCase():c.toUpperCase()).join(""),
 lineno:s=>s.split(/\r?\n/).map((x,i)=>(i+1)+". "+x).join("\n"),nolineno:s=>s.replace(/^\s*\d+[.)-]\s?/gm,""),sortaz:s=>s.split(/\r?\n/).sort((a,b)=>a.localeCompare(b)).join("\n"),sortza:s=>s.split(/\r?\n/).sort((a,b)=>b.localeCompare(a)).join("\n"),blank:s=>s.split(/\r?\n/).filter(x=>x.trim()).join("\n"),trimlines:s=>s.split(/\r?\n/).map(x=>x.trim()).join("\n"),unique:s=>[...new Set(s.split(/\r?\n/))].join("\n"),joincomma:s=>s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).join(", "),splitcomma:s=>s.split(",").map(x=>x.trim()).join("\n"),reverselines:s=>s.split(/\r?\n/).reverse().join("\n"),
@@ -62,7 +72,56 @@ const button=(label,fn)=>{const b=document.createElement("button");b.type="butto
 const val=id=>$(id)?.value||"";
 const output=v=>{result.textContent=String(v)};
 const copy=v=>{if(!navigator.clipboard?.writeText){output("Clipboard unavailable.");return}navigator.clipboard.writeText(String(v)).then(()=>output("Copied to clipboard.")).catch(()=>output("Clipboard unavailable."))};
-const source=input("xinInput","Enter text here...");
+const source=input("xinInput","Masukkan teks…");
+source.maxLength=300000;
+source.setAttribute("aria-label",tool[0]);
+function csvToJson(value) {
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  for (let i=0; i<value.length; i++) {
+    const char = value[i];
+    if (char === '"') {
+      if (quoted && value[i+1] === '"') { cell += '"'; i++; }
+      else quoted = !quoted;
+    } else if (!quoted && char === ",") {
+      row.push(cell); cell = "";
+    } else if (!quoted && (char === "\r" || char === "\n")) {
+      if (row.length || cell) rows.push([...row,cell]);
+      cell = ""; row = [];
+      if (char === "\r" && value[i+1] === "\n") i++;
+    } else cell += char;
+  }
+  if (quoted) throw Error("Tanda kutip CSV belum ditutup.");
+  if (cell || row.length) rows.push([...row,cell]);
+  const names = rows.shift()?.map(s=>s.trim());
+  if (!names || !rows.length || names.some(s=>!s) || new Set(names).size !== names.length)
+    throw Error("Gunakan judul kolom yang unik dan sedikitnya satu baris data.");
+  return JSON.stringify(rows.map((cols,i) => {
+    if (cols.length !== names.length) throw Error("Periksa jumlah kolom di baris " + (i+2));
+    return Object.fromEntries(names.map((key,idx)=>[key,cols[idx]]));
+  }),null,2);
+}
+function exportText(ext="txt") {
+  const get = () => {
+    if (result.textContent === "Ready." || (!result.textContent && !result.children.length)) {
+      XenUI.toast("Jalankan alat terlebih dahulu."); return;
+    }
+    if (key === "html") return XenUI.assemble({html:val("xinInput"), css:val("xinCssInput"), js:val("xinJsInput")});
+    return result.textContent;
+  };
+  button("SALIN", async () => {
+    const content = get(); if (content == null) return;
+    try { await navigator.clipboard.writeText(content); XenUI.toast("Hasil disalin."); }
+    catch { XenUI.toast("Clipboard tidak tersedia. Pilih teks lalu salin."); }
+  });
+  button("UNDUH", () => {
+    const content = get();
+    if (content != null) XenUI.download("xen-" + key + "." + ext,content,
+      (ext === "html" ? "text/html" : ext === "json" ? "application/json" : "text/plain") + ";charset=utf-8");
+  });
+}
+
+
 
 
 if(key==="secure-lua-txt"){
@@ -177,9 +236,33 @@ if(key.startsWith("secure-")){
   return;
 }
 
-if(key.startsWith("extra")){const row=extraTools.find(t=>t[3]===key);button("RUN TOOL",()=>{try{output(extraActions[row[4]](val("xinInput")))}catch(e){output("Error: "+e.message)}});return;}
+if (key.startsWith("extra")) {
+  const row=extraTools.find(t=>t[3]===key);
+  button("RUN TOOL",()=>{
+    try {
+      const text = val("xinInput");
+      const out = extraActions[row[4]](text);
+      if (typeof out==="number" && !Number.isFinite(out)) throw Error("Periksa angka masukan.");
+      output(out);
+    } catch(e) { output("Periksa masukan. " + e.message); }
+  });
+  exportText();
+  return;
+}
 switch(key){
-case "qr": button("GENERATE QR",()=>{if(!val("xinInput").trim())return output("Enter text first.");const img=document.createElement("img");img.alt="QR code";img.width=190;img.style.cssText="display:block;margin:10px auto;background:white;padding:8px";img.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(val("xinInput"));result.replaceChildren(img)});break;
+case "csvjson":
+  source.placeholder = 'nama,kota\nXin,Bali';
+  button("KONVERSI", () => {try {output(csvToJson(source.value));} catch(e){output(e.message);}});
+  break;
+case "readtime":
+  button("HITUNG", () => {
+    const text = source.value.trim();
+    if (!text) return output("Masukkan teks terlebih dahulu.");
+    const words = text.split(/\s+/u).length, seconds = Math.ceil(words*60/200);
+    output(words + " kata · " + Math.floor(seconds/60) + " menit " + seconds%60 + " detik (200 kata/menit)");
+  });
+  break;
+case "qr": button("GENERATE QR",()=>{if(!val("xinInput").trim())return output("Enter text first.");const img=document.createElement("img");img.alt="QR code";img.referrerPolicy="no-referrer";img.onerror=()=>output("QR belum bisa dibuat. Periksa koneksi.");img.width=190;img.style.cssText="display:block;margin:10px auto;background:white;padding:8px";img.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(val("xinInput"));result.replaceChildren(img)});break;
 case "case": ["UPPERCASE","lowercase","Title Case"].forEach((x,i)=>button(x,()=>output([val("xinInput").toUpperCase(),val("xinInput").toLowerCase(),val("xinInput").toLowerCase().replace(/\b\p{L}/gu,c=>c.toUpperCase())][i])));break;
 case "json": button("FORMAT",()=>{try{output(JSON.stringify(JSON.parse(val("xinInput")),null,2))}catch(e){output("Invalid JSON: "+e.message)}});button("MINIFY",()=>{try{output(JSON.stringify(JSON.parse(val("xinInput"))))}catch(e){output("Invalid JSON: "+e.message)}});break;
 case "base64": button("ENCODE",()=>{try{output(btoa(Array.from(new TextEncoder().encode(val("xinInput")),b=>String.fromCharCode(b)).join("")))}catch(e){output(e.message)}});button("DECODE",()=>{try{const bin=atob(val("xinInput").replace(/\s/g,""));output(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))))}catch(e){output("Invalid Base64")}});break;
@@ -204,7 +287,8 @@ frame.style.cssText="width:100%;height:380px;background:white;border:1px solid r
 const html=val("xinInput");
 const css=val("xinCssInput").replaceAll("</style","<\\/style");
 const js=val("xinJsInput").replaceAll("</script","<\\/script");
-frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style></head><body>'+html+'<script>'+js+'<\\/script></body></html>';
+frame.referrerPolicy="no-referrer";
+frame.srcdoc = XenUI.assemble({html,css,js});
 result.replaceChildren(frame);
 };
 button("RUN PREVIEW",preview);
@@ -222,7 +306,7 @@ case "duplicates": button("REMOVE DUPLICATES",()=>output([...new Set(val("xinInp
 case "slug": button("GENERATE SLUG",()=>output(val("xinInput").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")));break;
 case "sort": button("SORT A–Z",()=>output(val("xinInput").split(/\r?\n/).sort((a,b)=>a.localeCompare(b)).join("\n")));button("SORT Z–A",()=>output(val("xinInput").split(/\r?\n/).sort((a,b)=>b.localeCompare(a)).join("\n")));break;
 }
-if(!["color","units","password"].includes(key))button("COPY RESULT",()=>copy(result.textContent));
+if(!["color","password","qr"].includes(key)) exportText(["json","csvjson"].includes(key)?"json":key==="html"?"html":"txt");
 }
 document.addEventListener("click",e=>{const tile=e.target.closest("#xinToolsGrid [data-tool]");if(tile){e.preventDefault();renderTool(tile.dataset.tool)}},true);
 })();

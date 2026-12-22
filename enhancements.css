@@ -1,0 +1,115 @@
+/* Xen 5 · shared controls and accessible focus */
+#x5Find, .x5-dialog, .x5-insights, #toolFilter, .x5-auth {font-family:"DM Sans",sans-serif}
+#x5Find {
+  display:flex;align-items:center;gap:10px;padding:8px 11px 8px 14px;
+  border-radius:22px;background:color-mix(in srgb,var(--field) 60%,transparent);
+  border:1px solid #aaa5e53b;color:var(--secondary);font-size:13px;
+}
+#x5Find:hover, #x5Find:focus-visible {background:var(--panel);border-color:var(--accent)}
+#x5Find kbd {margin-left:20px;border:1px solid #77769c66;border-radius:5px;line-height:17px;min-width:18px;color:inherit}
+#x5Find .ico {width:16px;height:16px}
+#navMenu #x5FindSmall {display:none}
+@media(max-width:1100px){
+  #navMenu #x5FindSmall {display:flex}
+  #x5Find {display:none}
+}
+.x5-dialog {
+  color:var(--text);background:var(--panel);margin:auto;max-height:78dvh;overflow:auto;
+  width:min(510px,92vw);border:1px solid var(--line);border-radius:20px;padding:22px;
+  overflow-wrap:anywhere;box-shadow:0 24px 96px #06051d66;
+}
+.x5-dialog::backdrop {background:#040519aa;backdrop-filter:blur(8px)}
+.x5-dialog p,.x5-dialog pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:47dvh;overflow:auto;margin:15px 0;font-size:14px;line-height:1.65}
+.x5-dialog :is(video,img,audio){width:100%;max-height:46dvh;object-fit:contain;display:block;border-radius:12px;margin-bottom:14px}
+.x5-dialog input, #categoryTool {padding:11px;background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:12px;font-size:14px;min-width:0}
+.x5-dialog input {width:100%}
+.x5-dialog .xin-admin-action {margin-right:8px}
+.x5-dialog .text-action,#editBranch button,#requestInfo button,.x5-auth button {color:var(--accent);padding:8px;font-weight:600;font-size:13px}
+.x5-palette {padding:8px;overflow:hidden;margin-top:13dvh}
+.x5-palette form,.x5-palette div button {display:flex;align-items:center;gap:12px;width:100%;padding:10px 15px}
+.x5-palette form {border-bottom:1px solid var(--line);margin-bottom:6px;padding:6px 12px}
+.x5-palette form input {padding:10px 0;outline:0;border:none;background:transparent;font-size:16px}
+.x5-palette div {max-height:52dvh;overflow:auto;padding:4px 3px}
+.x5-palette div button {border-radius:12px;color:var(--secondary);font-size:15px;min-height:46px}
+.x5-palette div button:is(:hover,:focus-visible,:first-of-type) {background:var(--hint);color:var(--text)}
+.x5-palette div button .ico:first-child {color:var(--accent)}
+.x5-palette div button .ico:last-child {margin-left:auto;height:16px;opacity:.65}
+.x5-auth {display:flex;justify-content:space-between;gap:2px;flex-wrap:wrap;margin:6px 0}
+.auth-box {overflow-y:auto;max-height:92dvh}
+.x5-preview-file {color:inherit;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;min-width:0}
+.x5-preview-file:hover {text-decoration:underline}
+.x5-memory {display:flex;align-items:center;gap:11px;cursor:pointer;color:var(--secondary);padding:12px;font-size:13px}
+.x5-memory input {accent-color:var(--accent);width:17px;height:17px}
+#editBranch {font-size:13px;color:var(--secondary);margin-bottom:6px}
+#requestInfo {max-height:110px;overflow:auto;overflow-wrap:anywhere}
+#requestInfo .text-action {display:inline-flex;align-items:center;gap:5px;vertical-align:middle}
+.x5-skeleton {height:164px;margin:10px;border-radius:14px;background:linear-gradient(100deg,var(--field) 30%,var(--hint),var(--field) 70%) 100% 0/300% 100%;mask:repeating-linear-gradient(#000 0 44px,transparent 44px 56px);animation:load-shine 1.6s linear infinite}
+@keyframes load-shine {to{background-position:-50% 0}}
+.x5-insights {border:1px solid var(--line);background:var(--panel);border-radius:18px;display:grid;gap:9px;font-size:14px;padding:18px;margin:16px 0;color:var(--text);overflow-wrap:anywhere}
+.x5-insights small,.x5-insights p {font-size:12px;color:var(--secondary);line-height:1.65}
+.x5-insights>div {display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;margin-block:10px}
+.x5-insights>div span {display:grid;gap:3px;text-align:center;justify-items:center;font-variant-numeric:tabular-nums}
+.x5-insights>div i {width:min(64px,80%);background:linear-gradient(var(--accent),var(--blue));border-radius:6px}
+.x5-insights summary {cursor:pointer;color:var(--accent)}
+#toolFilter {display:flex;align-items:center;gap:10px;margin:12px 0 16px}
+#toolFilter #toolSearch {flex:1;min-width:0;margin:0}
+#categoryTool {max-width:38%;min-height:43px}
+#findTool {width:100%;min-width:0}
+.x5-editor {position:relative;isolation:isolate;min-width:0;background:#0a0c14}
+.x5-editor pre,.x5-editor .xin-code-editor {
+  margin:0;box-sizing:border-box;white-space:pre;tab-size:2;
+  font:14px/1.6 Consolas,Monaco,monospace;letter-spacing:normal;font-variant-ligatures:none;
+  text-align:left;border:0;border-radius:0;padding:14px;overflow:auto;word-break:normal;overflow-wrap:normal;
+}
+.x5-editor pre {position:absolute;inset:0;pointer-events:none;color:#dce1ff;scrollbar-width:none}
+.x5-editor pre::-webkit-scrollbar {display:none}
+.x5-editor .xin-code-editor {position:relative;display:block;background:transparent;color:transparent;caret-color:#fefefe;-webkit-text-fill-color:transparent}
+.x5-editor textarea::selection {background:#9398ff56}
+.x5-editor:focus-within {box-shadow:inset 0 0 0 1px var(--accent)}
+.hl-key {color:#d9a5ff}.hl-string {color:#86e2bf}.hl-tag {color:#8fc7ff}.hl-note {color:#9aabc3}.hl-number {color:#ffc990}
+#xinCodePreview.x5-phone {max-width:375px;align-self:center;margin-inline:auto;display:block}
+.xin-code-actions button[aria-pressed="true"] {color:var(--accent);background:var(--hint);border-color:currentColor}
+.xin-code-actions {flex-wrap:wrap}
+.xin-theme-swatch.light {background:linear-gradient(140deg,#fff,#c5c6fa 72%,#7460db)}
+/* Bright surfaces keep the night-sky illustration, previews and cover art in their own palettes. */
+html[data-xin-theme="light"] {
+  color-scheme:light;--bg:#f5f6ff;--panel:#fff;--rail:#fdfdff;--field:#f1f2fb;
+  --faint:#514c840b;--line:#46477929;--text:#1d203a;--secondary:#454765;--sub:#5c6180;
+  --white:#171b38;--muted:#565976;
+}
+html[data-xin-theme="light"] :is(#sidebar,.chat-shell,.x-top,.pop,.xin-tools-box,.xin-theme-box,.xin-code-editors,.auth-box,.history-box,.xin-dash-card,.xin-admin-card) {color:var(--text)}
+html[data-xin-theme="light"] :is(#navMenu a,#navMenu button,.rail-footer a,.rail-footer button,#navMenu h3,#navMenu small) {color:var(--secondary)}
+html[data-xin-theme="light"] #navMenu [aria-current] {color:var(--accent)}
+html[data-xin-theme="light"] .opening {color:#fff}
+html[data-xin-theme="light"] #compose {background:#fff;box-shadow:0 10px 30px #34267a1c;border-color:#7e78d578}
+html[data-xin-theme="light"] :is(#prompt,#modeBtn,#speak,#xenAttachButton,.studio-tile strong) {color:var(--text)}
+html[data-xin-theme="light"] #prompt::placeholder {color:var(--sub)}
+html[data-xin-theme="light"] :is(.studio-tile,#ideas button,.city-shortcut,.xin-tool-tile,.auth-box,.xin-theme-box,.xin-theme-preset,.xin-dash-card,.xin-admin-card) {background-color:var(--panel);color:var(--text);border-color:var(--line)}
+html[data-xin-theme="light"] :is(.studio-tile,.city-shortcut) {background:linear-gradient(125deg,var(--hint),white 80%)}
+html[data-xin-theme="light"] :is(.studio-tile span,.city-shortcut small,.city-shortcut strong,#ideas button .ico) {color:var(--secondary)}
+html[data-xin-theme="light"] :is(.new-chat,#send,.auth-submit) {color:white}
+html[data-xin-theme="light"] .x-top {background:color-mix(in srgb,var(--panel) 94%,transparent);color:var(--text)}
+html[data-xin-theme="light"] :is(#authLoginBtn,#musicPanelOpen,#quickHistory,#quickNew,#x5Find,#menuBtn) {color:var(--text);background-color:var(--field);border-color:var(--line)}
+html[data-xin-theme="light"] .msg-text pre {background:#101522;color:#e2e7ff}
+@media (prefers-reduced-motion:no-preference){
+  .x5-dialog[open], [data-page].is-current:not(#ai) {animation:x5-enter .19s ease-out}
+  .bling {transform-origin:center;animation:x5-stars 5s ease-in-out infinite}
+}
+@keyframes x5-stars {50% {transform:translateY(-3px) scale(1.05)}}
+@keyframes x5-enter {from {opacity:.7;translate:0 6px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:470px){
+  .x5-insights {padding:10px}
+  .x5-insights>div {gap:2px}
+  .x5-insights>div small {font-size:10px}
+  #categoryTool {font-size:12px;padding:7px}
+  .x5-dialog {padding:15px}
+  .x5-editor .xin-code-editor,.x5-editor pre {font-size:13px;padding:10px}
+}
+html[data-xin-theme="light"] :is(.xin-code-toolbar,.xin-video-top,.xin-image-top,.xen-builder-head,.translator-top) strong,
+html[data-xin-theme="light"] :is(#xinNotifyButton,#moreTools,.xin-tools-window p,.xin-tool-tile small,.xin-code-toolbar small,.xin-tools-close,.city-shortcut b,.city-shortcut i) {color:var(--secondary)}
+html[data-xin-theme="light"] .tile-art {mix-blend-mode:normal;clip-path:inset(7% round 24%);transform:scale(.86)}
+html[data-xin-theme="light"] .xin-tools-close {background:var(--field)}
+html[data-xin-theme="light"] #musicPanelOpen .ico {color:var(--accent)}
+html[data-xin-theme="light"] .xin-tools-window .xin-tool-tile small {color:var(--secondary)}
+html[data-xin-theme="light"] .xin-tools-window .xin-tool-tile:hover {background:var(--hint)}

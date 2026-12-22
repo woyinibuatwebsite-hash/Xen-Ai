@@ -33,6 +33,7 @@
       error.status = response.status;
       throw error;
     }
+    if (result.logged === false) window.XenUI?.toast?.(result.message);
     return result;
   }
 
@@ -54,6 +55,40 @@
       const node = document.getElementById(id);
       if (node) node.textContent = Number(value).toLocaleString("id-ID");
     });
+  }
+
+  const insights = document.createElement("section");
+  insights.className = "x5-insights";
+  section.querySelector(".xin-admin-stats").after(insights);
+  function drawActivity({ usage, audit, conversations, checkedAt } = {}, stats) {
+    insights.replaceChildren();
+    const add = (parent, tag, text) => {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      parent.append(el);
+      return el;
+    };
+    add(insights, "strong", `Login 7 hari · ${stats.signedInWeek ?? "—"}     /     Percakapan · ${conversations ?? "—"}`);
+    add(insights, "small", "API admin dan Supabase Auth merespons · " +
+      (checkedAt ? new Date(checkedAt).toLocaleTimeString("id-ID") : "—"));
+    if (Array.isArray(usage)) {
+      const sum = key => usage.reduce((n,d) => n + Number(d[key]), 0);
+      add(insights, "p", `Chat 7 hari (WIB) · ${sum("answers")} jawaban · ${sum("backup")} via Claude · ${sum("failures")} gagal`);
+      const bars = add(insights, "div", "");
+      const max = Math.max(1, ...usage.map(d => d.answers));
+      for (let i = 6; i >= 0; i--) {
+        const day = new Date(Date.parse(checkedAt) + 7 * 3600000 - i * 86400000).toISOString().slice(0,10);
+        const count = usage.find(d => d.day === day)?.answers || 0;
+        const column = add(bars, "span", count);
+        add(column, "i", "").style.height = (2 + 42 * count / max) + "px";
+        add(column, "small", day.slice(8) + "/" + day.slice(5,7));
+      }
+    } else add(insights, "p", "Statistik AI belum tersedia.");
+    const details = add(insights, "details", "");
+    add(details, "summary", "Aktivitas admin terbaru");
+    const display = id => userCache.find(u => u.id === id)?.email || "Akun lama";
+    if (!audit?.length) add(details, "p", audit ? "Belum ada tindakan tercatat." : "Jurnal tidak tersedia.");
+    for (const a of audit || []) add(details, "p", `${new Date(a.created_at).toLocaleString("id-ID")} · ${display(a.actor_id)} → ${a.action} · ${display(a.target_id)}`);
   }
 
   function dateLabel(value) {
@@ -131,6 +166,34 @@
 
       const actions = document.createElement("div");
       actions.className = "xin-admin-user-actions";
+      actions.append(makeAction("PROFIL", "xin-admin-action", () => {
+        const dialog = document.createElement("dialog");
+        dialog.className = "x5-dialog";
+        const info = document.createElement("p");
+        info.textContent = [user.email, user.role, user.id, "Konfirmasi email · " + dateLabel(user.emailConfirmedAt), meta.textContent].join("\n");
+        const name = document.createElement("input");
+        name.value = user.displayName;
+        name.placeholder = "Nama tampilan";
+        name.setAttribute("aria-label", name.placeholder);
+        name.maxLength = 50;
+        name.disabled = !(user.role === "USER" || (superAdmin && user.role === "ADMIN"));
+        const msg = document.createElement("p");
+        const save = makeAction("Simpan nama", "xin-admin-action", async () => {
+          save.disabled = true;
+          try {
+            const response = await requestAdmin("POST", {action:"rename", email:user.email, displayName:name.value});
+            dialog.close();
+            await loadAdminPanel();
+            showStatus(response.message, !response.logged);
+          } catch(e) { msg.textContent = e.message; }
+          finally {save.disabled = false;}
+        });
+        save.hidden = name.disabled;
+        dialog.append(info, name, msg, save, makeAction("Tutup", "xin-admin-action", () => dialog.close()));
+        dialog.onclose = () => dialog.remove();
+        insights.append(dialog);
+        dialog.showModal();
+      }));
       if (user.role === "USER") {
         actions.appendChild(
           makeAction(
@@ -200,8 +263,11 @@
   function hideAdmin() {
     ++currentRequest;
     superAdmin = false;
+    window.dispatchEvent(new CustomEvent("xin-admin-access", {detail: false}));
     currentUserId = null;
     userCache = [];
+    insights.replaceChildren();
+    updateStats();
     section.hidden = nav.hidden = true;
     list.replaceChildren();
     form.reset();
@@ -220,6 +286,7 @@
       const result = await requestAdmin();
       if (stale()) return;
       superAdmin = Boolean(result.isSuperAdmin);
+      window.dispatchEvent(new CustomEvent("xin-admin-access", {detail: superAdmin}));
       currentUserId = result.currentUserId || null;
       userCache = Array.isArray(result.users) ? result.users : [];
       section.hidden = false;
@@ -234,8 +301,9 @@
           ? "Akses penuh: manajemen role, moderasi akun, dan statistik."
           : "Akses admin: pantau pengguna dan moderasi akun USER. Pengaturan role hanya untuk SUPER ADMIN.";
       updateStats(result.stats);
+      drawActivity(result.activity, result.stats);
       renderUsers();
-      showStatus(`Data berhasil dimuat · ${userCache.length.toLocaleString("id-ID")} akun.`);
+      showStatus(result.stats?.capped ? "Menampilkan maksimal 2.000 akun. Statistik akun mengikuti daftar ini." : `Data berhasil dimuat · ${userCache.length.toLocaleString("id-ID")} akun.`);
     } catch (error) {
       if (stale()) return;
       // Keep an already-open admin panel available after transient network/server failures.

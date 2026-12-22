@@ -353,9 +353,11 @@ export function surface(pos) {
   if (n.edge.id === 'PQ') {
     const d = dist(pos, arena)
     if (arena.radius - d > n.edge.width - n.d)
-      return { ...n, x: arena.x, z: arena.z, d, side, limit: arena.radius }
+      return { ...n, x: arena.x, z: arena.z, d, side, limit: arena.radius, shoulder: 0 }
   }
-  return { ...n, side, limit: n.edge.width + wide }
+  // Service bays are already included in limit. Elevated links and mountain roads have rails.
+  const shoulder = [0, 4].includes(n.edge.zone) ? 12 : n.edge.zone === 3 && n.h < 1 ? 7 : 0
+  return { ...n, side, limit: n.edge.width + wide, shoulder }
 }
 export function slice(e, a, b) {
   let list = e.samples.filter((v) => v.s > Math.min(a, b) && v.s < Math.max(a, b))
