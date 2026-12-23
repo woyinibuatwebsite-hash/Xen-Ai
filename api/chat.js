@@ -63,6 +63,7 @@ export default async function handler(req, res) {
   const XKiro_BASE_URL = process.env.XKIRO_BASE_URL;
   const XKiro_MODEL = process.env.XKIRO_MODEL;
   const GROQ_API_KEY = process.env.GROQ_API_KEY;
+  const XKIRO_API_KEY = process.env.XKIRO_API_KEY;
   const TOKENMURAH_API_KEY = process.env.TOKENMURAH_API_KEY;
   const SUPABASE_URL = process.env.SUPABASE_URL;
   const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
