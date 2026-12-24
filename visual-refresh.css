@@ -1,0 +1,33 @@
+/* XEN AI — Aurora visual refresh. Presentation-only; existing JS and routes unchanged. */
+:root { --xen-violet:#a58cff; --xen-sky:#6dd8ff; }
+body { background:#080b17; }
+body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(ellipse 54% 48% at 79% 10%,rgba(113,70,226,.17),transparent 80%),radial-gradient(ellipse 55% 45% at 13% 80%,rgba(32,147,221,.12),transparent 78%); }
+#sidebar { border-right:1px solid rgba(159,173,255,.13); background:linear-gradient(165deg,rgba(15,18,37,.98),rgba(9,14,29,.98)); box-shadow:14px 0 55px rgba(0,0,0,.12); }
+#sidebar .identity { padding-block:8px; }
+.x-brand { letter-spacing:-.035em; font-weight:800; }
+#navMenu a,#navMenu button,.rail-footer a,.rail-footer button { border-radius:13px; transition:background .18s ease,color .18s ease,transform .18s ease; }
+#navMenu a:hover,#navMenu button:hover,.rail-footer a:hover,.rail-footer button:hover { background:rgba(142,126,255,.13); transform:translateX(2px); }
+#navMenu a:focus-visible,#navMenu button:focus-visible,.icbtn:focus-visible,#compose button:focus-visible { outline:2px solid var(--xen-sky); outline-offset:3px; }
+.new-chat { border-radius:14px; background:linear-gradient(110deg,#6659e9,#2589cc); border:1px solid rgba(214,210,255,.28); box-shadow:0 8px 24px rgba(80,73,220,.22); transition:transform .18s,filter .18s; }
+.new-chat:hover { transform:translateY(-2px); filter:brightness(1.12); }
+.x-top { border-bottom:1px solid rgba(174,186,255,.13); background:rgba(10,14,29,.78); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); }
+#authLoginBtn { border-radius:999px; background:linear-gradient(120deg,#7764ef,#298ed1); border:1px solid rgba(255,255,255,.22); }
+main#ai .landing-art { opacity:.72; }
+#welcome h1 { letter-spacing:-.065em; line-height:1.12; text-wrap:balance; }
+#welcome h1 em { font-style:normal; background:linear-gradient(115deg,#c2a7ff 8%,#78dfff 62%,#e5d2ff); background-clip:text; -webkit-background-clip:text; color:transparent; }
+#welcome p { color:#b2bed6; letter-spacing:.005em; }
+#compose { border:1px solid rgba(153,164,255,.29); border-radius:23px; background:linear-gradient(150deg,rgba(25,29,54,.94),rgba(13,21,41,.96)); box-shadow:0 16px 55px rgba(0,0,0,.26),0 0 0 1px rgba(255,255,255,.035) inset; transition:border-color .2s,box-shadow .2s; }
+#compose:focus-within { border-color:rgba(130,205,255,.7); box-shadow:0 20px 60px rgba(0,0,0,.3),0 0 0 3px rgba(87,165,255,.10); }
+#prompt { background:transparent; }
+#prompt::placeholder { color:#8e9db7; }
+#send { border-radius:13px; background:linear-gradient(135deg,#9b7eff,#348fdc); box-shadow:0 5px 18px rgba(102,97,234,.26); }
+#ideas button { border:1px solid rgba(165,176,246,.2); border-radius:999px; background:rgba(28,34,62,.68); transition:transform .18s,border-color .18s,background .18s; }
+#ideas button:hover { transform:translateY(-3px); border-color:rgba(143,198,255,.6); background:rgba(57,65,108,.7); }
+.studio-tile { overflow:hidden; border:1px solid rgba(160,176,255,.2); border-radius:20px; background:linear-gradient(145deg,rgba(36,43,78,.75),rgba(17,25,49,.86)); box-shadow:0 12px 35px rgba(0,0,0,.13); transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease; }
+.studio-tile:hover { transform:translateY(-5px); border-color:rgba(143,193,255,.56); box-shadow:0 18px 42px rgba(23,38,98,.24); }
+#chat { scrollbar-color:rgba(142,157,228,.4) transparent; }
+#threadTop { border-bottom:1px solid rgba(168,181,255,.14); }
+.pop { border:1px solid rgba(157,175,255,.24); border-radius:16px; box-shadow:0 22px 60px rgba(0,0,0,.4); }
+button,a { -webkit-tap-highlight-color:transparent; }
+@media (max-width:760px) { #sidebar { box-shadow:16px 0 65px rgba(0,0,0,.4); } .x-top { backdrop-filter:blur(14px); } #compose { border-radius:19px; } .studio-tile { border-radius:16px; } #welcome h1 { letter-spacing:-.045em; } }
+@media (prefers-reduced-motion:reduce) { #navMenu a,#navMenu button,.new-chat,.studio-tile,#ideas button { transition:none!important; } #navMenu a:hover,#navMenu button:hover,.new-chat:hover,.studio-tile:hover,#ideas button:hover { transform:none; } }
