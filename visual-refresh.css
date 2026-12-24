@@ -55,3 +55,42 @@ main#ai .studio-tiles { gap:15px; }
 main#ai .studio-tile { min-height:170px; padding:20px; background:linear-gradient(155deg,rgba(40,46,87,.88),rgba(12,24,47,.92)); border:1px solid rgba(160,176,255,.28); border-radius:22px; }
 main#ai .studio-tile:nth-child(2n) { background:linear-gradient(155deg,rgba(23,61,91,.87),rgba(14,22,49,.94)); }
 @media(max-width:760px) { #welcome.opening { padding:24px 6px 16px; } #welcome.opening h1 { font-size:clamp(44px,10vw,66px); } .xen-hero-eyebrow { font-size:9px; letter-spacing:.09em; margin-bottom:20px; } main#ai #compose { border-radius:20px; } main#ai .studio-tile { min-height:140px; padding:15px; } }
+
+
+/* XEN COMMAND CENTER V3 — structural landing redesign */
+:root { --xen-v3-ink:#070b16; }
+body[data-route="ai"] { background:#070b16; }
+body[data-route="ai"]::after { content:""; position:fixed; inset:0; z-index:-2; pointer-events:none; background:radial-gradient(circle at 55% 20%,rgba(90,74,196,.20),transparent 36%),linear-gradient(115deg,rgba(14,21,44,.96),rgba(5,10,22,.96)); }
+main#ai .landing-art { opacity:.18; }
+main#ai .chat-shell { max-width:1180px; }
+#welcome.opening { padding:10px 14px 16px; display:flex; flex-direction:column; align-items:center; }
+.xen-v3-orbit { position:relative; width:94px; height:94px; display:grid; place-items:center; margin:5px auto 19px; border-radius:26px; background:linear-gradient(145deg,#35316c,#111c3c); border:1px solid #b4b3ff66; box-shadow:0 16px 70px #7068f14d,inset 0 1px 1px #ffffff50; transform:rotate(-9deg); }
+.xen-v3-orbit-core { font:900 52px/1 "Plus Jakarta Sans",sans-serif; background:linear-gradient(140deg,#fff,#a6b9ff); background-clip:text; -webkit-background-clip:text; color:transparent; transform:rotate(9deg); }
+.xen-v3-orbit i { position:absolute; width:8px; height:8px; border-radius:50%; background:#81e6ff; box-shadow:0 0 16px #81e6ff; }
+.xen-v3-orbit i:nth-of-type(1) { top:-7px; right:12px; }
+.xen-v3-orbit i:nth-of-type(2) { bottom:7px; left:-9px; width:5px; height:5px; background:#c6a5ff; }
+.xen-v3-orbit i:nth-of-type(3) { bottom:-12px; right:6px; width:4px; height:4px; }
+.xen-v3-heading { width:min(100%,580px); display:flex; justify-content:center; align-items:center; gap:13px; margin-bottom:12px; }
+.xen-v3-kicker { color:#9bcbff; font-size:10px; font-weight:800; letter-spacing:.21em; }
+.xen-v3-version { color:#6e789e; font-size:10px; font-weight:700; }
+#welcome .xen-hero-eyebrow { display:none; }
+#welcome.opening h1 { font-size:clamp(44px,5.4vw,78px); margin-bottom:5px; }
+#welcome.opening p { font-size:clamp(17px,2vw,23px); color:#e5eafc; }
+.xen-hero-subline { margin-top:5px; }
+.xen-v3-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; width:min(100%,810px); margin:26px auto 8px; text-align:left; }
+.xen-v3-action { display:flex; align-items:center; gap:12px; min-width:0; padding:15px 14px; border:1px solid rgba(150,167,255,.24); border-radius:17px; background:linear-gradient(135deg,rgba(34,40,73,.96),rgba(18,26,50,.98)); box-shadow:0 12px 30px #00000022; transition:transform .2s,border-color .2s,background .2s; }
+.xen-v3-action:hover { transform:translateY(-4px); border-color:#a2b7ff; background:linear-gradient(135deg,#3c4278,#1d2b52); }
+.xen-v3-action-primary { background:linear-gradient(125deg,#6555d4,#2e6fbd); border-color:#9cafff99; }
+.xen-v3-action-primary:hover { background:linear-gradient(125deg,#7568ef,#367ecf); }
+.xen-v3-action-icon { width:40px; height:40px; flex:none; display:grid; place-items:center; border-radius:12px; background:#ffffff1c; font-size:23px; color:#d5eaff; }
+.xen-v3-action span:nth-child(2) { min-width:0; }
+.xen-v3-action strong { display:block; font-size:13px; color:#fff; white-space:nowrap; }
+.xen-v3-action small { display:block; margin-top:3px; font-size:10px; color:#c3c9e5; }
+.xen-v3-arrow { margin-left:auto; color:#c7d4ff; }
+main#ai #starters .studio-heading { margin-top:18px; }
+main#ai #starters .studio-tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+main#ai .studio-tile { min-height:145px; border-radius:18px; }
+main#ai .compose-wrap { width:min(100%,810px); }
+@media(max-width:980px) { main#ai #starters .studio-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:680px) { .xen-v3-orbit { width:68px; height:68px; border-radius:19px; margin-bottom:14px; } .xen-v3-orbit-core { font-size:39px; } .xen-v3-actions { grid-template-columns:1fr; gap:8px; margin-top:18px; } .xen-v3-action { padding:11px 13px; } .xen-v3-action-icon { width:34px; height:34px; font-size:20px; } .xen-v3-heading { gap:9px; } .xen-v3-kicker { font-size:9px; letter-spacing:.09em; } .xen-v3-version { font-size:9px; } #welcome.opening h1 { font-size:clamp(42px,10vw,62px); } main#ai #starters .studio-tiles { gap:9px; } main#ai .studio-tile { min-height:125px; padding:13px; } }
+@media(prefers-reduced-motion:reduce) { .xen-v3-action { transition:none; } .xen-v3-action:hover { transform:none; } }
