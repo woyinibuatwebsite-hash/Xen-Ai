@@ -31,3 +31,27 @@ main#ai .landing-art { opacity:.72; }
 button,a { -webkit-tap-highlight-color:transparent; }
 @media (max-width:760px) { #sidebar { box-shadow:16px 0 65px rgba(0,0,0,.4); } .x-top { backdrop-filter:blur(14px); } #compose { border-radius:19px; } .studio-tile { border-radius:16px; } #welcome h1 { letter-spacing:-.045em; } }
 @media (prefers-reduced-motion:reduce) { #navMenu a,#navMenu button,.new-chat,.studio-tile,#ideas button { transition:none!important; } #navMenu a:hover,#navMenu button:hover,.new-chat:hover,.studio-tile:hover,#ideas button:hover { transform:none; } }
+
+
+/* V2 — visibly different landing composition, not just recoloring. */
+main#ai .chat-shell { position:relative; isolation:isolate; }
+main#ai .chat-shell::before { content:""; position:absolute; top:2%; left:50%; width:min(80vw,760px); height:350px; transform:translateX(-50%); background:radial-gradient(ellipse,rgba(92,72,226,.22),rgba(38,137,217,.07) 47%,transparent 72%); pointer-events:none; z-index:-1; }
+#welcome.opening { position:relative; padding:clamp(26px,5vh,70px) 12px 16px; text-align:center; }
+.xen-hero-eyebrow { display:inline-flex; align-items:center; justify-content:center; gap:9px; padding:10px 17px; margin-bottom:25px; border:1px solid rgba(155,153,255,.35); border-radius:999px; background:rgba(30,32,64,.65); color:#d5d4ff; font-size:10px; font-weight:800; letter-spacing:.17em; box-shadow:0 8px 35px rgba(71,56,171,.14); }
+.xen-live-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#70f2cb; box-shadow:0 0 0 4px rgba(112,242,203,.13),0 0 12px rgba(112,242,203,.7); }
+.xen-hero-separator { opacity:.45; }
+#welcome.opening h1 { font-size:clamp(48px,6.8vw,104px); font-weight:850; letter-spacing:-.075em; margin:0 auto 14px; line-height:1.06; text-shadow:0 12px 40px rgba(0,0,0,.24); }
+#welcome.opening h1 em { background:linear-gradient(100deg,#c1a1ff,#79c8ff 55%,#b5f8e7); background-clip:text;-webkit-background-clip:text;color:transparent; }
+#welcome.opening p { font-size:clamp(20px,2.6vw,31px); font-weight:600; letter-spacing:-.035em; color:#f0f3ff; margin:0; }
+.xen-hero-subline { margin:12px auto 0; font-size:clamp(12px,1.4vw,15px); color:#9daecf; }
+main#ai .compose-wrap { width:min(100%,850px); margin-inline:auto; }
+main#ai #compose { border-radius:26px; border:1px solid rgba(151,162,255,.38); background:linear-gradient(145deg,rgba(29,32,61,.96),rgba(12,18,37,.97)); box-shadow:0 25px 80px rgba(4,8,27,.4),0 0 0 1px rgba(255,255,255,.035) inset; }
+main#ai #prompt { font-size:16px; }
+main#ai #starters { width:min(100%,1000px); margin-inline:auto; }
+main#ai #ideas { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; }
+main#ai #ideas button { padding:12px 18px; border-radius:14px; background:linear-gradient(140deg,rgba(41,47,84,.85),rgba(22,30,57,.9)); border:1px solid rgba(144,159,242,.25); }
+main#ai .studio-heading { margin-top:clamp(30px,5vh,58px); }
+main#ai .studio-tiles { gap:15px; }
+main#ai .studio-tile { min-height:170px; padding:20px; background:linear-gradient(155deg,rgba(40,46,87,.88),rgba(12,24,47,.92)); border:1px solid rgba(160,176,255,.28); border-radius:22px; }
+main#ai .studio-tile:nth-child(2n) { background:linear-gradient(155deg,rgba(23,61,91,.87),rgba(14,22,49,.94)); }
+@media(max-width:760px) { #welcome.opening { padding:24px 6px 16px; } #welcome.opening h1 { font-size:clamp(44px,10vw,66px); } .xen-hero-eyebrow { font-size:9px; letter-spacing:.09em; margin-bottom:20px; } main#ai #compose { border-radius:20px; } main#ai .studio-tile { min-height:140px; padding:15px; } }
