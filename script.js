@@ -551,6 +551,10 @@
     promptInput.style.height = "0px";
     promptInput.style.height = promptInput.scrollHeight + "px";
     const n = promptInput.value.length;
+    const save = !!promptInput.value.trim();
+    $("shelfCompose").classList.toggle("has-text", save);
+    $("shelfCompose").title = save ? "Simpan prompt" : "Ruang prompt";
+    $("shelfCompose").setAttribute("aria-label",$("shelfCompose").title);
     $("charCount").textContent = n + "/4000";
     $("charCount").hidden = n < 3400;
   }
@@ -804,6 +808,7 @@
       const bar = node("div", "msg-actions");
       bar.append(action("Salin pesan", "copy", () => copy(m.content)));
       if (user) {
+        bar.append(action("Simpan prompt", "bookmark", () => XenUI.savePrompt(m.content.split("\n📎 ")[0])));
         bar.append(action("Edit sebagai chat baru", "pencil", () => {
           if (pending || thread.saving || thread.dirty) return toast("Selesaikan penyimpanan dulu.");
           if (xenPendingAttachments.length) return toast("Lepaskan lampiran draf sebelum mengedit.");
@@ -844,6 +849,7 @@
     const top = chat.scrollTop;
     chat.replaceChildren();
     thread.messages.forEach((m, i) => drawMessage(m, i));
+    window.dispatchEvent(new Event("xin-thread-render"));
     syncView();
     if (scroll) atEnd();
     else chat.scrollTop = top;

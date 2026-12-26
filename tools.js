@@ -38,7 +38,7 @@ tools.push(...extraTools);
 const secureTools=[["Lua Decrypt → TXT","Extract readable Lua text and strings from .lua / .luac files","📄","secure-lua-txt"],["AES Encrypt","Password-based AES-GCM encryption","🔐","secure-aes-encrypt"],["AES Decrypt","Decrypt XIN AES-GCM text","🔓","secure-aes-decrypt"],["XOR Encrypt","Simple reversible text obfuscation","⌁","secure-xor-encrypt"],["XOR Decrypt","Reverse XOR-obfuscated text","⌁","secure-xor-decrypt"],["JS Decompiler","Make minified JavaScript easier to read","JS","secure-js-decompiler"]];
 tools.push(...secureTools);
 tools.push(["CSV → JSON","Ubah data CSV menjadi JSON","↦","csvjson"],["Estimasi waktu baca","Hitung waktu baca teks Indonesia","◷","readtime"]);
-grid.innerHTML=tools.map((t,i)=>'<button class="xin-tool-tile" type="button" data-tool="'+t[3]+'"><span class="tile-icon">'+t[2]+'</span><strong>'+String(i+1).padStart(2,"0")+' / '+t[0].toUpperCase()+'</strong><small>'+t[1]+'</small></button>').join("");
+grid.innerHTML=tools.map((t,i)=>'<button class="xin-tool-tile" type="button" data-tool="'+t[3]+'"><span class="tile-icon">'+t[2]+'</span><strong>'+t[0]+'</strong><small>'+t[1]+'</small></button>').join("");
 const categories = {TEXT:"Teks",WORDS:"Teks",LINES:"Teks",CODE:"Kode",WEB:"Web",MATH:"Hitung",COLOR:"Warna",DATE:"Waktu"};
 [...grid.children].forEach((tile,i) => {
   const [, desc,,key] = tools[i];

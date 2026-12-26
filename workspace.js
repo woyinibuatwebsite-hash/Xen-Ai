@@ -149,6 +149,14 @@
     closePop,
     icon: (name) => '<svg class="ico" aria-hidden="true"><use href="assets/icons.svg#' + name + '"/></svg>',
   };
+  let owner = window.xinCurrentSession?.user?.id || "guest";
+  XenUI.localKey = feature => "xen.local.v2:" + owner + ":" + feature;
+  window.addEventListener("xin-auth-session", e => {
+    const next = e.detail?.session?.user?.id || "guest";
+    if (owner === next) return;
+    owner = next;
+    window.dispatchEvent(new Event("xin-owner-change"));
+  });
   $("ai").addEventListener("scroll", () => body.classList.toggle("is-scrolled", $("ai").scrollTop > 32), {
     passive: true,
   });
@@ -221,12 +229,62 @@
     $("toolCount").textContent = tiles.length;
     const search = $("findTool");
     const category = $("categoryTool");
+    const pinned = $("pinnedOnly"), pin = $("pinTool");
+    let active = null;
+    function readPins() {
+      try {
+        const keys = JSON.parse(localStorage.getItem(XenUI.localKey("tools")) || "[]");
+        if (Array.isArray(keys)) return new Set(keys);
+      } catch {}
+      return new Set();
+    }
+    function markPins() {
+      const pins = readPins();
+      tiles.forEach(tile => tile.classList.toggle("is-pinned",pins.has(tile.dataset.tool)));
+      const saved = active && pins.has(active.dataset.tool);
+      pin.setAttribute("aria-pressed",String(!!saved));
+      pin.querySelector("span").textContent = saved ? "Hapus dari favorit" : "Favorit";
+      pinned.querySelector("span").textContent = "Favorit · " + pins.size;
+    }
+    $("xinToolsGrid").addEventListener("click", e => {
+      active = e.target.closest(".xin-tool-tile");
+      if (active) { markPins(); $("backXinTools").focus(); }
+    });
+    pin.onclick = () => {
+      if (!active) return;
+      const pins = readPins(), key = active.dataset.tool;
+      if (pins.has(key)) pins.delete(key);
+      else pins.add(key);
+      try { localStorage.setItem(XenUI.localKey("tools"), JSON.stringify([...pins])); }
+      catch { toast("Favorit gagal disimpan di browser ini."); return; }
+      markPins();
+      search.oninput();
+    };
+    pinned.onclick = () => {
+      pinned.setAttribute("aria-pressed", String(pinned.getAttribute("aria-pressed") !== "true"));
+      search.oninput();
+    };
+    window.addEventListener("xin-owner-change", () => {
+      if ($("xinToolsModal").classList.contains("active")) $("closeXinTools").click();
+      markPins();
+    });
+    markPins();
     for (const name of new Set(tiles.map(t => t.dataset.category))) category.add(new Option(name,name));
     category.onchange = () => search.oninput();
     search.oninput = () => {
       const q = search.value.trim().toLowerCase();
-      tiles.forEach((tile) => (tile.hidden = (category.value && tile.dataset.category !== category.value) || !tile.textContent.toLowerCase().includes(q)));
-      $("toolEmpty").hidden = tiles.some((t) => !t.hidden);
+      const favorites = pinned.getAttribute("aria-pressed") === "true";
+      for (const tile of tiles) {
+        tile.hidden = (favorites && !tile.classList.contains("is-pinned")) ||
+          (category.value && tile.dataset.category !== category.value) ||
+          !tile.textContent.toLowerCase().includes(q);
+      }
+      $("toolEmpty").textContent = favorites && !q && !category.value ?
+        "Buka alat lalu tekan Favorit untuk menyimpannya di sini." : "Tidak ada alat yang cocok.";
+      const visible = tiles.filter(t => !t.hidden).length;
+      $("toolEmpty").hidden = visible > 0;
+      $("toolsSummary").textContent = $("xinToolsGrid").hidden ? active?.dataset.category || "Alat" :
+        visible + " dari " + tiles.length + " alat" + (favorites ? " · Favorit" : "");
     };
     new MutationObserver(() => {
       $("toolFilter").hidden = $("xinToolsGrid").hidden;
@@ -235,6 +293,8 @@
     $("openXinTools").addEventListener("click", () => {
       $("backXinTools").click();
       category.value = search.value = "";
+      pinned.setAttribute("aria-pressed","false");
+      markPins();
       search.oninput();
       $("closeXinTools").focus();
     });

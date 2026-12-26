@@ -54,7 +54,7 @@
     const options = [
       ["Chat baru", "square-pen", $("newConversation")],
       ["Riwayat percakapan", "history", $("historyToggle")],
-      ...[...document.querySelectorAll("#navMenu a, #openXinTools, #xinThemeOpen")]
+      ...[...document.querySelectorAll("#navMenu a, #promptShelf, #openXinTools, #xinThemeOpen")]
         .filter((el) => !el.hidden)
         .map((el) => [
           el.querySelector("span")?.textContent || el.textContent,

@@ -185,7 +185,9 @@
         .toUpperCase() || "X"
     );
   }
+  $("dashSignIn").onclick = () => $("authLoginBtn").click();
   function showProfile(user) {
+    $("dashSignIn").hidden = !!user;
     if (profileForm) profileForm.hidden = !user;
     const meta = user?.user_metadata || {};
     const name = String(meta.display_name || user?.email?.split("@")[0] || "Xin User").slice(0,50);

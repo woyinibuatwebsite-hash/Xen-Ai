@@ -13,13 +13,13 @@
       content="Ngobrol dengan Xen AI, tulis kode, buat website, gambar, dan video di ruang kreatif Xin."
     />
     <link rel="icon" href="assets/xen.svg" type="image/svg+xml" />
-    <link rel="preload" fetchpriority="high" as="image" href="assets/sky-840.webp" media="(max-width:660px) and (max-resolution:2dppx)" />
-    <link rel="preload" fetchpriority="high" as="image" href="assets/horizon-mobile.webp" media="(max-width:660px) and (min-resolution:2.01dppx)" />
-    <link rel="preload" fetchpriority="high" as="image" href="assets/horizon.webp" media="(min-width:661px)" />
+    <link rel="preload" fetchpriority="high" as="image" href="assets/nova-small.webp" media="(max-width:660px)" />
+    <link rel="preload" fetchpriority="high" as="image" href="assets/nova.webp" media="(min-width:661px)" />
     <link rel="preload" as="font" type="font/woff2" href="assets/dm-sans.woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="workspace.css" />
     <link rel="stylesheet" href="enhancements.css" />
+    <link rel="stylesheet" href="nova.css" />
   </head>
   <body data-route="ai">
     <video class="bg-video" muted playsinline loop preload="none" data-src="assets/anime-bg.mp4"></video>
@@ -48,6 +48,9 @@
         <button id="historyToggle">
           <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#history" /></svg><span>Riwayat</span
           ><kbd>Ctrl K</kbd>
+        </button>
+        <button id="promptShelf" aria-haspopup="dialog">
+          <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#bookmark" /></svg><span>Ruang prompt</span>
         </button>
         <a href="#home" aria-label="Kembali ke tampilan awal">
           <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#rotate-ccw" /></svg><span>Tampilan Awal</span>
@@ -145,6 +148,15 @@
         </button>
       </div>
     </header>
+    <nav id="dock" aria-label="Akses cepat">
+      <a href="#ai"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#message-square-text" /></svg>Chat</a>
+      <button type="button" data-dock="promptShelf"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#bookmark" /></svg>Prompt</button>
+      <button type="button" data-dock="studio"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#layout-grid" /></svg>Studio</button>
+      <button type="button" data-dock="openXinTools"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#blocks" /></svg>Tools</button>
+      <a href="#games"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M8 6h8c4 0 5 4 6 11 0 3-2 4-4 2l-3-3H9l-3 3c-2 2-4 1-4-2C3 10 4 6 8 6ZM6 11h4m-2-2v4m7-1h.2m2-2h.2" />
+          </svg>Games</a>
+    </nav>
     <div class="pop pinned" id="accountPanel" hidden>
       <span id="authUserEmail" hidden></span>
       <a href="#xin-dashboard"
@@ -254,8 +266,7 @@
       <div class="landing-art" aria-hidden="true"></div>
       <div class="chat-shell">
         <div id="welcome" class="opening">
-          <h1>
-            Halo, aku <em>Xen</em
+          <h1><span>Halo, aku</span> <em>Xen</em
             ><svg class="bling" aria-hidden="true" viewBox="0 0 40 42">
               <path d="M16 7Q17 21 31 23Q17 25 16 40Q14 25 1 23Q14 21 16 7" fill="#c5baff" />
               <path d="M31 0Q32 8 40 9Q32 10 31 18Q30 10 22 9Q30 8 31 0" fill="#fff" />
@@ -266,9 +277,17 @@
         <div id="threadTop" hidden>
           <span id="threadTitle">Chat baru</span>
           <div class="history-note" role="status"></div>
+          <button id="searchThread" class="icbtn" type="button" aria-label="Cari di chat ini" title="Cari di chat ini" aria-expanded="false" aria-controls="threadFinder"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#search" /></svg></button>
           <button id="exportChat" class="icbtn" title="Unduh percakapan" aria-label="Unduh percakapan">
             <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#download" /></svg>
           </button>
+        </div>
+        <div id="threadFinder" role="search" hidden>
+          <input type="search" placeholder="Cari di chat ini" aria-label="Cari di chat ini" maxlength="160" />
+          <output aria-live="polite"></output>
+          <button class="icbtn" type="button" aria-label="Pesan sebelumnya"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-up" /></svg></button>
+          <button class="icbtn" type="button" aria-label="Pesan berikutnya"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-down" /></svg></button>
+          <button class="icbtn" type="button" aria-label="Tutup pencarian"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#x" /></svg></button>
         </div>
         <div id="chat" role="log" aria-label="Percakapan" hidden></div>
         <div class="compose-wrap">
@@ -295,7 +314,7 @@
                 title="Lampirkan file"
                 aria-label="Lampirkan file"
               >
-                <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#plus" /></svg>
+                <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#paperclip" /></svg>
               </button>
               <input id="xenAttachmentInput" type="file" multiple hidden
                 accept=".jpg,.jpeg,.png,.gif,.webp,.txt,.csv,.md,.markdown,.pdf,.docx,.zip,.apk,.json,.js,.ts,.tsx,.jsx,.css,.html,.svg,.php,.java,.xml,.lua,.sql,.sh,.cpp,.c,.h,.hpp,.py,.yaml,.yml,.rb,.go,.rs,.log,.cs,.bat,.ini,.toml,text/*,audio/*,video/*" />
@@ -331,6 +350,7 @@
                   ></a>
                 </div>
               </div>
+              <button id="shelfCompose" type="button" aria-haspopup="dialog" class="icbtn" title="Ruang prompt" aria-label="Ruang prompt"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#bookmark" /></svg><span>Prompt</span></button>
               <span id="charCount" hidden></span>
               <button type="button" class="icbtn" id="speak" aria-label="Dikte suara" title="Dikte suara">
                 <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#mic" /></svg>
@@ -356,7 +376,7 @@
               <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#graduation-cap" /></svg>Belajar
             </button>
           </div>
-          <div class="studio-heading">
+          <div class="studio-heading" id="creativeRow">
             <h2>Studio kreatif</h2>
             <button id="moreTools">
               <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#layout-grid" /></svg>Semua tools
@@ -381,6 +401,10 @@
               <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg
               ><strong>Video Studio</strong><span>Buat video</span></a
             >
+          </div>
+          <div class="studio-heading games-heading">
+            <h2>Games</h2>
+            <a href="#games">Semua game <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg></a>
           </div>
           <div class="play-shortcuts">
           <a href="/xen-drive" class="city-shortcut drive-shortcut" aria-label="Main XEN DRIVE">
@@ -425,7 +449,7 @@
             dengan teknologi.
           </p>
           <div class="hero-buttons">
-            <a href="#ai" class="btn primary">Buka Xen AI ↗</a>
+            <a href="#ai" class="btn primary">Buka Xen AI <svg class="ico" aria-hidden="true"><use href="assets/icons.svg#arrow-up-right" /></svg></a>
             <a href="#xin-tools-launch" class="btn secondary">Xin Tools</a>
             <a href="#games" class="btn secondary">Games</a>
           </div>
@@ -470,7 +494,9 @@
       </footer>
     </div>
     <section data-page="games" class="section" id="games" aria-labelledby="gamesTitle">
+      <div class="section-label">XEN STUDIOS</div>
       <h2 id="gamesTitle">Games</h2>
+      <div class="game-shelf">
       <a class="drive-feature" href="/xen-drive" aria-label="PLAY XEN DRIVE">
         <span class="drive-release">XEN STUDIOS <span>ALPHA 1.1</span></span>
         <span class="drive-title">XEN <em>DRIVE</em></span>
@@ -482,6 +508,7 @@
         <span class="city-wordmark">XEN CITY <em>NEW ERA</em></span>
         <span class="city-start"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#play" /></svg>Main sekarang</span>
       </a>
+      </div>
       <div class="city-guide">
         <div>
           <h3>Jelajahi Teluk Aruna</h3>
@@ -535,6 +562,7 @@
             <p id="xinProfileDisplayBio"></p>
           </div>
         </div>
+        <button type="button" id="dashSignIn">Masuk ke akun</button>
         <form id="xinProfileForm" hidden>
           <label>Nama tampilan<input id="xinProfileName" maxlength="50" required /></label
           ><label>Bio<input id="xinProfileBio" maxlength="160" /></label
@@ -567,7 +595,7 @@
       </div>
     </section>
     <section data-page="xin-admin" class="section xin-admin-section" id="xin-admin" hidden>
-      <div class="section-label">// XIN CONTROL CENTER</div>
+      <div class="section-label">KELOLA XEN AI</div>
       <h2>XIN <span>ADMIN COMMAND.</span></h2>
       <p class="xin-section-intro">Pusat kontrol pengguna, moderasi, dan manajemen akses Xen-Ai.</p>
       <div class="xin-admin-card">
@@ -576,15 +604,15 @@
             <strong id="xinAdminRoleBadge">ADMIN ACCESS</strong
             ><small id="xinAdminRoleNote">Memverifikasi hak akses...</small>
           </div>
-          <button id="xinAdminRefresh" type="button">↻ REFRESH DATA</button>
+          <button id="xinAdminRefresh" type="button"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#rotate-ccw" /></svg> Muat ulang</button>
         </div>
 
         <div class="xin-admin-stats">
-          <article><small>TOTAL USERS</small><strong id="xinAdminStatUsers">0</strong></article>
-          <article><small>ADMIN</small><strong id="xinAdminStatAdmins">0</strong></article>
-          <article><small>AKUN DIBATASI</small><strong id="xinAdminStatBanned">0</strong></article>
-          <article><small>EMAIL VERIFIED</small><strong id="xinAdminStatVerified">0</strong></article>
-          <article><small>EMAIL UNVERIFIED</small><strong id="xinAdminStatUnverified">0</strong></article>
+          <article><small>Pengguna</small><strong id="xinAdminStatUsers">0</strong></article>
+          <article><small>Admin</small><strong id="xinAdminStatAdmins">0</strong></article>
+          <article><small>Dibatasi</small><strong id="xinAdminStatBanned">0</strong></article>
+          <article><small>Terverifikasi</small><strong id="xinAdminStatVerified">0</strong></article>
+          <article><small>Belum verifikasi</small><strong id="xinAdminStatUnverified">0</strong></article>
         </div>
 
         <div id="xinAdminControls" hidden>
@@ -592,17 +620,18 @@
             <label for="xinAdminEmail">SUPER ADMIN · PROMOTE USER BY EMAIL</label>
             <div class="xin-admin-input-row">
               <input id="xinAdminEmail" type="email" placeholder="user@example.com" autocomplete="off" required />
-              <button id="xinAdminSubmit" type="submit">MAKE ADMIN ↗</button>
+              <button id="xinAdminSubmit" type="submit">Jadikan admin</button>
             </div>
             <p>Hanya SUPER ADMIN yang bisa mengubah role akun.</p>
           </form>
         </div>
 
         <div class="xin-admin-users-head">
-          <div><strong>USER MANAGEMENT</strong><small>Kelola akses akun dan pantau status pengguna.</small></div>
+          <div><strong>Daftar pengguna</strong> <output id="adminMatchCount"></output><small>Kelola akses akun dan pantau status pengguna.</small></div>
         </div>
         <div class="xin-admin-toolbar">
           <input
+            aria-label="Cari pengguna"
             id="xinAdminSearch"
             type="search"
             placeholder="Cari email, nama, atau ID akun..."
@@ -616,6 +645,12 @@
             <option value="banned">Akun dibatasi</option>
             <option value="verified">Email terverifikasi</option>
             <option value="unverified">Email belum verifikasi</option>
+          </select>
+          <select id="adminSort" aria-label="Urutkan daftar pengguna">
+            <option value="default">Urutan awal</option>
+            <option value="newest">Terbaru daftar</option>
+            <option value="recent">Terakhir login</option>
+            <option value="name">Nama A–Z</option>
           </select>
         </div>
         <div id="xinAdminList" class="xin-admin-users">
@@ -757,6 +792,7 @@
         <p>Hitung langsung dengan tombol atau keyboard.</p>
       </div>
 
+      <div class="calc-desk">
       <div class="calculator">
         <div class="calc-top">
           <span>XIN CALCULATOR</span>
@@ -796,6 +832,11 @@
 
         <div class="calc-footer">POWERED BY XIN</div>
       </div>
+      <aside class="calc-log">
+        <header><h3>Riwayat hitungan</h3><button type="button" class="icbtn" id="clearLog" title="Bersihkan riwayat" aria-label="Bersihkan riwayat" disabled><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#trash-2" /></svg></button></header>
+        <p>Pilih hasil untuk memakainya lagi.</p>
+        <div id="calcLog" aria-live="polite">Belum ada hitungan.</div>
+      </aside></div>
     </section>
     <section data-page="xin-code-studio" class="section xin-code-section" id="xin-code-studio">
       <div class="section-label">STUDIO KREATIF</div>
@@ -807,7 +848,8 @@
         <div class="xin-code-toolbar">
           <div><strong>✦ XIN CODE STUDIO</strong><small>HTML · CSS · JAVASCRIPT · IMPORT FILES</small></div>
           <div class="xin-code-actions">
-            <button id="xinCodeOpenFiles" type="button">＋ Buka file</button
+            <button id="codeVersions" type="button" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#history" /></svg> Versi</button>
+            <button id="xinCodeOpenFiles" type="button">Buka file</button
             ><input
               id="xinCodeFileInput"
               type="file"
@@ -953,7 +995,7 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
       </div>
 
       <div class="language-card">
-        <div class="language-icon">🌐</div>
+        <div class="language-icon"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#languages" /></svg></div>
         <h3>Bahasa aktif</h3>
 
         <div class="language-select-wrapper">
@@ -973,7 +1015,7 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
 
       <div class="translator-card">
         <div class="translator-top">
-          <span>🌐 LANGUAGE TRANSLATOR</span>
+          <span><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#languages" /></svg> Terjemahan teks</span>
         </div>
 
         <div class="translator-languages">
@@ -1010,6 +1052,7 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
         <div class="translator-result-area">
           <div class="translator-result-heading">
             <label>HASIL TERJEMAHAN</label>
+            <button id="downloadTranslation" aria-label="Unduh terjemahan TXT" type="button" disabled><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#download" /></svg> TXT</button>
             <button id="copyTranslation" type="button">Salin</button>
           </div>
           <div id="translateResult" class="translator-result">Hasil terjemahan muncul di sini.</div>
@@ -1024,7 +1067,7 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
           <div>
             <span class="section-label">KOLEKSI ALAT</span>
             <h2 id="xinToolsTitle">Xin <span>Tools</span></h2>
-            <p>Cari dan buka alat yang kamu butuhkan.</p>
+            <p id="toolsSummary" role="status"></p>
           </div>
           <button id="closeXinTools" class="xin-tools-close" type="button" aria-label="Tutup alat">×</button>
         </div>
@@ -1033,12 +1076,14 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
           ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#search" /></svg
           ><input type="search" id="findTool" aria-label="Cari alat" placeholder="Cari nama atau fungsi alat..."
         /></label>
+          <button type="button" id="pinnedOnly" aria-pressed="false" aria-label="Alat favorit"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#star" /></svg><span>Favorit</span></button>
           <select id="categoryTool" aria-label="Kategori alat"><option value="">Semua</option></select>
         </div>
         <p id="toolEmpty" hidden>Tidak ada alat yang cocok.</p>
         <div class="xin-tools-grid" id="xinToolsGrid"></div>
         <div class="xin-tool-workspace" id="xinToolWorkspace" hidden>
-          <button class="xin-back-tools" id="backXinTools" type="button">← ALL TOOLS</button>
+          <div class="tool-commands"><button class="xin-back-tools" id="backXinTools" type="button">← Semua alat</button>
+          <button class="nova-action" type="button" id="pinTool" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#star" /></svg> <span>Favorit</span></button></div>
           <div id="xinToolActive"></div>
         </div>
       </div>
@@ -1061,7 +1106,9 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
           ><svg class="ico" aria-hidden="true"><use href="assets/icons.svg#chevron-right" /></svg
         ></a>
         <div class="xin-theme-presets" aria-label="Theme presets">
-          <button type="button" data-xin-theme-choice="sky">
+          <button type="button" data-xin-theme-choice="nova">
+            <i class="xin-theme-swatch nova"></i><span>Neon City</span></button
+          ><button type="button" data-xin-theme-choice="sky">
             <i class="xin-theme-swatch sky"></i><span>Langit</span></button
           ><button type="button" data-xin-theme-choice="light">
             <i class="xin-theme-swatch light"></i><span>Terang</span>
@@ -1411,6 +1458,7 @@ Belum ada error. Jalankan kode untuk melihat hasilnya.</pre
     <script src="translate.js"></script>
 
     <script src="favorite-prompts.js"></script>
+    <script src="nova.js"></script>
     <script src="music-player.js"></script>
   </body>
 </html>

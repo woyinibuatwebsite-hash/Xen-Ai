@@ -14,6 +14,7 @@
 
   const presets = {
     light: { accent: "#5741c9", blue: "#6355da" },
+    nova: { accent: "#b19aff", blue: "#6b53ff" },
     sky: { accent: "#a69cff", blue: "#735bfc" },
     midnight: { accent: "#55eaff", blue: "#5378ff" },
     crimson: { accent: "#ff4b64", blue: "#b51f42" },
@@ -88,9 +89,9 @@
       settings = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     } catch (_) {}
     if (!settings || !presets[settings.theme]) {
-      root.dataset.xinTheme = "sky";
+      root.dataset.xinTheme = "nova";
       root.dataset.xinWallpaper = "";
-      applyTheme("sky", false);
+      applyTheme("nova", false);
       return;
     }
     root.dataset.xinWallpaper = settings.wallpaper || "";
@@ -128,7 +129,7 @@
   });
 
   accentInput?.addEventListener("input", () => {
-    const theme = presets[root.dataset.xinTheme] ? root.dataset.xinTheme : "sky";
+    const theme = presets[root.dataset.xinTheme] ? root.dataset.xinTheme : "nova";
     setAccent(accentInput.value, presets[theme].blue);
     save({ theme, accent: accentInput.value, wallpaper: root.dataset.xinWallpaper || "" });
     if (status) status.textContent = "Warna aksen diperbarui.";
@@ -141,15 +142,15 @@
       return;
     }
     root.dataset.xinWallpaper = value;
-    const theme = presets[root.dataset.xinTheme] ? root.dataset.xinTheme : "sky";
+    const theme = presets[root.dataset.xinTheme] ? root.dataset.xinTheme : "nova";
     save({ theme, accent: accentInput?.value || presets[theme].accent, wallpaper: value });
     if (status) status.textContent = value ? "Background berhasil diterapkan." : "Background custom dihapus.";
   });
 
   defaultButton?.addEventListener("click", () => {
-    root.dataset.xinTheme = "sky";
+    root.dataset.xinTheme = "nova";
     root.dataset.xinWallpaper = "";
-    applyTheme("sky", false);
+    applyTheme("nova", false);
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch (_) {}

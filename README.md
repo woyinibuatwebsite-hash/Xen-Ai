@@ -2,6 +2,17 @@
 
 Ruang kreatif Xin untuk chat, editor, alat bantu dan game. Versi ini melanjutkan aplikasi dari commit `e92ce546df4bb3b0ea1eba245d1bba3584ab3712` di `woyinibuatwebsite-hash/Xen-Ai`.
 
+## Neon City · Tampilan dan fitur lokal
+
+Tema awal Neon City memakai ilustrasi WebP responsif. Tema Langit, Anime BG, tema terang, dan latar URL pilihan pengguna tetap tersedia di Pengaturan. Di HP, menu bawah membuka chat, koleksi prompt, studio, tools, dan game. Menu samping tetap memuat navigasi lengkap.
+
+- **Ruang prompt** menyediakan delapan contoh. Tombol penanda di kolom chat bisa menyimpan draf atau teks pesan pengguna. Pakai memasukkan isi ke draf tanpa mengirimkannya. Pilih Tersimpan untuk mencari, mengubah, menghapus, mengekspor, atau mengimpor koleksi JSON. Impor melewati duplikat dan menolak isi yang rusak. Maksimal 200 item, 4.000 karakter per prompt, dan 4 MB per berkas impor.
+- **Cari di chat ini** menelusuri pesan yang dimuat di percakapan saat ini. Gunakan Enter dan Shift+Enter untuk berpindah.
+- **Code Studio** menyimpan versi HTML, CSS, dan JS melalui Versi atau Ctrl/Cmd+S. Memulihkan versi memerlukan konfirmasi dan menjalankan pratinjau di iframe sandbox. Unduh berkas HTML untuk cadangan terpisah.
+- **Xin Tools** dapat ditandai sebagai favorit setelah dibuka. Filter favorit bisa digabung dengan kategori dan pencarian. Kalkulator menyimpan 30 hasil terakhir selama halaman terbuka. Hasil terjemahan bisa diunduh sebagai TXT. Tiga studio generatif menyediakan contoh isian yang dapat diedit tanpa memanggil model.
+- **Admin** bisa mengurutkan hasil filter berdasarkan nama, tanggal pendaftaran, atau waktu login terakhir. Jumlah hasil dihitung dari daftar yang berhasil dimuat.
+- Prompt, favorit alat, dan versi kode memakai penyimpanan browser terpisah per akun dan per origin. Koleksi tamu dan prompt versi lama di browser yang sama tersedia melalui mode tamu. Data tidak disinkronkan ke server atau antar domain. Jangan simpan rahasia di perangkat bersama. Menghapus data situs bisa menghilangkan koleksi dan versi. Pindahkan prompt lewat Ekspor dan Impor jika berganti perangkat atau domain.
+
 ## Menjalankan aplikasi
 
 Gunakan Node.js 22 atau 24 dan npm. Dari direktori utama jalankan
@@ -25,7 +36,8 @@ Simpan seluruh kredensial **server** di environment Vercel. Jangan memasukkan ni
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Pemeriksaan sesi, harus sesuai dengan proyek publik SDK di halaman |
 | `SUPABASE_SERVICE_ROLE_KEY` | Akses server untuk riwayat, penyimpanan yang diizinkan, statistik dan administrasi |
 | `XIN_SUPER_ADMIN_EMAIL` | Akun pemilik dengan email terkonfirmasi |
-| `GROQ_API_KEY` | Chat utama, terjemahan, transkripsi, Code Studio dan Web Builder |
+| `XKIRO_API_KEY`, `XKIRO_BASE_URL`, `XKIRO_MODEL` | Prioritas chat di branch ini bila ketiganya tersedia. Lihat [konfigurasi XKiro](docs/xkiro-integration.md) |
+| `GROQ_API_KEY` | Chat ketika XKiro tidak tersedia, terjemahan, transkripsi, Code Studio dan Web Builder |
 | `GROQ_VISION_MODEL` | Opsional, pilih model gambar yang tersedia di akun Groq |
 | `TOKENMURAH_API_KEY`, `CLAUDE_FALLBACK_MODEL` | Cadangan Claude melalui integrasi lama. Kunci mengaktifkan cadangan, nama model opsional |
 | `POLLINATIONS_API_KEY` dan pengaturan model yang sudah ada | Image Studio dan Video Studio |

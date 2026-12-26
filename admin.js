@@ -12,6 +12,9 @@
   const filter = document.getElementById("xinAdminFilter");
   if (!client || !section || !form || !list) return;
 
+  const sort = document.getElementById("adminSort");
+  const matchCount = document.getElementById("adminMatchCount");
+  const names = new Intl.Collator("id",{sensitivity:"base",numeric:true});
   let superAdmin = false;
   let userCache = [];
   let currentUserId = null;
@@ -136,6 +139,13 @@
       return matchesText && matchesRole;
     });
 
+    if (sort.value === "name") {
+      visible.sort((a,b) => names.compare(a.displayName || a.email, b.displayName || b.email));
+    } else if (sort.value === "recent" || sort.value === "newest") {
+      const key = sort.value === "recent" ? "lastSignInAt" : "createdAt";
+      visible.sort((a,b) => (Date.parse(b[key]) || 0) - (Date.parse(a[key]) || 0));
+    }
+    matchCount.textContent = visible.length.toLocaleString("id-ID") + " / " + userCache.length.toLocaleString("id-ID");
     if (!visible.length) {
       const empty = document.createElement("p");
       empty.className = "xin-admin-empty";
@@ -271,6 +281,9 @@
     section.hidden = nav.hidden = true;
     list.replaceChildren();
     form.reset();
+    sort.value = "default";
+    filter.value = "all";
+    matchCount.textContent = "";
     if (search) search.value = "";
   }
   async function loadAdminPanel() {
@@ -339,6 +352,7 @@
   refresh?.addEventListener("click", loadAdminPanel);
   search?.addEventListener("input", renderUsers);
   filter?.addEventListener("change", renderUsers);
+  sort.addEventListener("change", renderUsers);
   window.addEventListener("xin-auth-session", (event) => {
     const session = event.detail?.session || null;
     if (!session?.access_token) {

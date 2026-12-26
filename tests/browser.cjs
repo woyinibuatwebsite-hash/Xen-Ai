@@ -165,6 +165,83 @@ async function app(browser, mobile) {
   try {
     await p.goto(origin);
     await wait("#prompt");
+    const shelf = "#xenFavoritePrompts";
+    const openShelf = () => click(mobile ? '#dock [data-dock="promptShelf"]' : "#promptShelf");
+    await p.evaluate(() => localStorage.setItem("xen.favoritePrompts.v1", JSON.stringify(["Prompt lama"])));
+    await openShelf();
+    assert.match(await text(shelf), /Prompt lama/);
+    await click(shelf + " .nova-tabs button:first-child");
+    assert.equal(await p.locator(shelf + " article").count(), 8);
+    await p.fill(shelf + ' input[type="search"]', "kuis");
+    await click(shelf + " article .nova-action");
+    assert.match(await p.inputValue("#prompt"), /kuis tentang/);
+    assert.ok(!seen.includes("/api/chat"));
+    const example = '<img src=x onerror="throw 1"> contoh';
+    await p.fill("#prompt", example);
+    await click("#shelfCompose");
+    await p.fill(shelf + ' input[name="title"]', "Kode tes");
+    await click(shelf + " [type=submit]");
+    await wait(shelf + " article");
+    assert.equal(await p.locator(shelf + " img").count(), 0);
+    await click(shelf + " article:first-child [aria-label='Edit prompt']");
+    await p.fill(shelf + " textarea", "Rancang taman bacaan.");
+    await click(shelf + " [type=submit]");
+    const exported = p.waitForEvent("download");
+    await click(shelf + " footer button");
+    const data = JSON.parse(await fs.readFile(await (await exported).path(), "utf8"));
+    assert.equal(data[0].body, "Rancang taman bacaan.");
+    assert.equal(data[1].body, "Prompt lama");
+    await p.reload();
+    await wait("#prompt");
+    await openShelf();
+    await p.fill(shelf + " input[type=search]", "taman baca");
+    assert.equal(await p.locator(shelf + " article").count(), 1);
+    await click(shelf + " article .nova-action");
+    assert.equal(await p.inputValue("#prompt"), "Rancang taman bacaan.");
+    await openShelf();
+    await click(shelf + " article:first-child [aria-label='Hapus prompt']");
+    assert.equal(await p.locator(shelf + " article").count(), 1);
+    const uploadPrompts = (text) =>
+      p.setInputFiles(shelf + " input[type=file]", {
+        name: "prompts.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(text),
+      });
+    await uploadPrompts("[");
+    await p.getByText("Cadangan tidak valid.", { exact: false }).first().waitFor();
+    await uploadPrompts(JSON.stringify(data));
+    await p.getByText("1 prompt diimpor.", { exact: true }).waitFor();
+    assert.equal(await p.locator(shelf + " article").count(), 2);
+    await click(shelf + " header button");
+    await p.fill("#prompt", "");
+    if (mobile) {
+      await p.locator("#prompt").blur();
+      await click('#dock [data-dock="studio"]');
+      await click('.studio-jump a[href="#xin-image-studio"]');
+      await wait("#xin-image-studio.is-current");
+      await click('#dock a[href="#ai"]');
+      await wait("#ai.is-current");
+    }
+    for (const [route, field] of [
+      ["xin-image-studio", "xinImagePrompt"],
+      ["xin-video-studio", "xinVideoPrompt"],
+      ["xin-website-builder", "xenBuilderPrompt"],
+    ]) {
+      await go(route);
+      for (let i = 1; i <= 3; i++) {
+        await click(".is-current .creative-presets button:nth-child(" + i + ")");
+        assert.ok((await p.inputValue("#" + field)).length > 34);
+        assert.ok(
+          await p.locator(".is-current form select").evaluateAll((list) => list.every((el) => !!el.value)),
+        );
+      }
+      await p.fill("#" + field, "");
+    }
+    await go("ai");
+    console.log(
+      width,
+      "guest prompt migration, templates, edit, export/import, search, delete and 9 studio presets",
+    );
     for (const id of [
       "home",
       "games",
@@ -194,12 +271,24 @@ async function app(browser, mobile) {
     await p.keyboard.type("8/2+3");
     await p.keyboard.press("Enter");
     assert.equal(await p.inputValue("#calcDisplay"), "7");
+    await p.keyboard.type("3+5=");
+    await click("#calcLog button:last-child");
+    assert.equal(await p.inputValue("#calcDisplay"), "7");
+    await click("#clearLog");
+    assert.equal(await p.locator("#calcLog button").count(), 0);
     await go("ai");
     await click("#moreTools");
     assert.equal(await p.locator(".xin-tool-tile").count(), 108);
     await p.selectOption("#categoryTool", { label: "Kode" });
     await p.fill("#findTool", "CSV → JSON");
     assert.equal(await p.locator(".xin-tool-tile:visible").count(), 1);
+    await click('[data-tool="csvjson"]');
+    await click("#pinTool");
+    await click("#backXinTools");
+    await p.fill("#findTool", "");
+    await click("#pinnedOnly");
+    assert.equal(await p.locator(".xin-tool-tile:visible").count(), 1);
+    await click("#pinnedOnly");
     await click('[data-tool="csvjson"]');
     await p.fill("#xinInput", 'nama,kota\n"Xin, A",Bali');
     await click("#xinToolActions button:first-child");
@@ -248,6 +337,21 @@ async function app(browser, mobile) {
     await p.frameLocator("#xinCodePreview").getByText("Live 2").waitFor();
     await click("#xinCodeSize");
     assert.ok((await p.locator("#xinCodePreview").boundingBox()).width <= 375);
+    await click("#codeVersions");
+    await p.fill("#snapshots input", "Tes kode");
+    await click("#snapshots [type=submit]");
+    await wait("#snapshots article");
+    await click("#snapshots header button");
+    await p.fill("#xinCodeJs", "// Diubah");
+    await p.reload();
+    await wait("#xin-code-studio.is-current");
+    await click("#codeVersions");
+    await click("#snapshots article .nova-action");
+    await p.frameLocator("#xinCodePreview").getByText("Live 2").waitFor();
+    await click("#codeVersions");
+    await click("#snapshots [aria-label='Hapus versi']");
+    assert.equal(await p.locator("#snapshots article").count(), 0);
+    await click("#snapshots header button");
     await click("#xinCodeReset");
     console.log(width, "tools, calculator, sandbox + live code");
     await go("ai");
@@ -282,10 +386,22 @@ async function app(browser, mobile) {
     await p.reload();
     await wait("#accountOpen");
     assert.equal(await p.inputValue("#xinMusicVolume"), "24");
+    await openShelf();
+    assert.doesNotMatch(await text(shelf), /Prompt lama/);
+    await click(shelf + " .nova-tabs button:nth-child(2)");
+    assert.equal(await p.locator(shelf + " article").count(), 0);
+    await click(shelf + " header button");
+    await click("#moreTools");
+    await click("#pinnedOnly");
+    assert.equal(await p.locator(".xin-tool-tile:visible").count(), 0);
+    await click("#closeXinTools");
     await go("xin-admin");
     await wait(".x5-insights strong");
     assert.match(await text(".x5-insights"), /Percakapan.*7/);
+    await p.selectOption("#adminSort", "name");
+    assert.match(await text("#adminMatchCount"), /2 \/ 2/);
     await p.fill("#xinAdminSearch", "Reader");
+    assert.match(await text("#adminMatchCount"), /1 \/ 2/);
     assert.equal(await p.locator(".xin-admin-user").count(), 1);
     await click(".xin-admin-user-actions button:first-child");
     await wait(".x5-insights dialog[open]");
@@ -313,6 +429,11 @@ async function app(browser, mobile) {
     await p.fill("#translateInput", "Halo");
     await click("#translateButton");
     await p.waitForFunction(() => document.querySelector("#translateResult").textContent === "Hello");
+    const translated = p.waitForEvent("download");
+    await click("#downloadTranslation");
+    assert.equal(await fs.readFile(await (await translated).path(), "utf8"), "Hello");
+    await p.fill("#translateInput", "Teks lain");
+    assert.equal(await p.isDisabled("#downloadTranslation"), true);
     await go("ai");
     await p.fill("#prompt", "draf uji");
     await p.reload();
@@ -374,6 +495,17 @@ async function app(browser, mobile) {
     await wait(".ai-message .hl-key");
     await wait('[title="Jawab ulang"]');
     assert.match(await text(".ai-label"), /groq/);
+    await click("#searchThread");
+    await p.fill("#threadFinder input", "tidak-ditemukan-721");
+    assert.equal(await text("#threadFinder output"), "0 hasil");
+    const first = (await text(".user-message .msg-text")).slice(0, 4);
+    await p.fill("#threadFinder input", first);
+    await wait(".user-message .found-msg");
+    await click("#threadFinder button:last-child");
+    await click('.user-message [title="Simpan prompt"]');
+    assert.ok((await p.inputValue(shelf + " textarea")).startsWith(first));
+    await click(shelf + " header button");
+    console.log(width, "in-chat search, account separation, TXT download, pinning, calculator log, versions");
     await delay(100);
     await click('[title="Jawab ulang"]');
     await wait('[title="Edit sebagai chat baru"]');

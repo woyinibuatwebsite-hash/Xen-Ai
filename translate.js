@@ -23,7 +23,16 @@
     }
 
     let isTranslating = false, lastTranslation = "", activeRequest;
-    const invalidate = () => {lastTranslation = ""; activeRequest?.abort();};
+    const save = document.getElementById("downloadTranslation");
+    save.onclick = () => {
+      if (lastTranslation) XenUI.download("terjemahan-xen.txt", lastTranslation, "text/plain");
+    };
+    const invalidate = () => {
+      if (lastTranslation) result.textContent = "Hasil terjemahan muncul di sini.";
+      lastTranslation = "";
+      save.disabled = true;
+      activeRequest?.abort();
+    };
     for (const element of [from,to,input]) element.addEventListener("input", invalidate);
     let uid = window.xinCurrentSession?.user?.id;
     window.addEventListener("xin-auth-session", (e) => {
@@ -57,6 +66,7 @@
         document.getElementById("authLoginBtn").click();
         return;
       }
+      save.disabled = true;
       isTranslating = true;
       lastTranslation = "";
       activeRequest = new AbortController();
@@ -95,6 +105,7 @@
 
         if (activeRequest.signal.aborted) return;
         lastTranslation = result.textContent = data.translation;
+        save.disabled = !lastTranslation;
 
         if (status) {
           status.textContent = "Terjemahan selesai";
@@ -152,7 +163,12 @@
           return;
         }
 
+        const previousText = lastTranslation;
         invalidate();
+        if (previousText && previousText.length <= input.maxLength) {
+          input.value = previousText;
+          input.dispatchEvent(new Event("input"));
+        }
         const previous = from.value;
         from.value = to.value;
         to.value = previous;

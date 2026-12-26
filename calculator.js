@@ -89,6 +89,33 @@
     render();
   }
 
+  const log = document.getElementById("calcLog");
+  const clear = document.getElementById("clearLog");
+  function resetLog() {
+    log.textContent = "Belum ada hitungan.";
+    clear.disabled = true;
+  }
+  clear.onclick = resetLog;
+  window.addEventListener("xin-owner-change", () => { resetLog(); runAction("clear"); });
+  function remember(source, result) {
+    if (clear.disabled) log.replaceChildren();
+    clear.disabled = false;
+    const item = document.createElement("button"), value = document.createElement("strong");
+    value.textContent = result;
+    item.type = "button";
+    item.append(source.replaceAll("*","×").replaceAll("/","÷") + " =",value);
+    item.onclick = () => {
+      expression = result;
+      justEvaluated = true;
+      if (history) history.textContent = item.firstChild.textContent;
+      render();
+      display.scrollIntoView({block:"nearest"});
+    };
+    log.prepend(item);
+    log.scrollTop = 0;
+    if (log.childElementCount > 30) log.lastChild.remove();
+  }
+
   function runAction(action) {
     if (action === "clear") {
       expression = "";
@@ -120,6 +147,7 @@
       try {
         const result = format(calculate(expression));
         if (history) history.textContent = original.replaceAll("*", "×").replaceAll("/", "÷") + " =";
+        remember(original,result);
         expression = result;
         justEvaluated = true;
         render();
@@ -153,6 +181,7 @@
       active && active !== display && (active.matches("input, textarea, select") || active.isContentEditable);
     if (isEditingField) return;
 
+    if (event.key === "Enter" && active?.closest(".calc-log")) return;
     const key = event.key;
     if (/^[0-9.]$/.test(key)) {
       append(key);

@@ -289,14 +289,14 @@
       window.confirm("Ganti kode yang sedang kamu edit di Code Studio?")
     );
   }
-  XenUI.editCode = (code) => {
-    if (!mayReplace()) return false;
+  XenUI.restoreSnapshot = (code) => {
     Object.keys(starter).forEach((key) => (editors[key].value = code[key] || ""));
     switchTab("html");
     XenUI.go("xin-code-studio");
     runCode();
     return true;
   };
+  XenUI.editCode = code => mayReplace() && XenUI.restoreSnapshot(code);
   $("xinCodeDownload").addEventListener("click", () =>
     XenUI.download("xen-studio.html", XenUI.assemble(currentCode())),
   );
