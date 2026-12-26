@@ -165,6 +165,10 @@ async function app(browser, mobile) {
   try {
     await p.goto(origin);
     await wait("#prompt");
+    await p.waitForFunction(() => {
+      const styles = document.querySelector("#viewStyles");
+      return styles?.sheet && styles.media === "all";
+    });
     const shelf = "#xenFavoritePrompts";
     const openShelf = () => click(mobile ? '#dock [data-dock="promptShelf"]' : "#promptShelf");
     await p.evaluate(() => localStorage.setItem("xen.favoritePrompts.v1", JSON.stringify(["Prompt lama"])));

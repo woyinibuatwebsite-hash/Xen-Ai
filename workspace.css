@@ -79,6 +79,8 @@ body.rail-mini {
   --page: 0px;
 }
 [hidden],
+#xinToolsModal:not(.active),
+#xinNotifyPanel:not(.active),
 body > [data-page]:not(.is-current) {
   display: none !important;
 }

@@ -50,6 +50,16 @@ async function combine(pattern, ext) {
   await writeFile(out + "/" + name, code);
   console.log(name, Buffer.byteLength(code), "bytes");
 }
+// Legacy portfolio / studio rules are not needed to paint the initial chat.
+// Keep the original feature layer intact and let it load at lower priority.
+const views = source.get("style.css");
+const viewsHash = createHash("sha256").update(views).digest("hex").slice(0, 12);
+const viewsName = "features-" + viewsHash + ".css";
+await writeFile(out + "/" + viewsName, views);
+html = html.replace(
+  '<link rel="stylesheet" href="style.css" />',
+  `<link id="viewStyles" rel="stylesheet" href="${viewsName}" media="print" />`,
+);
 // Retain the Supabase SDK before its inline bootstrap. Keep DOMContentLoaded order.
 await combine(/<link rel="stylesheet" href="([\w.-]+\.css)" \/>/g, "css");
 await combine(/<script src="([\w.-]+\.js)"><\/script>/g, "js");

@@ -51,3 +51,19 @@ Lighthouse 13.9.1 menggunakan server statis lokal, halaman awal tanpa sesi, satu
 ## Batas verifikasi
 
 Pengujian jaringan sensitif memakai respons terkendali untuk Supabase Auth, Storage, permintaan AI, audio dan operasi admin. Login Google sebenarnya, pengiriman email pemulihan, panggilan model berbayar, pemutaran penuh tiap sumber musik atau video, aktivitas komunitas multiakun, kompatibilitas setiap tipe berkas dan perangkat Android fisik belum dibuktikan. Preset cahaya game, dunia 3D dan data simpanan lama dipertahankan. Pengujian tidak menyimpulkan seluruh sistem bebas bug. Rilis produksi memerlukan persetujuan terpisah seperti dijelaskan dalam [README](README.md).
+
+## Neon City · 26 Desember 2026
+
+Pembaruan tampilan dimulai dari `07f57c6` di branch preview. Commit `d6c418c` berisi tampilan dan fitur baru. Perubahan lanjutan memisahkan CSS portofolio dan studio dari CSS awal. Ketika diverifikasi, `main` sudah bergerak ke `94f00b3`. Perubahan ini tidak mengubah konfigurasi penyedia chat, basis data, atau sumber kedua game. Sebelum rilis, cocokkan perubahan `index.html`, `visual-refresh.css` dan `api/chat.js` di kedua branch. Perhatikan perbedaan syarat konfigurasi XKiro.
+
+| Temuan | Perbaikan | Pemeriksaan |
+| --- | --- | --- |
+| Navigasi HP hilang setelah memilih prompt meski keyboard sudah tertutup | Periksa tinggi layar yang terlihat dan status keyboard | Buka ulang koleksi setelah memasukkan prompt pada simulasi sentuh |
+| Kartu studio di tema terang terpotong | Pindahkan gaya gambar ke kartu baru, perbaiki kontras | Tinjau render pada HP dan desktop |
+| Kontras status bahasa dan pengaturan latar | Samakan warna teks dan latar dengan tema | Uji axe pada tema terang dan gelap |
+| CSS halaman awal membesar | Pisahkan berkas untuk fitur lain dengan nama berdasarkan isi | CSS pemblokir tampilan awal turun dari 140.549 ke 98.985 byte sebelum kompresi. Tes memastikan CSS tambahan aktif |
+| Koleksi lama di browser digunakan bersama | Pisahkan penyimpanan baru per akun, baca format lama saat mode tamu | Simulasikan perubahan sesi, periksa hasil setelah muat ulang, ekspor, impor, duplikasi dan JSON rusak |
+
+- Build, pemeriksaan sintaks, 35 tes Node dan alur Chromium desktop serta sentuh pada `tests/browser.cjs` lulus. Tes meliputi 94 pemeriksaan bawaan XEN CITY, kedua bentuk URL game, kegagalan modul serta coba lagi. Layanan luar tetap memakai data simulasi.
+- Pemeriksaan lebar halaman dan dialog pada 320, 390, 768, 1.024 dan 1.440 piksel tidak mendeteksi overflow horizontal pada 17 tampilan yang diuji. Pada lebar 390 piksel, axe tidak melaporkan pelanggaran untuk aturan A/AA yang dipilih pada 17 tampilan tersebut di kedua tema. Pemeriksaan ini tidak mencakup semua kondisi atau pembaca layar fisik.
+- Dua pengukuran Lighthouse mobile lokal pada build terakhir mencatat performa 90, aksesibilitas 100, praktik terbaik 100, SEO 100 dan CLS 0. Sebelum pemisahan CSS, satu pengukuran Neon City menghasilkan performa 89. Hasil lama di atas berasal dari build berbeda. Pengukuran di perangkat dan jaringan produksi dapat berbeda.

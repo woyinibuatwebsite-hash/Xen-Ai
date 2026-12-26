@@ -3,6 +3,8 @@
   const $ = (id) => document.getElementById(id);
   const all = (selector) => [...document.querySelectorAll(selector)];
   const body = document.body;
+  const viewStyles = $("viewStyles");
+  if (viewStyles) viewStyles.media = "all";
   const compact = matchMedia("(max-width:920px)");
   const root = document.documentElement;
   const video = document.querySelector(".bg-video");
