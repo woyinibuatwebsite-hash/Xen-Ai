@@ -97,7 +97,7 @@ export function loadSave(raw = {}, phone = false) {
     }),
     distance: num(s.distance, 0, 0, 1e10),
     jobs: int(s.jobs, 0, 0, 1e8),
-    hour: num(s.hour, 17.55, 0, 24),
+    hour: new Date().getHours() + new Date().getMinutes() / 60,
     weather: int(s.weather, 0, 0, 3),
     guide: s.guide !== false,
     autoLight: s.autoLight !== false,
@@ -673,7 +673,8 @@ export function game(s, toast = () => {}, save = () => {}) {
     g.clock += dt
     g.hit = Math.max(0, g.hit - dt)
     g.flash = Math.max(0, g.flash - dt)
-    s.hour = wrap(s.hour + dt / 65, 24)
+    const realNow = new Date()
+    s.hour = realNow.getHours() + realNow.getMinutes() / 60 + realNow.getSeconds() / 3600
     g.weather = s.weather || [1, 2, 3, 2, 1, 1, 2, 1][Math.floor(s.hour / 3)]
     lighting()
     bots(dt)
