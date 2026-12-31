@@ -1,3 +1,6 @@
+import { asphalt as road } from './reflections.js'
+import { boulevard } from './boulevard.js'
+import { facades, tower, lightCity } from './architecture.js'
 import { nila, circuit } from './nila.js'
 import * as T from './three.js'
 import {
@@ -61,70 +64,9 @@ function grain(tone, tiled = false) {
     }
   })
 }
-const road = std({ map: grain('#505160'), roughness: 0.62 }),
-  paving = std({ map: grain('#c0b9ad', true) })
+const paving = std({ map: grain('#c0b9ad', true) })
 const paint = std({ map: grain('#eeeeee'), roughness: 0.5 }),
   grass = std({ map: grain('#7c995a') })
-function curtain(i) {
-  const draw = (c, w, h, light) => {
-    const rnd = rng(i + 8)
-    c.fillStyle = light ? '#000' : ['#34465d', '#727889', '#173048', '#906c5a'][i]
-    c.fillRect(0, 0, w, h)
-    for (let j = 0; j < 8; j++)
-      for (let k = 0; k < 6; k++) {
-        const x = k * 43,
-          y = j * 32,
-          lit = rnd() < 0.27,
-          tmp = rnd()
-        c.fillStyle = light
-          ? lit
-            ? tmp < 0.6
-              ? '#ffbb67'
-              : '#86ceff'
-            : '#000'
-          : tmp > 0.6
-            ? '#536b82'
-            : '#2d4056'
-        c.fillRect(x + 3, y + 3, 38, i === 1 ? 21 : 26)
-        c.fillStyle = light ? '#040405' : '#2c3a4b'
-        c.fillRect(x + 20, y + 3, 1, 26)
-        if (!light) {
-          c.fillStyle = '#d2d6ed88'
-          c.fillRect(x, y, 42, 2)
-        }
-      }
-  }
-  return std({
-    map: texture(256, 256, (...a) => draw(...a, false)),
-    emissiveMap: texture(256, 256, (...a) => draw(...a, true)),
-    emissive: W,
-    metalness: 0.25,
-    roughness: 0.36,
-  })
-}
-const facades = [0, 1, 2, 3].map(curtain)
-function palm(b, x, z, h = 9, y = 0) {
-  b.pipe([x, y, z], [x + 0.46, y + h, z], 0.28, 0.13, 0x74543a, plain, 6, false)
-  for (let j = 0; j < 9; j++) {
-    const a = j * 2.4,
-      r = 2.45 + (j % 4) * 0.46
-    const pt = (d, height, m) => [
-      x + 0.46 + Math.sin(a) * d + m * Math.cos(a),
-      y + h + height,
-      z + Math.cos(a) * d - m * Math.sin(a),
-    ]
-    const c = [0x207052, 0x477f36, 0x84ad42][j % 3]
-    for (let s of [-1, 1]) {
-      const A = pt(0, 0, 0),
-        B = pt(r * 0.53, 0.73, 0.49 * s),
-        C = pt(r, -0.35 - j * 0.124, 0),
-        D = pt(r * 0.52, 1, 0)
-      b.face(A, B, C, D, c)
-      b.face(D, C, B, A, c)
-    }
-  }
-  b.floor(x, y + 0.01, z, 4, 4, W, shadow)
-}
 function fir(b, x, y, z, h) {
   b.box(x, y + h * 0.28, z, 0.42, h * 0.6, 0.42, 0x545135)
   for (let k = 0; k < 3; k++)
@@ -142,57 +84,6 @@ function fir(b, x, y, z, h) {
 function billboard(b, p, w, height, y, text, bg, fg) {
   const q = (r, Y) => v(move(p, r), Y)
   b.face(q(-w / 2, y), q(w / 2, y), q(w / 2, y + height), q(-w / 2, y + height), W, board(text, bg, fg))
-}
-const shopNames = [
-  'SAGARA',
-  'LUMEN',
-  'KOPI 99',
-  'SORA',
-  'VELO',
-  'ARUNA FM',
-  'METRO',
-  'NOIR',
-  'BAY HOTEL',
-  'HORIZON',
-  'PLAZA',
-  'STUDIO',
-]
-function tower(b, x, z, w, d, h, style, kind, angle = 0) {
-  const skin = facades[style % 4]
-  const tier = (x, z, w, d, y, h) => {
-    b.box(x, y + h / 2, z, w, h, d, W, skin, angle, w / 19, h / 25)
-    b.box(x, y + h + 0.17, z, w + 0.7, 0.47, d + 0.7, 0xd0cfc6, plain, angle)
-  }
-  b.floor(x, 0.025, z, w + 22, d + 22, W, shadow)
-  b.box(x, 2.9, z, w + 2, 5.8, d + 2, 0x49596b, glass, angle)
-  b.box(x, 5.68, z, w + 3, 0.34, d + 3, 0xbab9bc, plain, angle)
-  for (let s of [-1, 1])
-    for (let k = -2; k <= 2; k++) {
-      b.box(x + k * w * 0.216, 2.7, z + s * (d / 2 + 1.08), 0.51, 5.5, 0.45, stone)
-      b.box(x + s * (w / 2 + 1.12), 2.7, z + k * d * 0.216, 0.42, 5.5, 0.54, stone)
-    }
-  if (kind === 0) {
-    tier(x, z, w, d, 5.85, h * 0.51)
-    tier(x, z, w * 0.77, d * 0.77, 6 + h * 0.51, h * 0.32)
-    tier(x, z, w * 0.49, d * 0.49, 6.2 + h * 0.83, h * 0.17)
-    b.pipe([x, h + 6, z], [x, h + 16, z], 0.5, 0.1, dark)
-  } else if (kind === 1) {
-    for (let i = 0; i < 4; i++) {
-      tier(x, z, w - 0.7 * i, d - 0.7 * i, 6 + (h * i) / 4, h / 4)
-      b.box(x, 5.93 + (h * i) / 4, z, w + 1, 0.18, d + 1, style % 2 ? 0x66e2ff : 0xffcd86, neon)
-    }
-  } else if (kind === 2) {
-    tier(x, z, w * 0.62, d, 5.8, h)
-    tier(x - w * 0.33, z, w * 0.28, d * 0.83, 5.8, h * 0.69)
-    for (let s of [-1, 1]) b.box(x + s * w * 0.297, 6 + h / 2, z, 1.76, h + 2, d + 0.41, stone)
-  } else {
-    tier(x, z, w, d, 5.83, h)
-    for (let i = 0; i < Math.min(12, h / 4); i++) b.box(x, 9 + i * 3.88, z, w + 1, 0.3, d + 1, 0xe3dbd2)
-  }
-  b.box(x, h + 6.6, z, 6, 1.7, 7, dark)
-  const txt = shopNames[style % shopNames.length]
-  billboard(b, { x, z: z + d / 2 + 1.41, h: 0, yaw: 0 }, 10, 2.22, 3.05, txt)
-  billboard(b, { x: x + w / 2 + 1.48, z, h: 0, yaw: -Math.PI / 2 }, 10, 2.22, 3.05, txt)
 }
 function home(b, x, z, style) {
   const wall = [0xf1e6da, 0xd2dbda, 0xefba8c, 0xd3cbad][style],
@@ -545,18 +436,11 @@ export function world(scene) {
             }
             continue
           }
-          defer(a, c, (g) => tower(g, a, c, w, d, h, id, kind))
+          const fronts = [l === 3, k === 3, l === 0, k === 0].flatMap((ok, i) => (ok ? [i] : []))
+          defer(a, c, (g) => tower(g, a, c, w, d, h, id, kind, fronts))
         }
     }
-  for (const x of X)
-    for (let z = -400; z < 836; z += 26) {
-      for (let k of [-1, 1]) {
-        const a = x + 16.25 * k
-        if (!clear(a, z, 3)) continue
-        const h = 7 + rnd() * 6
-        defer(a, z, (b) => palm(b, a, z, h))
-      }
-    }
+  const updateStreet = boulevard(scene, bucket)
   for (let j = 0; j < 6; j++)
     for (let i = 0; i < 18; i++) {
       const x = -358 + i * 37,
@@ -630,6 +514,7 @@ export function world(scene) {
   }
   function update(p, level, clock, night, wet) {
     spin(p, clock, level)
+    updateStreet(p, level)
     updateTerrain(p, level)
     for (const c of all) {
       let d = dist(c, p)
@@ -645,9 +530,9 @@ export function world(scene) {
       }
       if (c.details) c.details.visible = d < [295, 395, 555][level]
     }
-    for (let f of facades) f.emissiveIntensity = night * 1.89
-    road.roughness = 0.74 - wet * 0.53
-    road.metalness = 0.056 + wet * 0.36
+    lightCity(night)
+    road.roughness = 0.72 - wet * 0.37
+    road.metalness = 0.043 + wet * 0.21
     for (let l of sides) {
       l.unit.visible = dist(p, l.n) < 235
       if (!l.unit.visible) continue

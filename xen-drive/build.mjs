@@ -17,12 +17,15 @@ const css = read('style.css').replace(
   (_, p) =>
     'url(data:' + (p.endsWith('woff2') ? 'font/woff2' : 'image/webp') + ';base64,' + read(p, 'base64') + ')',
 )
-const js = outputFiles[0].text.replace(/<\/script/gi, '<\\/script')
+const js = outputFiles[0].text
+  .replaceAll('assets/arcade.webp', 'data:image/webp;base64,' + read('assets/arcade.webp', 'base64'))
+  .replace(/<\/script/gi, '<\\/script')
 const licenses = ['three', 'anton', 'manrope'].map((k) => read('licenses/' + k + '.txt')).join('\n')
 const page = read('index.html')
+  .replace(/<link rel="preload"[^>]+>/, '')
   .replace(/<base [^>]+>/, '')
   .replace(/<link rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
-  .replace(/<script type="module"[^>]*><\/script>/, () => '<script>' + js + '</script>')
+  .replace(/<script type="module"[^>]*>[\s\S]*?<\/script>/, () => '<script>' + js + '</script>')
   .replace(
     '</body>',
     () =>

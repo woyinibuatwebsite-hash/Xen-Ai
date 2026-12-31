@@ -1,3 +1,4 @@
+import { reflections } from './reflections.js'
 import { effects } from './effects.js'
 import * as T from './three.js'
 import { vehicle, cockpit } from './motor.js'
@@ -79,6 +80,17 @@ function atmosphere(scene) {
   const shader = (fragmentShader, side) =>
     new T.ShaderMaterial({ vertexShader: vert, fragmentShader, uniforms: u, side })
   const sky = add(scene, new T.Mesh(new T.SphereGeometry(3200, 30, 16), shader(skyFragment, T.BackSide)))
+  // Draw the sky only where no opaque geometry has written depth.
+  // A distant background also needs to fit inside the local reflection probe.
+  sky.material.vertexShader = `varying vec3 pos;
+    void main() {
+      vec4 p=modelMatrix*vec4(position,1.);
+      pos=p.xyz; gl_Position=projectionMatrix*viewMatrix*p;
+      gl_Position.z=gl_Position.w*.9999999;
+    }`
+  sky.renderOrder = 100
+  sky.frustumCulled = false
+  sky.material.depthWrite = false
   const sea = add(
     scene,
     new T.Mesh(new T.PlaneGeometry(6200, 6200), shader(seaFragment, T.FrontSide)),
@@ -91,26 +103,12 @@ function atmosphere(scene) {
   scene.add(key.target)
   Object.assign(key.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 0.5, far: 245 })
   key.shadow.camera.updateProjectionMatrix()
-  key.shadow.normalBias = 0.032
+  key.shadow.normalBias = 0.044
   key.shadow.bias = -0.00021
   const hemi = add(scene, new T.HemisphereLight(0xd2ecff, 0xe5cfbe, 1.15))
   const beam = add(scene, new T.SpotLight(0xfff7d4, 0, 64, 0.55, 0.55, 1.55))
   scene.add(beam.target)
   const point = add(scene, new T.PointLight(0x89b5ff, 0, 17, 1.6))
-  const rain = new Float32Array(6 * 530)
-  for (let i = 0; i < rain.length; i += 6) {
-    rain[i] = rnd() * 42 - 21
-    rain[i + 1] = rnd() * 26
-    rain[i + 2] = rain[i + 5] = rnd() * 42 - 21
-    rain[i + 3] = rain[i] + 0.077
-    rain[i + 4] = rain[i + 1] - 0.56
-  }
-  const buf = new T.BufferGeometry()
-  buf.setAttribute('position', new T.BufferAttribute(rain, 3))
-  const drops = add(
-    scene,
-    new T.LineSegments(buf, new T.LineBasicMaterial({ transparent: true, opacity: 0.39, color: 0xd5edff })),
-  )
   let cloud = 0
   function update(game, cam, dt) {
     const { s, p, clock, weather } = game,
@@ -123,17 +121,17 @@ function atmosphere(scene) {
     u.day.value = day
     u.cloud.value = cloud
     u.t.value = clock
-    u.sun.value.set(0.34, alt, Math.cos(t)).normalize()
+    u.sun.value.set(0.012 + alt * 0.38, alt, Math.cos(t)).normalize()
     const col = new T.Color()
     u.horizon.value
       .setRGB(0.115, 0.175, 0.35)
       .lerp(col.setRGB(0.75, 0.874, 1), day)
-      .lerp(col.setRGB(1, 0.55, 0.42), warm * day)
+      .lerp(col.setRGB(1, 0.724, 0.524), warm * day)
       .lerp(col.setRGB(0.51, 0.57, 0.69).multiplyScalar(0.25 + 0.75 * day), cloud)
     u.topColor.value
       .setRGB(0.018, 0.023, 0.1)
       .lerp(col.setRGB(0.092, 0.43, 0.82), day)
-      .lerp(col.setRGB(0.23, 0.175, 0.5), warm)
+      .lerp(col.setRGB(0.16, 0.32, 0.505), warm)
       .lerp(col.setRGB(0.19, 0.23, 0.32).multiplyScalar(0.22 + day), cloud)
     sky.position.copy(cam.position)
     scene.fog.color.copy(u.horizon.value).convertSRGBToLinear()
@@ -145,27 +143,18 @@ function atmosphere(scene) {
     key.position.copy(key.target.position).addScaledVector(u.sun.value, 92)
     key.position.y = p.h + Math.max(26, Math.abs(alt) * 90)
     key.intensity = 0.26 + day * (3.15 - warm * 0.65) * (1 - cloud * 0.92)
-    key.color.set(0x8b9afd).lerp(col.set(0xfff8ea), day).lerp(col.set(0xffa666), warm)
-    hemi.color.set(0x9ea6ff).lerp(col.set(0xe1eeff), day)
-    hemi.groundColor.set(0x917cba).lerp(col.set(0xc1afa3), day)
-    hemi.intensity = 0.77 + day * (1.05 - 0.3 * cloud)
+    key.color.set(0xc6dcff).lerp(col.set(0xfff8ea), day).lerp(col.set(0xffa666), warm)
+    hemi.color.set(0x95baf5).lerp(col.set(0xe1eeff), day)
+    hemi.groundColor.set(0x8f93bd).lerp(col.set(0xc1afa3), day)
+    hemi.intensity = 0.57 + day * (0.98 - 0.3 * cloud)
     const a = move(p, 0, 2.41),
       b = move(p, 0, 26)
     beam.position.set(a.x, p.h + 0.87, a.z)
     beam.target.position.set(b.x, p.h - 0.9 + Math.sin(p.tilt) * 26, b.z)
-    beam.intensity = p.lights ? 405 : 0
+    beam.intensity = p.lights ? 288 : 0
     const post = move(game.road, 8, 7)
     point.position.set(post.x, p.h + 7, post.z)
     point.intensity = s.quality ? 120 * night : 0
-    drops.visible = weather === 3 && !(game.road.edge.id === 'KA0' && game.road.s > 160 && game.road.s < 515)
-    if (drops.visible) {
-      drops.position.set(p.x, p.h - 2, p.z)
-      for (let j = 1; j < rain.length; j += 6) {
-        rain[j] = (rain[j] + 26 - dt * 18) % 26
-        rain[j + 3] = rain[j] - 0.56
-      }
-      buf.attributes.position.needsUpdate = true
-    }
     return [night, Math.max(0, cloud * 2 - 1)]
   }
   return { key, update }
@@ -176,15 +165,19 @@ export function view3D(canvas, game) {
   if (!ctx) return null
   const renderer = new T.WebGLRenderer({ canvas, context: ctx })
   renderer.toneMapping = T.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.17
+  renderer.toneMappingExposure = 1.08
   renderer.shadowMap.type = T.PCFSoftShadowMap
   const scene = new T.Scene(),
     cam = add(scene, new T.PerspectiveCamera(63, 1, 0.064, 4000))
+  cam.layers.enable(1)
+
   scene.fog = new T.FogExp2(0xaed1ee, 0.005)
   const sky = atmosphere(scene),
     area = world(scene),
     walk = pedestrians(scene),
     inside = cockpit(cam)
+  inside.root.traverse((o) => o.layers.set(1))
+  const updateReflections = reflections(renderer, scene, cam)
   const models = new Map(),
     pool = [],
     gate = new Geo()
@@ -256,15 +249,25 @@ export function view3D(canvas, game) {
     let pitch = -p.tilt * Math.cos(game.camYaw) + game.camPitch
     const target = new T.Vector3()
     if (!s.cam) {
-      const length = (game.drift ? 8.3 : 7.35) + Math.abs(p.v) * 0.021
-      const r = clamp(0.233 + pitch, 0.04 - p.tilt, 0.94)
+      const portrait = cam.aspect < 1
+      const compact = s.touch && !portrait && innerHeight <= 720
+      const width = 2.22 * Math.abs(Math.cos(game.camYaw)) + 4.68 * Math.abs(Math.sin(game.camYaw))
+      const fit = portrait ? width / (cam.aspect * 1.08) + 0.8 : 0
+      const length = Math.max(fit, game.drift ? 8.3 : compact ? 6.91 : 6.47) + Math.abs(p.v) * 0.021
+      const r = clamp(0.171 + pitch, 0.04 - p.tilt, 0.94)
       cam.position.set(
         p.x - Math.sin(yaw) * Math.cos(r) * length,
-        p.h + h * 0.78 + Math.sin(r) * length,
+        p.h + h * 0.802 + Math.sin(r) * length,
         p.z + Math.cos(yaw) * Math.cos(r) * length,
       )
       cam.position.y = Math.max(p.h + 0.8, cam.position.y)
-      target.set(p.x, p.h + h * 0.76, p.z)
+      const focus =
+        game.zoom > 1
+          ? mix(1.14, h * 0.54, Math.min(1, (game.zoom - 1) * 2))
+          : compact || portrait
+            ? 0.75 + h * 0.22
+            : 1.07 + h * 0.24
+      target.set(p.x, p.h + focus, p.z)
     } else {
       const a = move(p, s.cam === 1 ? 0 : 0.337, s.cam === 1 ? 1.55 : -0.14)
       cam.position.set(a.x, p.h + (s.cam === 1 ? h * 0.77 + 0.15 : h * 0.89) + p.lift, a.z)
@@ -277,7 +280,7 @@ export function view3D(canvas, game) {
     }
     cam.lookAt(target)
     cam.rotateZ(p.roll * (s.cam === 2 ? 0.68 : 0.21))
-    cam.fov = (s.cam === 2 ? 72 : 59) + (cam.aspect < 1 ? 14 : 0) + Math.abs(p.v) * 0.126 + (p.boost ? 6 : 0)
+    cam.fov = (s.cam === 2 ? 72 : 54) + (cam.aspect < 1 ? 14 : 0) + Math.abs(p.v) * 0.126 + (p.boost ? 6 : 0)
     if (!s.cam && game.drift) cam.fov += 10
     if (game.zoom) cam.fov = clamp(cam.fov / game.zoom, 24, 106)
     cam.updateProjectionMatrix()
@@ -330,6 +333,7 @@ export function view3D(canvas, game) {
     area(p, s.quality, game.clock, night, wet)
     walk(game)
     updateFX(night, wet)
+    updateReflections(game, car, wet, dt, ratio)
     renderer.render(scene, cam)
   }
   resize()

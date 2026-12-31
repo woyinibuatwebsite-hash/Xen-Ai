@@ -2,12 +2,14 @@
   "name": "xen-drive",
   "private": true,
   "type": "module",
-  "version": "1.1.0-alpha.1",
+  "version": "1.2.0",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "offline": "node build.mjs"
+    "offline": "node build.mjs",
+    "renderer": "node build-three.mjs"
   },
   "devDependencies": {
-    "esbuild": "0.25.12"
+    "esbuild": "0.25.12",
+    "three": "0.180.0"
   }
 }

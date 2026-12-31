@@ -118,6 +118,7 @@ export function panels(g, store, map, play, isLite) {
             ? '<p>Mode ringan aktif. WebGL 2 tidak tersedia. Kualitas mengatur resolusi tampilan.</p>'
             : choice('Tampilan', 'lite', ['3D', 'Lite'])) +
           choice('Grafis', 'quality', ['Low', 'Medium', 'High']) +
+          `<div class="opt">Suasana ${options('scene', ['Siang', 'Senja', 'Hujan malam'], s.weather === 3 && s.hour >= 18 ? 2 : s.weather === 1 && s.hour >= 17 && s.hour < 18 ? 1 : s.weather === 1 && s.hour >= 10 && s.hour < 15 ? 0 : -1)}</div>` +
           choice('Transmisi', 'manual', ['Otomatis', 'Manual']) +
           choice('Tombol sentuh', 'touch', ['Mati', 'Aktif']) +
           choice('Kamera', 'cam', ['Luar', 'Depan', 'Kokpit']) +
@@ -259,6 +260,12 @@ export function panels(g, store, map, play, isLite) {
       g.startRace(Number(key.slice(4)), !!i)
       play()
       return
+    }
+    if (key === 'scene') {
+      s.hour = [13, 17.55, 20.5][i]
+      s.weather = i === 2 ? 3 : 1
+      g.weather = s.weather
+      g.lighting(true)
     }
     if (key === 'car') {
       if (g.select(i) && page() === 'dealer') open('garage')

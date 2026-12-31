@@ -1,6 +1,6 @@
 # XEN DRIVE — Ultimate Driving Simulator
 
-**Alpha 1.1 · Neon Coast** · Game mengemudi satu pemain untuk browser Android dan PC. Sagara adalah pulau fiktif dengan jaringan jalan baru yang dibuat khusus untuk XEN DRIVE.
+**1.2 · Grand Tour** · Game mengemudi satu pemain untuk browser Android dan PC. Sagara adalah pulau fiktif dengan jaringan jalan baru yang dibuat khusus untuk XEN DRIVE.
 
 ## Mainkan
 
@@ -25,6 +25,14 @@ GPS kini menampilkan panah dan jarak menuju belokan berikutnya saat simpang mend
 5. Buka **Jeda → Garasi** untuk membeli, memilih dan memodifikasi mobil. Cat, velg, neon dan spoiler gratis. Mesin, rem, kendali dan nitro punya tiga tingkat berbayar. Saldo dan hadiah memakai kredit dalam game.
 6. Pilih SPBU atau bengkel di peta. Berhenti di kotak dan gunakan tombol interaksi untuk membayar layanan. Jika terjebak atau mogok, gunakan **Jeda → Derek gratis**. Derek membatalkan aktivitas dan memulihkan sebagian kondisi mobil.
 7. Ketuk saldo untuk melihat XP, level, tujuh pencapaian dan rekor waktu.
+
+## Grand Tour
+
+Pilih **Pengaturan → Suasana** untuk pindah ke Siang, Senja, atau Hujan malam. Waktu terus berjalan. Pilih **Cuaca → Otomatis** untuk kembali ke siklus cuaca. Pilihan **3D → Medium** dan **3D → High** mengaktifkan pantulan lokal pada cat mobil, pantulan jalan datar dan berkas lampu volumetrik. Di HP, putar layar mendatar untuk melihat bodi mobil dan kedua sisi jalan.
+
+- Bodi memakai permukaan subdivisi B-spline, lengkungan roda terbuka, pelek logam, kaliper, rumah lampu, knalpot dan clearcoat. Mobil lalu lintas memakai model yang disederhanakan.
+- Pusat Sagara memiliki podium toko, kanopi, fasad lengkung, menara berundak, balkon, halte dan deretan palem yang dirender dengan GPU instancing.
+- Hujan dan percikan ban bergerak melalui vertex shader. Pendar lampu, etalase dan jendela mengikuti pencahayaan. Ketika **Low** aktif, jalan memakai material basah tanpa pass pantulan tambahan dan tanpa berkas volumetrik.
 
 ## Neon Coast
 
@@ -74,7 +82,7 @@ Mulai balapan dari menu aktivitas. Lewati gerbang biru sesuai urutan untuk melaw
 
 - Render utama menggunakan Three.js WebGL 2 dengan material PBR, peta pantulan lingkungan buatan, shader langit dan laut, siklus waktu, lampu dan cuaca. Mode Medium dan High mengaktifkan peta bayangan. Low mengurangi resolusi serta jarak gambar dan memakai bayangan kontak sederhana. Detail bangunan dimuat dan dilepas menurut jarak. Resolusi 3D ikut menyesuaikan beban.
 - Jika perangkat lambat, pilih **Pengaturan → Grafis → Low**. Pilihan **Tampilan → Lite** menggunakan Canvas 2D berperspektif dengan detail visual lebih sederhana. Mode ini juga aktif otomatis bila WebGL 2 tidak tersedia. Simulasi, peta, kendaraan, dan progres tetap sama.
-- Tampilan 3D memakai model prosedural bergaya semi-realistis. Ilustrasi sampul merupakan karya promosi terpisah. Refleksi memakai lingkungan simulasi. Kendaraan memakai model kemudi, suspensi dan kerusakan sederhana. Area berkendara dibatasi jalan dan kantong layanan. Pejalan kaki bersifat dekoratif. Penjemputan penumpang memakai interaksi di titik layanan. Interior memakai satu desain kokpit bersama. Belum ada multipemain atau sinkronisasi akun.
+- Tampilan 3D memakai model prosedural bergaya semi-realistis. Ilustrasi sampul merupakan karya promosi terpisah. Pantulan lingkungan diperbarui bertahap. Pada tanjakan dan ruas jalan tinggi, pantulan planar dinonaktifkan. Kendaraan memakai model kemudi, suspensi dan kerusakan sederhana. Area berkendara dibatasi jalan dan kantong layanan. Pejalan kaki bersifat dekoratif. Penjemputan penumpang memakai interaksi di titik layanan. Interior memakai satu desain kokpit bersama. Belum ada multipemain atau sinkronisasi akun.
 - Progres disimpan otomatis di `localStorage` pada kunci `xen-drive.sagara.v1`. Penyimpanan mencakup mobil, pembelian, kondisi, kredit, statistik, waktu, rekor dan pengaturan. Misi aktif dan koordinat kendaraan dimulai kembali sesudah halaman dimuat ulang. Penyimpanan terpisah menurut browser dan alamat situs. Mode privat, penghapusan data situs, serta kebijakan penyimpanan file lokal dapat membatasi penyimpanan.
 
 ## Struktur dan pengembangan
@@ -88,7 +96,9 @@ Mulai balapan dari menu aktivitas. Lewati gerbang biru sesuai urutan untuk melaw
 | `src/motor.js`, `view.js`, `effects.js`, `lite.js` | Mobil, interior, kamera, pencahayaan dan tampilan ringan |
 | `src/main.js`, `controls.js` | Siklus permainan, penyimpanan, input dan audio sintetis |
 | `src/hud.js`, `map.js`, `panels.js`, `icons.js` | Instrumen, menu, navigasi dan ikon SVG |
-| `tests/drive.test.mjs` | Tes logika dan perjalanan otomatis di setiap lintasan |
+| `src/architecture.js`, `src/boulevard.js` | Gedung, pertokoan dan objek jalan |
+| `src/surface.js`, `src/reflections.js`, `src/weather.js` | Subdivisi, pantulan, cahaya dan partikel |
+| `tests/drive.test.mjs`, `tests/surface.test.mjs` | Tes logika dan perjalanan otomatis di setiap lintasan |
 | `build.mjs` | Ekspor satu HTML mandiri |
 
 Dari dalam folder `xen-drive`, jalankan tes dengan Node.js 22 atau lebih baru.
@@ -108,8 +118,8 @@ Tes logika mencakup konektivitas, 240 rute antarlokasi, tabrakan, lampu, misi, p
 
 ## Aset dan integrasi
 
-- `src/three.js` memuat bagian Three.js r180 yang dipakai game. Lisensi MIT disertakan di `licenses/three.txt`.
+- `src/three.js` memuat bagian Three.js r180 yang dipakai game. Jalankan `npm run renderer` di direktori game untuk membuat ulang modul. Lisensi MIT disertakan di `licenses/three.txt`.
 - Anton dan Manrope disimpan lokal beserta lisensi di `licenses/anton.txt` dan `licenses/manrope.txt`.
-- Model kendaraan, bentuk kota, tekstur jalan, ikon, lingkungan dan audio dibuat secara prosedural atau digambar dengan kode untuk proyek ini. Sampul `assets/cover.webp` dibuat dengan bantuan generasi gambar untuk XEN DRIVE.
+- Model kendaraan, bentuk kota, tekstur jalan, ikon, lingkungan dan audio dibuat secara prosedural atau digambar dengan kode untuk proyek ini. Sampul `assets/cover.webp` dan tekstur etalase `assets/arcade.webp` dibuat dengan bantuan generasi gambar untuk XEN DRIVE.
 - Integrasi situs memakai kartu di beranda dan Games. Situs induk melayani `/xen-drive` dan `/xen-drive/`. Untuk memasang di jalur berbeda, sesuaikan `<base href="/xen-drive/">` di index.html. ZIP berisi sumber XEN DRIVE dan versi mandiri. File utama Xen AI dan XEN CITY tetap berada di repositori induk.
 

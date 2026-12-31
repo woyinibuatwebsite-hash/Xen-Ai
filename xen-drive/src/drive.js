@@ -34,7 +34,7 @@ export const cars = [
     tint: 4,
   },
 ]
-export const palette = [0x184cff, 0xe1e6f2, 0x12695a, 0xff5826, 0xa67dfc, 0xe42b52, 0x353842, 0xffd421]
+export const palette = [0x186ac8, 0xe1e6f2, 0x12695a, 0xff5826, 0xa67dfc, 0xe42b52, 0x353842, 0xffd421]
 export const tracks = [
   { title: 'Sagara Ring', path: 'C3 C2 C1 B1 A1 A2 A3 B3 C3', target: 105 },
   { title: 'Lintas Teluk', path: 'C2 C1 C0 J D0 D1 D2 C2', target: 126 },
@@ -694,6 +694,7 @@ export function game(s, toast = () => {}, save = () => {}) {
     if (!g.look && Math.abs(p.v) > 1) g.camYaw *= Math.exp(-dt * 4.4)
   }
   setPosition(move(onRoad(links.C2C3, 94, true), -3.25))
+  if (!s.cam) g.camYaw = 0.295
   return Object.assign(g, {
     tick,
     signal,

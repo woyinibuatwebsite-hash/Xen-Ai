@@ -1,3 +1,4 @@
+import { weatherFX } from './weather.js'
 import * as T from './three.js'
 import { texture, add, Geo, neon } from './geo.js'
 import { vehicle } from './motor.js'
@@ -82,8 +83,7 @@ export function effects(scene, g) {
   )
   rubber.frustumCulled = false
   skid.setDrawRange(0, 0)
-  const mist = pool(scene, 48, 1.12, 0xbbcfe9),
-    sparks = pool(scene, 14, 1.34, 0xff2c45)
+  const sparks = pool(scene, 14, 1.34, 0xff2c45)
   const lamps = pool(scene, 120, 4.8, 0xffcb96),
     posts = []
   for (const e of edges)
@@ -99,9 +99,8 @@ export function effects(scene, g) {
     }
   let cursor = 0,
     filled = 0,
-    lastCloud = 0,
     prev = null
-  const smoke = []
+  const atmosphere = weatherFX(scene, posts)
   const geo = new Geo()
   for (let side of [-1, 1]) {
     const a = [0, 0, -0.82],
@@ -159,16 +158,6 @@ export function effects(scene, g) {
       cursor = (cursor + 1) % 192
     }
     prev = { ...p }
-    if (g.clock - lastCloud > 0.055) {
-      for (let i of [-1, 1])
-        smoke.push({
-          ...move(p, i * 0.94, -1.53),
-          at: g.clock,
-          dx: i * (0.3 + Math.random()),
-          dz: Math.random() - 0.5,
-        })
-      lastCloud = g.clock
-    }
   }
   return (night, wet) => {
     guide()
@@ -184,14 +173,7 @@ export function effects(scene, g) {
       glow.rotation.set(-Math.PI / 2 + p.tilt, -p.yaw, 0, 'YXZ')
     }
     tracks()
-    let count = 0
-    while (smoke.length && g.clock - smoke[0].at > 1.1) smoke.shift()
-    for (const t of smoke) {
-      const a = g.clock - t.at
-      mist.attr.setXYZ(count++, t.x + t.dx * a, t.h + 0.31 + a * 0.75, t.z + t.dz * a)
-    }
-    mist.mat.opacity = 0.13
-    mist.show(count)
+    atmosphere(g, night, wet)
     let k = 0
     if (!s.cam) {
       for (const i of [-0.61, 0.61]) {
