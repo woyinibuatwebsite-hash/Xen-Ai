@@ -90,11 +90,11 @@ export function liteView(canvas, g) {
     const w = canvas.width,
       h = canvas.height,
       yaw = p.yaw + g.camYaw,
-      eye = move({ ...p, yaw }, 0, s.cam ? 1 : -7)
+      eye = move({ ...p, yaw }, 0, s.cam && s.cam !== 3 ? 1 : -7)
     const sky = s.hour < 6 || s.hour >= 18,
       zoom = (g.zoom || 1) * Math.min(h * 0.97, w * 0.9) * (s.cam === 1 ? 1.17 : 1),
-      alt = s.cam ? 1.5 : 3.25
-    const horizon = h * (s.cam ? 0.43 : 0.34) - g.camPitch * h * 0.6 + p.tilt * zoom
+      alt = s.cam && s.cam !== 3 ? 1.5 : 3.25
+    const horizon = h * (s.cam && s.cam !== 3 ? 0.43 : 0.34) - g.camPitch * h * 0.6 + p.tilt * zoom
     const co = Math.cos(yaw),
       si = Math.sin(yaw)
     const gradient = c.createLinearGradient(0, 0, 0, Math.max(1, horizon * 1.12))
@@ -226,7 +226,7 @@ export function liteView(canvas, g) {
       c.lineTo(w * 0.53, h * 0.8)
       c.fill()
     }
-    if (!s.cam)
+    if (!s.cam || s.cam === 3)
       car(
         w * 0.5,
         horizon + (zoom * alt) / 7,

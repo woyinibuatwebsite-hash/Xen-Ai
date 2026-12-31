@@ -1,8 +1,8 @@
 // Local reflections for the body and a separate, depth-clipped view
-// through the horizontal road plane. No screen-space history required.
+// through the local road tangent plane. No screen-space history required.
 import * as T from './three.js'
 import { texture, std, shadow } from './geo.js'
-import { rng, dist } from './network.js'
+import { rng, dist, onRoad } from './network.js'
 
 function aggregate() {
   return texture(1024, 1024, (c, w, h) => {
@@ -63,7 +63,7 @@ const roadUniforms = {
   mirrorMatrix: { value: new T.Matrix4() },
   rainfall: { value: 0 },
   mirrorAmount: { value: 0 },
-  waterHeight: { value: 0 },
+  waterPlane: { value: new T.Vector4(0, 1, 0, 0) },
 }
 export const asphalt = std({ map: aggregate(), roughness: 0.65 })
 asphalt.map.anisotropy = 8
@@ -82,7 +82,8 @@ asphalt.onBeforeCompile = (shader) => {
    varying vec3 roadWorld;
    uniform sampler2D mirrorView;
    uniform mat4 mirrorMatrix;
-   uniform float rainfall,mirrorAmount,waterHeight;
+   uniform float rainfall,mirrorAmount;
+   uniform vec4 waterPlane;
    ` +
     shader.fragmentShader
       .replace(
@@ -104,7 +105,7 @@ asphalt.onBeforeCompile = (shader) => {
     if(mirrorAmount>.001){
       vec4 coord=mirrorMatrix*vec4(roadWorld,1.);
       vec2 uv=coord.xy/max(.0001,coord.w)*.5+.5;
-      float heightFade=1.-smoothstep(.07,.39,abs(roadWorld.y-waterHeight));
+      float heightFade=1.-smoothstep(.08,.66,abs(dot(waterPlane,vec4(roadWorld,1.))));
       float fade=heightFade*(1.-smoothstep(50.,104.,length(vViewPosition)));
       float grazing=pow(1.-abs(normalize(roadWorld-cameraPosition).y),3.);
       float water=smoothstep(.046,.122,patchTone*.64+grit*.36);
@@ -166,10 +167,18 @@ export function reflections(renderer, scene, cam) {
     face = 6,
     lastWeather = 0,
     lastMirror = -1
-  function project(y) {
+  const tangent = new T.Vector3()
+  function project(p, road) {
+    const point = onRoad(road.edge, road.s + 3)
+    const prev = onRoad(road.edge, road.s - 3)
+    const elevation = (point.h - prev.h) / Math.max(0.01, dist(point, prev))
+    normal.set(-Math.sin(road.yaw) * elevation, 1, Math.cos(road.yaw) * elevation).normalize()
+    tangent.set(p.x, p.h + 0.055, p.z)
+    const constant = -normal.dot(tangent)
+    roadUniforms.waterPlane.value.set(normal.x, normal.y, normal.z, constant)
     cam.updateMatrixWorld()
     mirror.position.copy(cam.position)
-    mirror.position.y = 2 * y - cam.position.y
+    mirror.position.addScaledVector(normal, -2 * (cam.position.dot(normal) + constant))
     mirror.up.set(0, 1, 0).applyQuaternion(cam.quaternion).reflect(normal)
     cam.getWorldDirection(forward).reflect(normal)
     mirror.lookAt(forward.add(mirror.position))
@@ -178,7 +187,7 @@ export function reflections(renderer, scene, cam) {
     const e = mirror.projectionMatrix.elements
     roadUniforms.mirrorMatrix.value.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
     // Oblique near plane rejects terrain beneath the road.
-    clip.set(normal, -y).applyMatrix4(mirror.matrixWorldInverse)
+    clip.set(normal, constant).applyMatrix4(mirror.matrixWorldInverse)
     v.set(clip.normal.x, clip.normal.y, clip.normal.z, clip.constant)
     q.set((Math.sign(v.x) + e[8]) / e[0], (Math.sign(v.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14])
     v.multiplyScalar(2 / v.dot(q))
@@ -203,10 +212,10 @@ export function reflections(renderer, scene, cam) {
     }
     tick++
     roadUniforms.rainfall.value = wet
-    roadUniforms.waterHeight.value = p.h + 0.05
-    const flat = p.h < 0.24 && Math.abs(game.road.h - p.h) < 0.15
-    roadUniforms.mirrorAmount.value = level && flat ? 1 : 0
-    if (!flat) lastMirror = -1
+    const reflectable =
+      (p.h < 0.24 || wet > 0.16 || (game.zone === 1 && level === 2)) && Math.abs(game.road.h - p.h) < 0.15
+    roadUniforms.mirrorAmount.value = level && reflectable ? 1 : 0
+    if (!reflectable) lastMirror = -1
     strength.value = level ? 0.89 : 0
     if (!level) return
     const prev = renderer.getRenderTarget(),
@@ -215,7 +224,8 @@ export function reflections(renderer, scene, cam) {
     const invalid =
       changed || dist(p, anchor) > 52 || Math.abs(lastHour - s.hour) > 1.3 || lastWeather !== game.weather
     const cadence = (level === 2 ? 2 : 3) + (ratio < 0.8 ? 2 : 0) + (!wet && Math.abs(p.v) < 0.1 ? 2 : 0)
-    const reflect = flat && ((driver && invalid) || !dt || lastMirror < 0 || tick - lastMirror >= cadence)
+    const reflect =
+      reflectable && ((driver && invalid) || !dt || lastMirror < 0 || tick - lastMirror >= cadence)
     const moving = dist(p, anchor) > (level === 2 ? 12 : 19) || Math.abs(lastHour - s.hour) > 0.23
     if (!reflect && (!driver || (!invalid && !moving && face === 6))) return
     try {
@@ -244,7 +254,7 @@ export function reflections(renderer, scene, cam) {
         car.root.visible = driver
       }
       if (reflect) {
-        project(p.h + 0.055)
+        project(p, game.road)
         lastMirror = tick
       }
     } finally {

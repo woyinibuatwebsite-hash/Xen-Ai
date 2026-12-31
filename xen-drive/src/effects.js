@@ -1,3 +1,4 @@
+import { sheltered } from './trips.js'
 import { weatherFX } from './weather.js'
 import * as T from './three.js'
 import { texture, add, Geo, neon } from './geo.js'
@@ -84,16 +85,40 @@ export function effects(scene, g) {
   rubber.frustumCulled = false
   skid.setDrawRange(0, 0)
   const sparks = pool(scene, 14, 1.34, 0xff2c45)
+  const white = pool(scene, 64, 1.78, 0xdbf2ff),
+    red = pool(scene, 64, 1.59, 0xff2323),
+    stop = pool(scene, 64, 2.22, 0xff2721)
+  function trafficLamps(night, wet) {
+    let a = 0,
+      b = 0,
+      k = 0
+    for (const t of g.traffic) {
+      if (t.hidden || dist(t, p) > [95, 147, 232][s.quality]) continue
+      const length = [2.25, 2.26, 2.29, 2.17][t.style]
+      const vertical = t.slope || 0
+      for (const side of [-0.73, 0.73]) {
+        const h = move(t, side, length),
+          l = move(t, side, -length)
+        if (a < 64)
+          white.attr.setXYZ(a++, h.x, t.h + [0.58, 0.67, 0.86, 0.58][t.style] + vertical * length, h.z)
+        const y = t.h + [0.82, 0.86, 1.02, 0.79][t.style] - vertical * length
+        if (t.brake && k < 64) stop.attr.setXYZ(k++, l.x, y, l.z)
+        else if (b < 64) red.attr.setXYZ(b++, l.x, y, l.z)
+      }
+    }
+    white.mat.opacity = 0.1 + 0.59 * night + 0.21 * wet
+    red.mat.opacity = 0.13 + 0.48 * night + 0.18 * wet
+    stop.mat.opacity = 0.85
+    white.show(a)
+    red.show(b)
+    stop.show(k)
+  }
   const lamps = pool(scene, 120, 4.8, 0xffcb96),
     posts = []
   for (const e of edges)
     for (let i = 7; i < e.samples.length; i += 7) {
       const a = e.samples[i]
-      if (
-        a.s > e.len - 15 ||
-        (e.id === 'KA0' && a.s > 152 && a.s < 524) ||
-        (e.id === 'PQ' && Math.abs(a.s - 120) < 59)
-      )
+      if (a.s > e.len - 15 || sheltered({ edge: e, s: a.s }) || (e.id === 'PQ' && Math.abs(a.s - 120) < 59))
         continue
       posts.push(move(a, (i % 14 ? -1 : 1) * (e.width - 2.6)))
     }
@@ -115,7 +140,7 @@ export function effects(scene, g) {
   for (let j = 1; j < 10; j++) arrows.push(add(scene, first.clone()))
   function guide() {
     for (let o of arrows) o.visible = false
-    if (!g.gps.length || g.race || !g.mark || !s.guide) return
+    if (g.tour || !g.gps.length || g.race || !g.mark || !s.guide) return
     let gap = 7 + ((g.clock * 5) % 12),
       n = 0
     for (let j = 2; j < g.gps.length && n < 10; j++) {
@@ -174,8 +199,9 @@ export function effects(scene, g) {
     }
     tracks()
     atmosphere(g, night, wet)
+    trafficLamps(sheltered(g.road) ? 1 : night, wet)
     let k = 0
-    if (!s.cam) {
+    if (!s.cam || s.cam === 3) {
       for (const i of [-0.61, 0.61]) {
         const o = move(p, i, -2.36)
         sparks.attr.setXYZ(k++, o.x, p.h + 0.73 - 2.3 * p.tilt, o.z)

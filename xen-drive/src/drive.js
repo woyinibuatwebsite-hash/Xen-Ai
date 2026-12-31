@@ -1,3 +1,4 @@
+import { tours, sheltered } from './trips.js'
 import {
   arena,
   zones,
@@ -106,7 +107,8 @@ export function loadSave(raw = {}, phone = false) {
     volume: num(s.volume, 42, 0, 100),
     sense: num(s.sense, 1, 0.3, 2),
     touch: typeof s.touch === 'boolean' ? s.touch : phone,
-    cam: int(s.cam, 0, 0, 2),
+    cam: int(s.cam, 0, 0, 3),
+    wheel: s.wheel === true,
     parked: places.some((v) => v.id === s.parked) ? s.parked : null,
   }
 }
@@ -147,6 +149,7 @@ export function game(s, toast = () => {}, save = () => {}) {
     h: 0,
     yaw: 0,
     v: 0,
+    gas: false,
     gear: 1,
     rpm: 850,
     steer: 0,
@@ -182,7 +185,9 @@ export function game(s, toast = () => {}, save = () => {}) {
     message: '',
     distance: 0,
   }
-  const current = () => s.garage[s.index]
+  Object.defineProperty(g, 'carId', { get: () => g.tour?.car ?? s.index })
+  const current = () => g.tour?.vehicle ?? s.garage[s.index]
+  const trips = tours(g)
   function award(k) {
     if (s.badges[k]) return ''
     s.badges[k] = true
@@ -222,6 +227,7 @@ export function game(s, toast = () => {}, save = () => {}) {
       slip: 0,
       blink: 0,
     })
+    p.gas = false
     g.camYaw = g.camPitch = g.look = 0
     g.hit = 0
     g.place = nearby()
@@ -257,6 +263,7 @@ export function game(s, toast = () => {}, save = () => {}) {
     save()
   }
   function service() {
+    if (g.tour) return 'trips'
     const a = current(),
       v = nearby()
     if (Math.abs(p.v) > 1.1) return toast('Berhenti dulu')
@@ -487,7 +494,7 @@ export function game(s, toast = () => {}, save = () => {}) {
   }
   function drive(dt, input) {
     const a = current(),
-      car = cars[s.index],
+      car = cars[g.carId],
       u = a.upgrades
     let turn = input.x || 0,
       gas = input.gas,
@@ -547,7 +554,8 @@ export function game(s, toast = () => {}, save = () => {}) {
     let crash = 0
     // Sidewalks and forecourts are drivable. Curbs are a soft bump, not invisible walls.
     // Slow down on the pavement, but retain collision with actual traffic.
-    const curbX = next.x, curbZ = next.z
+    const curbX = next.x,
+      curbZ = next.z
     const curb = surface(next)
     const offroad = curb && curb.shoulder ? Math.max(0, curb.d - curb.limit + 0.94) : 0
     if (offroad > 0 && offroad < 3 && Math.abs(p.v) > 3) {
@@ -605,6 +613,7 @@ export function game(s, toast = () => {}, save = () => {}) {
     Object.assign(p, next, { h: road.h })
     g.road = road
     g.zone = road.edge.zone
+    if (g.tour) return
     s.distance += travel
     if (s.distance >= 500 && !s.badges[0]) {
       toast(award(0).slice(3))
@@ -639,8 +648,10 @@ export function game(s, toast = () => {}, save = () => {}) {
       o.v += clamp(speed - o.v, -dt * 20, dt * 4)
       if (yieldToPlayer) o.v = 0
       o.d += o.v * dt
-      const q = o.line.at(o.d, -3.2)
+      const q = o.line.at(o.d, o.lane ?? -3.2)
       q.yaw = o.yaw + delta(o.yaw, q.yaw) * Math.min(1, dt * 10)
+      if (o.v > 0.05) o.slope = Math.atan2(q.h - o.h, o.v * dt)
+      o.brake = blocked || light || o.v - speed > 1
       Object.assign(o, q)
       o.hidden = !!g.race && (o.leg.edge.zone !== 0 || g.race.t.parts.some((t) => t.edge === o.leg.edge))
     }
@@ -654,11 +665,7 @@ export function game(s, toast = () => {}, save = () => {}) {
   }
   let dark = null
   function lighting(reset = false) {
-    const active =
-      s.hour >= 18 ||
-      s.hour < 6.1 ||
-      g.weather === 3 ||
-      (g.road?.edge.id === 'KA0' && g.road.s > 145 && g.road.s < 535)
+    const active = s.hour >= 18 || s.hour < 6.1 || g.weather === 3 || sheltered(g.road)
     if (s.autoLight && (reset || dark !== active)) p.lights = active
     dark = active
   }
@@ -674,16 +681,18 @@ export function game(s, toast = () => {}, save = () => {}) {
       g.race.wait -= dt
       return
     }
+    p.gas = !!i.gas
     drive(dt, i)
     if (p.blink && p.v > 0) {
       if (p.blink * delta(signalHeading, p.yaw) > Math.PI / 4) turned = true
       if (turned && Math.abs(p.steer) < 0.17) p.blink = 0
     }
     g.place = nearby()
+    if (g.tour) g.updateTour(dt)
     scoreDrift(dt)
     races(dt)
     if (!g.race && g.mark && !g.job && dist(p, g.mark) < (g.mark.id ? 5 : 9)) {
-      toast('Tujuan tercapai')
+      toast(g.tour ? 'Rute selesai · Lanjut bebas atau pilih rute lain' : 'Tujuan tercapai')
       g.mark = null
     }
     if (!g.race && g.clock >= g.lastPin) {
@@ -696,6 +705,7 @@ export function game(s, toast = () => {}, save = () => {}) {
   setPosition(move(onRoad(links.C2C3, 94, true), -3.25))
   if (!s.cam) g.camYaw = 0.295
   return Object.assign(g, {
+    ...trips,
     tick,
     signal,
     lighting,

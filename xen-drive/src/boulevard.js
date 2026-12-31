@@ -219,6 +219,19 @@ export function boulevard(scene, bucket) {
       }
     }
   }
+  // Palms on the outside of the coastal expressway sit on structural planters.
+  const flyover = edges.find((e) => e.id === 'D0J')
+  for (let i = 19; i < flyover.len - 18; i += 16 + random() * 5) {
+    if (i > 196 && i < 375) continue
+    const p = onRoad(flyover, i)
+    for (let s of [-1, 1]) {
+      const a = move(p, s * (flyover.width + 2.55))
+      const b = bucket(a.x, a.z)
+      b.box(a.x, a.h - 1.06, a.z, 5.41, 2.32, 5.77, 0x8a8e90, plain, -a.yaw)
+      b.box(a.x, a.h + 0.19, a.z, 4.45, 0.32, 4.92, 0x43583f, plain, -a.yaw)
+      points.push({ x: a.x, y: a.h + 0.3, z: a.z, yaw: random() * tau, h: 0.85 + random() * 0.4, r: 0.93 })
+    }
+  }
   // The same three geometry buffers are reused along every boulevard.
   const matrix = new T.Object3D()
   const trees = palmTemplate().map((m) => {
@@ -237,7 +250,7 @@ export function boulevard(scene, bucket) {
     let i = 0
     for (const t of points) {
       if (dist(p, t) > [134, 192, 265][level]) continue
-      matrix.position.set(t.x, 0.193, t.z)
+      matrix.position.set(t.x, t.y ?? 0.193, t.z)
       matrix.scale.set(t.r, t.h, t.r)
       matrix.rotation.y = t.yaw
       matrix.updateMatrix()

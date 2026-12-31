@@ -1,3 +1,4 @@
+import { sheltered as inTunnel } from './trips.js'
 import * as T from './three.js'
 import { add } from './geo.js'
 import { rng, dist, move, clamp } from './network.js'
@@ -63,9 +64,9 @@ void main(){
    vec3 base=vec3(origin.x-19.5,origin.y,origin.z-19.5);
    float fall=16.+seed.x*5.;
    vec3 p=mod(seed*span+vec3(t*2.3,-t*fall,t*.63)-base,span)+base;
-   p+=vec3(.044,-.39,.016)*endpoint;
+   p+=vec3(.064,-.53,.016)*endpoint;
    float range=distance(cameraPosition,p);
-   alpha=.31*(1.-smoothstep(12.,24.,range))*(.58+.42*seed.z);
+   alpha=.43*(1.-smoothstep(12.,24.,range))*(.58+.42*seed.z);
    gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  #else
    float life=fract(seed.x+t*(1.32+seed.z*.82));
@@ -74,7 +75,7 @@ void main(){
    float plume=(1.-life)*life;
    vec3 p=vec3(side*(.925+spread*.46)+slip*life*1.5,.114+plume*(.52+seed.z*2.85),1.53+life*(.56+motion*3.2));
    vec4 mv=modelViewMatrix*vec4(p,1.);
-   alpha=(.76-life*.72)*motion*(wet*.24+abs(slip)*.62);
+   alpha=(.76-life*.72)*motion*(wet*.35+abs(slip)*.62);
    gl_Position=projectionMatrix*mv;
    gl_PointSize=clamp(scale*(.034+spread*(.23+abs(slip)*.58))/max(.12,-mv.z),1.,90.);
  #endif
@@ -125,7 +126,8 @@ export function weatherFX(scene, posts) {
     obj.layers.set(1)
     return obj
   }
-  const drops = particles(2120, true),
+  const trail = tireTrail(scene)
+  const drops = particles(2750, true),
     spray = particles(245, false)
   const bounds = new T.BoxGeometry(1, 1, 1)
   const headlights = beamMaterial(0xc8e2ff),
@@ -135,7 +137,8 @@ export function weatherFX(scene, posts) {
   for (const obj of [...pools, ...beams]) obj.layers.set(1)
   return function update(g, night, wet) {
     const { p, s, clock, weather } = g
-    const sheltered = g.road.edge.id === 'KA0' && g.road.s > 155 && g.road.s < 524
+    const sheltered = inTunnel(g.road)
+    trail(g, wet)
     uniforms.t.value = clock
     uniforms.origin.value.set(p.x, p.h, p.z)
     uniforms.wet.value = sheltered ? 0 : wet
@@ -143,7 +146,7 @@ export function weatherFX(scene, posts) {
     uniforms.slip.value = p.slip
     uniforms.scale.value = innerHeight * 0.84
     drops.visible = weather === 3 && !sheltered
-    drops.geometry.setDrawRange(0, [1140, 2460, 4240][s.quality])
+    drops.geometry.setDrawRange(0, [1340, 3650, 5500][s.quality])
     spray.visible = uniforms.motion.value > 0 && (uniforms.wet.value > 0.1 || Math.abs(p.slip) > 0.105)
     spray.position.set(p.x, p.h, p.z)
     spray.rotation.set(p.tilt, -p.yaw, 0, 'YXZ')
@@ -158,9 +161,10 @@ export function weatherFX(scene, posts) {
       obj.rotation.set(p.tilt - 0.012, -p.yaw - 0.024 * (i * 2 - 1), 0, 'YXZ')
       obj.scale.set(5.38, 1.86, 16.04)
     }
+    sodium.uniforms.tint.value.set(g.road.edge.id === 'D0J' ? 0x96edff : 0xffd7a0)
     sodium.uniforms.intensity.value = night * (0.174 + 0.16 * wet)
     let i = 0
-    if (night > 0.02 && s.quality > 0)
+    if (!sheltered && night > 0.02 && s.quality > 0)
       for (const lamp of posts) {
         if (dist(lamp, p) > (s.quality === 2 ? 122 : 75)) continue
         const obj = pools[i++]
@@ -171,5 +175,80 @@ export function weatherFX(scene, posts) {
         if (i === pools.length) break
       }
     while (i < pools.length) pools[i++].visible = false
+  }
+}
+
+// A ring of emitter samples follows the actual back axle. Old puffs remain
+// in world space as the car rotates or switches out of the slide.
+function tireTrail(scene) {
+  const count = 186,
+    geo = new T.BufferGeometry(),
+    birth = new Float32Array(count * 3),
+    xyz = new Float32Array(count * 3)
+  for (let i = 0; i < count; i++) birth[i * 3] = -100
+  const ages = new T.BufferAttribute(birth, 3),
+    pos = new T.BufferAttribute(xyz, 3)
+  geo.setAttribute('position', pos)
+  geo.setAttribute('start', ages)
+  const time = { value: 0 },
+    scale = { value: 0 }
+  const m = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    toneMapped: false,
+    uniforms: { time, scale },
+    vertexShader: `
+    attribute vec3 start;uniform float time,scale;varying float fade,seed;
+    void main(){
+      float age=time-start.x;
+      seed=start.y;
+      float pct=clamp(age/1.86,0.,1.);
+      fade=.39*start.z*pow(1.-pct,1.45)*step(0.,age);
+      vec3 spread=vec3((seed-.5)*1.92,.65+.87*seed,cos(seed*50.)*.83);
+      vec4 q=modelViewMatrix*vec4(position+age*spread,1.);
+      gl_Position=projectionMatrix*q;
+      gl_PointSize=fade<.002 ? 1.:clamp((.36+3.9*pct+seed*.56)*scale/max(1.,-q.z),1.,196.);
+    }`,
+    fragmentShader: `
+    varying float fade,seed;
+    void main(){
+      if(fade<.002)discard;
+      vec2 p=gl_PointCoord-.5;
+      float a=dot(p,p);
+      float w=.78+.14*sin(p.x*21.+5.*seed+sin(16.*p.y))+.08*cos(p.y*24.+5.*seed);
+      gl_FragColor=vec4(.77,.81,.85,fade*w*(1.-smoothstep(.0,.25,a)));
+    }`,
+  })
+  const smoke = add(scene, new T.Points(geo, m))
+  smoke.frustumCulled = false
+  smoke.layers.set(1)
+  const rand = rng(128)
+  let n = 0,
+    last = -4,
+    emitted = -4,
+    old = { x: 1e5, z: 1e5 }
+  return (g, wet) => {
+    const { p, clock } = g
+    if (clock < last || dist(old, p) > 13) {
+      for (let i = 0; i < count; i++) birth[i * 3] = -100
+      ages.needsUpdate = true
+      emitted = -4
+    }
+    if (clock > last + 0.016 && Math.abs(p.slip) > 0.118 && p.v > 5) {
+      for (let j = 0; j < (g.s.quality === 0 ? 2 : 4); j++) {
+        const a = move(p, (j % 2 ? -1 : 1) * (0.75 + rand() * 0.24), -1.42 - rand() * 0.42)
+        pos.setXYZ(n, a.x, a.h + 0.24, a.z)
+        ages.setXYZ(n, clock, rand(), clamp(Math.abs(p.slip) * 1.7, 0, 1) * (1 - wet * 0.45))
+        n = (n + 1) % count
+      }
+      ages.needsUpdate = pos.needsUpdate = true
+      emitted = clock
+    }
+    old.x = p.x
+    old.z = p.z
+    if (clock - last > 0.016 || clock < last) last = clock
+    time.value = clock
+    scale.value = innerHeight * 0.9
+    smoke.visible = clock - emitted < 1.86
   }
 }

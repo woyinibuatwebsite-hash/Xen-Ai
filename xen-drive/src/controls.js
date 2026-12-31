@@ -1,3 +1,4 @@
+import { sheltered } from './trips.js'
 import { clamp } from './network.js'
 const holds = {
   KeyW: 'gas',
@@ -27,12 +28,57 @@ const pressed = {
 export function inputs(g, active, act, photo, redraw) {
   const keys = new Set(),
     fingers = new Map()
-  let drag
+  let drag, turn
+  const wheel = document.getElementById('wheel')
+  let wheelValue = 0
+  function rotate(value) {
+    wheelValue = clamp(value, -1, 1)
+    wheel.firstElementChild.style.transform = 'rotate(' + wheelValue * 132 + 'deg)'
+  }
+  wheel.onpointerdown = (e) => {
+    if (turn || !active()) return
+    e.preventDefault()
+    const { left, top, width, height } = wheel.getBoundingClientRect()
+    const x = left + width / 2,
+      y = top + height / 2
+    turn = {
+      id: e.pointerId,
+      x,
+      y,
+      dx: e.clientX,
+      r: width * 0.46,
+      angle: Math.atan2(e.clientY - y, e.clientX - x),
+      slide: Math.hypot(e.clientY - y, e.clientX - x) < 0.28 * width,
+      total: 0,
+    }
+    wheel.setPointerCapture(e.pointerId)
+    wheel.classList.add('turning')
+  }
+  wheel.onpointermove = (e) => {
+    if (e.pointerId !== turn?.id) return
+    if (turn.slide) return rotate((e.clientX - turn.dx) / turn.r)
+    const a = Math.atan2(e.clientY - turn.y, e.clientX - turn.x)
+    const diff = a - turn.angle
+    turn.total = clamp(turn.total + Math.atan2(Math.sin(diff), Math.cos(diff)), -2.3, 2.3)
+    turn.angle = a
+    rotate(turn.total / 2.3)
+  }
+  function releaseWheel() {
+    turn = null
+    wheel.classList.remove('turning')
+    rotate(0)
+  }
+  wheel.onlostpointercapture =
+    wheel.onpointerup =
+    wheel.onpointercancel =
+      (e) => {
+        if (e.pointerId === turn?.id) releaseWheel()
+      }
   const down = (name) =>
     [...keys].some((k) => holds[k] === name) || [...fingers.values()].some((t) => t.dataset.hold === name)
   function read() {
     return {
-      x: Number(down('right')) - Number(down('left')),
+      x: turn ? wheelValue : Number(down('right')) - Number(down('left')),
       gas: down('gas'),
       back: down('brake'),
       stop: down('stop'),
@@ -41,6 +87,7 @@ export function inputs(g, active, act, photo, redraw) {
     }
   }
   function clear() {
+    releaseWheel()
     keys.clear()
     for (const t of fingers.values()) t.classList.remove('down')
     fingers.clear()
@@ -118,6 +165,14 @@ export function motorAudio(s, toast) {
     horn,
     road,
     wind,
+    rollers,
+    roadFilter,
+    muffle,
+    tunnel,
+    hiss,
+    rubber,
+    shiftSound,
+    lastGear,
     last = 0
   const tone = (wave, n, level, target) => {
     const o = ctx.createOscillator(),
@@ -136,13 +191,37 @@ export function motorAudio(s, toast) {
         ctx = new AudioContext()
         main = ctx.createGain()
         main.gain.value = 0
-        main.connect(ctx.destination)
+        const limit = ctx.createDynamicsCompressor()
+        limit.threshold.value = -10
+        limit.ratio.value = 5
+        main.connect(limit).connect(ctx.destination)
         engine = ctx.createGain()
-        engine.connect(main)
+        muffle = ctx.createBiquadFilter()
+        muffle.type = 'lowpass'
+        engine.connect(muffle).connect(main)
+        // Early wall reflections decay in two staggered taps.
+        tunnel = ctx.createGain()
+        tunnel.gain.value = 0
+        muffle.connect(tunnel)
+        for (const delay of [0.069, 0.149]) {
+          const echo = ctx.createDelay(0.4),
+            feedback = ctx.createGain(),
+            filter = ctx.createBiquadFilter()
+          echo.delayTime.value = delay
+          filter.frequency.value = 1450
+          feedback.gain.value = delay < 0.1 ? 0.39 : 0.26
+          tunnel.connect(echo).connect(filter).connect(feedback)
+          feedback.connect(echo)
+          feedback.connect(main)
+        }
         lowpass = ctx.createBiquadFilter()
         lowpass.type = 'lowpass'
         lowpass.connect(engine)
-        base = tone('sawtooth', 50, 0.24, lowpass)
+        base = tone('sawtooth', 50, 0.19, lowpass)
+        rollers = tone('triangle', 30, 0.26, lowpass)
+        const real = Float32Array.from([0, 0, 0.16, -0.09, 0.17, 0.13, -0.13, 0.19, -0.08, 0.05, 0.08])
+        const imag = Float32Array.from([0, 0.4, 0.51, 0.12, 0.32, 0.12, 0.08, 0.09, 0.04, 0.02, 0.016])
+        base.setPeriodicWave(ctx.createPeriodicWave(real, imag))
         growl = tone('triangle', 100, 0.34, lowpass)
         buzz = tone('sawtooth', 56, 0.14, lowpass)
         horn = ctx.createGain()
@@ -156,7 +235,20 @@ export function motorAudio(s, toast) {
         road = ctx.createBufferSource()
         road.buffer = buffer
         road.loop = true
-        const band = ctx.createBiquadFilter()
+        function noiseBand(f, q) {
+          const band = ctx.createBiquadFilter(),
+            gain = ctx.createGain()
+          band.type = 'bandpass'
+          band.frequency.value = f
+          band.Q.value = q
+          gain.gain.value = 0
+          road.connect(band).connect(gain).connect(main)
+          return gain
+        }
+        hiss = noiseBand(4230, 1.72)
+        rubber = noiseBand(1390, 5.5)
+        shiftSound = noiseBand(189, 0.78)
+        const band = (roadFilter = ctx.createBiquadFilter())
         band.type = 'bandpass'
         band.frequency.value = 852
         wind = ctx.createGain()
@@ -176,20 +268,34 @@ export function motorAudio(s, toast) {
   function play(g, input) {
     if (!main) return
     const { p } = g,
-      rate = 24 + p.rpm / 43
+      cylinders = [6, 4, 6, 10, 4, 12][g.carId],
+      rate = 19 + Math.min(300, (p.rpm * cylinders) / 256),
+      speed = clamp(Math.abs(p.v) / 70, 0, 1),
+      tunnelNow = sheltered(g.road),
+      wet = g.weather === 3 && !tunnelNow,
+      cabin = s.cam === 2
+    if (lastGear !== p.gear && lastGear !== undefined && p.v > 4) {
+      shiftSound.gain.cancelScheduledValues(ctx.currentTime)
+      shiftSound.gain.setValueAtTime(0.51, ctx.currentTime)
+      shiftSound.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.16)
+    }
+    lastGear = p.gear
+    set(muffle.frequency, cabin ? 1090 : 4660)
+    set(tunnel.gain, tunnelNow ? 0.81 : 0.035)
+    set(hiss.gain, wet ? (0.093 + 0.19 * speed) * (cabin ? 0.63 : 1) : 0.014 * speed)
+    set(rubber.gain, (wet ? 0.32 : 0.65) * Math.abs(p.slip))
+    set(roadFilter.frequency, 392 + speed * 745 + (wet ? 530 : 0))
+    set(rollers.frequency, 19 + p.rpm / 94)
     set(main.gain, s.volume * 0.007)
     set(engine.gain, g.current().fuel > 0 && g.current().damage < 100 ? (input.gas ? 0.86 : 0.46) : 0)
-    set(base.frequency, rate)
-    set(growl.frequency, rate * 2.04)
-    set(buzz.frequency, rate * 0.97)
-    set(lowpass.frequency, rate * 3.6 + (p.boost ? 460 : 0))
+    set(base.frequency, rate * (1 + 0.009 * Math.sin(g.clock * 31)))
+    set(growl.frequency, rate * 1.986)
+    set(buzz.frequency, rate * 0.508)
+    set(lowpass.frequency, rate * (input.gas ? 5.9 : 2.72) + (p.boost ? 460 : 0))
     set(horn.gain, input.horn ? 1 : 0)
     set(
       wind.gain,
-      0.0028 * Math.abs(p.v) +
-        (input.stop && Math.abs(p.v) > 3 ? 0.29 : 0) +
-        (g.weather === 3 ? 0.08 : 0) +
-        g.hit * 0.86,
+      0.0028 * Math.abs(p.v) + (input.stop && Math.abs(p.v) > 3 ? 0.29 : 0) + (wet ? 0.08 : 0) + g.hit * 0.86,
     )
     set(road.playbackRate, p.boost ? 2.5 : 0.76 + Math.abs(p.v) / 55)
     if (g.race?.wait > 0) {
@@ -210,6 +316,7 @@ export function motorAudio(s, toast) {
     play,
     pause: () => {
       if (main) set(main.gain, 0)
+      lastGear = undefined
     },
   }
 }

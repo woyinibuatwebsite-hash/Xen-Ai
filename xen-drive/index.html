@@ -51,19 +51,19 @@
           <button class="glass square" data-do="settings" data-i="gear" aria-label="Pengaturan"></button>
         </nav>
       </section>
-      <button data-do="activities" class="event" aria-label="Buka aktivitas Neon Coast">
+      <button data-do="trips" class="event" aria-label="Rute Sinematik">
         <svg viewBox="0 0 54 40" width="54" fill="none" aria-hidden="true">
           <circle cx="28" cy="19" r="16" fill="#ff938a" />
           <path d="M8 16h40M8 20h40M8 24h40M8 28h40M8 32h40" stroke="#442258" stroke-width="2" />
           <path d="M0 36 14 24l8 4 11-9 21 17" fill="#171538" />
           <path d="m0 36 14-12 8 4 11-9 21 17" stroke="#7af4fc" stroke-width="2" />
         </svg>
-        <span><small>DRIFT RUSH · 90 S</small>NEON COAST</span>
+        <span><small>06 RUTE · COBA GRATIS</small>RUTE SINEMATIK</span>
         <span data-i="right"></span>
       </button>
       <footer>
         <div class="tiny place">
-          <span data-i="pin"></span>SAGARA <span class="muted"> / </span> 1.2.1 · GRAND TOUR
+          <span data-i="pin"></span>SAGARA <span class="muted"> / </span> 1.3 · ROAD TRIP
         </div>
         <button id="myCar" data-do="garage"></button>
       </footer>
@@ -129,6 +129,15 @@
         </div>
       </div>
       <div id="status"></div>
+      <div id="smallDial" aria-hidden="true">
+        <svg viewBox="0 0 120 120" fill="none">
+          <path d="M22 95a52 52 0 1 1 76 0" stroke="#ffffff3b" stroke-width="6"/>
+          <path id="revRing" d="M22 95a52 52 0 1 1 76 0" pathLength="100" stroke="white" stroke-width="5" stroke-dasharray="100" stroke-dashoffset="100"/>
+          <path d="M28 90a44 44 0 1 1 64 0" stroke="#fafaff" stroke-dasharray="1 7" stroke-width="4"/>
+        </svg>
+        <b id="compactSpeed">0</b><small>KM/H</small><strong id="compactGear">1</strong>
+        <i id="brakeBar"></i><i id="gasBar"></i>
+      </div>
       <div id="hint">
         <strong>WASD</strong> Kemudi　 <strong>C</strong> Kamera　 <strong>E</strong> Interaksi　
         <strong>Esc</strong> Jeda
@@ -136,6 +145,16 @@
       <div id="count"></div>
       <button id="context" data-do="interact" class="glass" hidden></button>
       <div id="touch">
+        <button id="wheel" aria-label="Setir putar">
+          <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <circle cx="60" cy="60" r="51" stroke="#08101dec" stroke-width="15"/>
+            <circle cx="60" cy="60" r="56" stroke="#edf8ff97" stroke-width="1.4"/>
+            <path d="M10 47L44 52Q60 43 76 52L110 47L108 65L80 68Q67 75 70 108H50Q53 75 40 68L12 65Z" fill="#182432" stroke="#c2e6fa" stroke-width="1.7"/>
+            <circle cx="60" cy="61" r="18" fill="#0b111c" stroke="#8e9fac" stroke-width="2"/>
+            <path d="M53 55L67 67M67 55L53 67" stroke="#eaf8ff" stroke-width="3.8"/>
+            <path d="M60 2V16" stroke="#59efff" stroke-width="6"/>
+          </svg>
+        </button>
         <div id="steer">
           <button data-hold="left" data-i="left" aria-label="Belok kiri"></button
           ><button data-hold="right" data-i="right" aria-label="Belok kanan"></button>

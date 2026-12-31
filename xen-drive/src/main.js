@@ -30,7 +30,7 @@ try {
 const s = loadSave(raw, matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0)
 function save() {
   try {
-    localStorage.setItem(key, JSON.stringify(s))
+    localStorage.setItem(key, JSON.stringify(g.saveData()))
   } catch {
     if (storage) toast('Penyimpanan tidak tersedia. Progres hanya untuk sesi ini.')
     storage = false
@@ -156,6 +156,7 @@ function play() {
     g.lighting()
     activate(s.lite || unavailable)
     sample = frames = 0
+    lastSave = g.clock
     try {
       view.render(0)
     } catch (e) {
@@ -245,7 +246,8 @@ function act(id) {
     return
   }
   if (id.startsWith('toggle-')) {
-    if (panel.page() === id.slice(7)) close()
+    if (panel.page() === id.slice(7) || (g.tour && id === 'toggle-activities' && panel.page() === 'trips'))
+      close()
     return
   }
   if (id === 'full') {
@@ -273,6 +275,7 @@ function act(id) {
     return
   }
   if (id === 'home') {
+    g.endTour()
     pause()
     mode = 'home'
     panel.reset()
@@ -286,6 +289,7 @@ function act(id) {
     close()
     return
   }
+  if (g.tour && ['activities', 'garage', 'dealer', 'profile'].includes(id)) id = 'trips'
   if (Object.hasOwn(panel.labels, id)) {
     open(id)
     return
@@ -304,9 +308,9 @@ function act(id) {
       break
     }
     case 'cam':
-      s.cam = (s.cam + 1) % 3
+      s.cam = (s.cam + 1) % 4
       g.camYaw = g.camPitch = 0
-      toast(['Kamera luar', 'Kamera depan', 'Kokpit'][s.cam])
+      toast(['Kamera luar', 'Kamera depan', 'Kokpit', 'Kamera sinematik'][s.cam])
       save()
       break
     case 'lights':
@@ -349,3 +353,6 @@ window.addEventListener('pageshow', (e) => {
   if (e.persisted && active()) open('pause')
   redrawPhoto()
 })
+
+// A route link opens the selector. A tap still starts audio and rendering.
+if (location.hash === '#rute') open('trips')

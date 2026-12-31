@@ -1,3 +1,5 @@
+import { scenery, tunnelSection, basin } from './scenery.js'
+import { sheltered } from './trips.js'
 import { asphalt as road } from './reflections.js'
 import { boulevard } from './boulevard.js'
 import { facades, tower, lightCity } from './architecture.js'
@@ -120,7 +122,7 @@ function roadWork(bucket, e) {
     high = e.zone === 5 || e.zone === 1 || e.zone === 2 || e.h > 0 || e.id === 'D0J' || e.id === 'NA4'
   const bays = places.filter((a) => a.edge === e)
   const wall = (s, p, q) => bays.every((v) => v.side !== s || Math.abs((p.s + q.s) * 0.5 - v.s) > 26)
-  const tunnel = e.id === 'KA0'
+  const tunnel = e.id === 'KA0' || e.id === 'D0J'
   for (let i = 0; i < e.samples.length - 1; i++) {
     const p = e.samples[i],
       q = e.samples[i + 1],
@@ -164,7 +166,7 @@ function roadWork(bucket, e) {
         }
       }
       if (
-        !(tunnel && p.s > 152 && p.s < 524) &&
+        !(tunnel && sheltered({ edge: e, s: p.s })) &&
         i % 7 === 0 &&
         i % 14 === (s === 1 ? 0 : 7) &&
         !atNode &&
@@ -181,19 +183,7 @@ function roadWork(bucket, e) {
       g.box(p.x, p.h - 1.3, p.z, w * 2, 1.46, 3.7, 0x787f88, plain, -p.yaw)
       g.pipe([p.x, -8, p.z], v(p, -1.5), 1.75, 2.1, stone)
     }
-    if (tunnel && p.s > 160 && p.s < 515) {
-      const pt = (p, j) => v(move(p, Math.cos((j * Math.PI) / 10) * 11.7), Math.sin((j * Math.PI) / 10) * 9.8)
-      for (let j = 0; j < 10; j++) {
-        const a = pt(p, j),
-          b = pt(p, j + 1),
-          c = pt(q, j + 1),
-          d = pt(q, j)
-        g.face(a, b, c, d, 0x393e4e)
-        g.face(d, c, b, a, 0x555d69)
-        if (i % 4 === 0) g.pipe(a, b, 0.18, 0.18, 0x98a8bf, plain, 4, false)
-        if (j === 3 || j === 7) g.pipe(a, d, 0.098, 0.098, 0xffe7ac, neon, 4, false)
-      }
-    }
+    if (tunnel && sheltered({ edge: e, s: p.s })) tunnelSection(g, e, p, q, i)
   }
 }
 function suspension(b) {
@@ -296,7 +286,7 @@ function terrain(scene) {
       y = (1 - angle) * (d.h - 1.5) + angle * y
     }
     if (d?.edge.zone === 1 && d.d < 57) y = Math.min(y, d.h - 3 + Math.max(0, d.d - 29) * 0.63)
-    return [x, y, z]
+    return [x, basin(x, z, y, d), z]
   }
   for (let x = -1740; x < -408; x += 144)
     for (let z = -1190; z < 920; z += 144) {
@@ -316,7 +306,12 @@ function terrain(scene) {
                 ? 0x60665c
                 : [0x47663f, 0x577747, 0x58714b, 0x526b42][Math.floor(rnd() * 4)]
             g.face(a, b, c, d, col)
-            if (rnd() < 0.24 && pt[1] > 0 && (nearest({ x: pt[0], z: pt[2] }, true)?.d ?? 100) > 29)
+            if (
+              rnd() < 0.24 &&
+              pt[1] > 0 &&
+              !(pt[1] < 76 && pt[0] < -881 && pt[2] > -12 && pt[2] < 225) &&
+              (nearest({ x: pt[0], z: pt[2] }, true)?.d ?? 100) > 29
+            )
               fir(g, pt[0], pt[1] - 1, pt[2], 6 + rnd() * 8)
           }
         }
@@ -507,6 +502,7 @@ export function world(scene) {
     b.pipe([x, 2, z], [x, 2.88, z], 2.21, 0.08, i % 2 ? 0xffad47 : 0xf9eacf)
   }
   const spin = nila(scene, bucket, road, tower)
+  const updateTrip = scenery(scene, bucket, defer, home)
   const all = [...groups.values()]
   for (const cell of all) {
     cell.root = cell.geom.build(scene)
@@ -514,6 +510,7 @@ export function world(scene) {
   }
   function update(p, level, clock, night, wet) {
     spin(p, clock, level)
+    updateTrip(p, clock, night)
     updateStreet(p, level)
     updateTerrain(p, level)
     for (const c of all) {

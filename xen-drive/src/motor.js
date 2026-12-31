@@ -812,6 +812,10 @@ export function cockpit(cam) {
   return {
     root,
     update(p, aspect, model = 0) {
+      const tint = model === 1 && p.lights ? 0xff2683 : 0x368aa8
+      ring.color.setHex(tint)
+      ring.emissive.setHex(tint)
+      ring.emissiveIntensity = p.lights ? 2.3 : 0.55
       root.scale.y = Math.min(1.06, 0.83 + aspect * 0.14)
       root.scale.x = root.scale.y
       column.rotation.z = -p.steer * 1.35

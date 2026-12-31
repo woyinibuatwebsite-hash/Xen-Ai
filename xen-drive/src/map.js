@@ -47,6 +47,10 @@ function mapBase() {
   ])
     c.lineTo(x, z)
   c.fill()
+  c.fillStyle = '#145571'
+  c.beginPath()
+  c.ellipse(-1089, 105, 192, 107, 0, 0, 2 * Math.PI)
+  c.fill()
   c.fillStyle = '#252a42'
   c.fillRect(-403, -452, 780, 801)
   c.fillStyle = '#20323d'

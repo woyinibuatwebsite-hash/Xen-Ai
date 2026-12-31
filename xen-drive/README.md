@@ -1,6 +1,6 @@
 # XEN DRIVE — Ultimate Driving Simulator
 
-**1.2.1 · Grand Tour** · Game mengemudi satu pemain untuk browser Android dan PC. Sagara adalah pulau fiktif dengan jaringan jalan baru yang dibuat khusus untuk XEN DRIVE.
+**1.3 · Road Trip** · Game mengemudi satu pemain untuk browser Android dan PC. Sagara adalah pulau fiktif dengan jaringan jalan baru yang dibuat khusus untuk XEN DRIVE.
 
 ## Mainkan
 
@@ -26,9 +26,27 @@ GPS kini menampilkan panah dan jarak menuju belokan berikutnya saat simpang mend
 6. Pilih SPBU atau bengkel di peta. Berhenti di kotak dan gunakan tombol interaksi untuk membayar layanan. Jika terjebak atau mogok, gunakan **Jeda → Derek gratis**. Derek membatalkan aktivitas dan memulihkan sebagian kondisi mobil.
 7. Ketuk saldo untuk melihat XP, level, tujuh pencapaian dan rekor waktu.
 
+## Road Trip
+
+Buka [Rute Sinematik](https://xinai.my.id/xen-drive#rute) dari layar judul atau menu Jeda. Pilih salah satu gambar dari game untuk langsung mengendarai mobil pinjaman. Selesaikan aktivitas yang sedang berlangsung sebelum pindah. Saat bepergian, tombol bendera membuka daftar rute. Gunakan **Jeda → Kembali ke mobil sendiri** untuk meneruskan perjalanan sebelumnya.
+
+| Rute | Mobil | Pengalaman |
+| --- | --- | --- |
+| Lintas Malam | Kilat R | Terowongan Kala dengan jalur lampu, rambu belokan dan gema |
+| Danau Aurora | Aurora HX | Perbukitan, hutan musim gugur, danau dan aurora |
+| Jalur Palma | Kilat R | Jalan pesisir, terowongan Samudra dan setir putar di HP |
+| Drift Lentera | Renjana | Kamera bergerak, lampion, jalan layang dan skor drift tanpa batas waktu |
+| Kota dari Kokpit | Renjana | Hujan, tetesan yang membiaskan cahaya, wiper dan panel instrumen |
+| Badai Samudra | Bara RS | Lalu lintas dua arah, palem dan refleksi di jalan basah |
+
+- Di HP, pilih **Pengaturan → Kemudi HP → Setir putar**. Putar jari di tepi setir atau seret dari tengah ke samping. Lepaskan untuk meluruskan roda. Gas dan kemudi bisa dipakai bersamaan.
+- Mobil pinjaman, skor Drift Lentera, kondisi kendaraan dan suasana rute berlaku selama sesi itu. Koleksi, kredit dan rekor utama tetap tersimpan. Pengaturan grafis dan audio tetap mengikuti perubahan pemain. Pembelian, pekerjaan dan balapan tersedia setelah kembali ke mobil sendiri.
+- Mode 3D menambahkan kamera sinematik dan asap ban yang tertinggal sepanjang lintasan. Resolusi dan efek disesuaikan dengan kualitas grafis. Setelan Medium dan High mengaktifkan efek lensa saat melaju dan pantulan aspal yang mengikuti kemiringan lokal jalan. Mode Lite memakai tampilan sederhana.
+- Audio mesin sintetis berubah mengikuti jenis mobil, RPM dan beban. Gema terowongan, suara ban dan hujan mengikuti posisi serta kondisi jalan.
+
 ## Grand Tour
 
-Pilih **Pengaturan → Suasana** untuk pindah ke Siang, Senja, atau Hujan malam. Waktu terus berjalan. Pilih **Cuaca → Otomatis** untuk kembali ke siklus cuaca. Pilihan **3D → Medium** dan **3D → High** mengaktifkan pantulan lokal pada cat mobil, pantulan jalan datar dan berkas lampu volumetrik. Di HP, putar layar mendatar untuk melihat bodi mobil dan kedua sisi jalan.
+Pilih **Pengaturan → Suasana** untuk pindah ke Siang, Senja, atau Hujan malam. Waktu terus berjalan. Pilih **Cuaca → Otomatis** untuk kembali ke siklus cuaca. Pilihan **3D → Medium** dan **3D → High** mengaktifkan pantulan lokal pada cat mobil, pantulan aspal dan berkas lampu volumetrik. Di HP, putar layar mendatar untuk melihat bodi mobil dan kedua sisi jalan.
 
 - Di **Garasi**, geser model 3D untuk memutar dan melihat perubahan cat, velg, sayap dan neon. Di **Dealer**, pakai panah untuk meninjau keenam mobil tanpa membeli. Mode ringan tetap memakai ilustrasi.
 - Setiap model punya siluet, rumah lampu dan penempatan knalpot tersendiri. Kabin menampilkan jok di balik kaca berwarna. Tekan **C** dua kali dari kamera luar untuk melihat panel instrumen dan tangan yang mengikuti setir.
@@ -50,10 +68,10 @@ Pilih **Pengaturan → Suasana** untuk pindah ke Siang, Senja, atau Hujan malam.
 | --- | --- | --- |
 | Gas | W atau ↑ | Tahan GAS |
 | Rem | S atau ↓ | Tahan REM |
-| Belok | A dan D atau ← dan → | Tahan panah kiri atau kanan |
+| Belok | A dan D atau ← dan → | Tahan panah atau putar setir |
 | Rem tangan | Spasi | Ikon rem dalam lingkaran |
 | Nitro | Shift | Tahan kilat biru |
-| Kamera luar, depan, kokpit | C | Ikon kamera |
+| Kamera luar, depan, kokpit, sinematik | C | Ikon kamera |
 | Lihat sekitar | Seret mouse | Geser area jalan |
 | Kembalikan pandangan | Klik ganda di jalan | Ketuk jalan dua kali |
 | Interaksi | E | Ikon tangan atau tombol di dekat lokasi |
@@ -116,7 +134,7 @@ npm install
 npm run offline
 ```
 
-Tes logika mencakup konektivitas, 240 rute antarlokasi, tabrakan, lampu, misi, pembelian, Drift Rush, pemulihan simpanan 1.0, uji kemudi otomatis dan rekaman pada empat lintasan. Tes tampilan dijalankan terpisah di Chromium dengan SwiftShader dan emulasi sentuh. Kinerja HP Android fisik belum diukur.
+Tes logika mencakup enam rute sinematik, pemulihan progres setelah peminjaman, dua terowongan, konektivitas, 240 rute antarlokasi, tabrakan, lampu, misi, pembelian, Drift Rush, pemulihan simpanan 1.0, uji kemudi otomatis dan rekaman pada empat lintasan. Tes tampilan dijalankan terpisah di Chromium dengan SwiftShader dan emulasi sentuh. Kinerja HP Android fisik belum diukur.
 
 ## Aset dan integrasi
 

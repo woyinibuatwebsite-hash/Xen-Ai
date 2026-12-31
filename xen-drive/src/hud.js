@@ -20,6 +20,9 @@ export function hud(g, map) {
   function settings() {
     document.body.classList.toggle('touch', s.touch)
     document.body.classList.toggle('manual', s.manual)
+    document.body.classList.toggle('wheel', s.wheel)
+    document.body.classList.toggle('tour', !!g.tour)
+    document.body.classList.toggle('minimal', g.tour?.id === 0 || g.tour?.id === 1 || g.tour?.id === 4)
   }
   function draw(lite, force = false) {
     const r = g.race,
@@ -30,7 +33,15 @@ export function hud(g, map) {
     if (!force && g.clock - last < 0.073) return
     last = g.clock
     map.paint($('mini'))
-    put('zone', zones[g.zone])
+    put('zone', g.tour?.title || zones[g.zone])
+    if (g.tour) {
+      put('compactSpeed', Math.round(Math.abs(p.v) * 3.6))
+      put('compactGear', p.gear < 0 ? 'R' : p.gear)
+      $('revRing').setAttribute('stroke-dashoffset', String(100 - p.rpm / 81))
+      $('revRing').style.stroke = p.rpm > 6900 ? '#ff5353' : 'white'
+      $('gasBar').style.setProperty('--fill', p.gas ? '100%' : '0%')
+      $('brakeBar').style.setProperty('--fill', p.brake ? '100%' : '0%')
+    }
     put('wallet', cash(s.money))
     put('speed', Math.round(Math.abs(p.v) * 3.6))
     put('rev', Math.round(p.rpm) + ' RPM')
@@ -42,15 +53,15 @@ export function hud(g, map) {
     $('rpm').style.setProperty('--rev', 100 - p.rpm / 81 + '%')
     $('nitro').style.setProperty('--nos', p.nitro * 100 + '%')
     put('conditions', (lite ? 'Lite · ' : '') + timeText(s.hour) + ' · ' + weatherNames[g.weather])
-    $('objective').hidden = !g.mark
-    const d = g.drift
+    $('objective').hidden = !g.mark || !!g.tour
+    const d = g.drift || (g.tour?.drift ? g.tour : null)
     $('driftScore').hidden = !d
     if (d) {
-      put('driftClock', Math.ceil(d.left) + ' s')
-      put('driftValue', Math.floor(d.score).toLocaleString('id-ID'))
+      put('driftClock', g.tour ? 'DRIFT' : Math.ceil(d.left) + ' s')
+      put('driftValue', Math.floor(d.score ?? d.points).toLocaleString('id-ID'))
       put('multiplier', '×' + d.mult)
       $('driftScore').classList.toggle('sliding', d.grace > 0)
-      $('driftScore').style.setProperty('--left', (d.left / 90) * 100 + '%')
+      $('driftScore').style.setProperty('--left', ((d.left ?? 90) / 90) * 100 + '%')
       put(
         'driftTip',
         d.grace > 0
@@ -67,7 +78,7 @@ export function hud(g, map) {
     const k = Math.round(Math.max(0, 100 - (100 * Math.abs(p.v)) / 100))
     $('speedArc').setAttribute('stroke-dashoffset', String(k))
 
-    if (g.mark) {
+    if (g.mark && !g.tour) {
       let title = r
         ? `${r.k + 1}/${r.gates.length} · ${timer(r.time)}` +
           (r.duel ? ' · VS NPC' : ' / ' + timer(r.t.target))
@@ -92,8 +103,9 @@ export function hud(g, map) {
       }
     }
     let msg = []
-    if (!a.fuel || a.damage >= 100) msg.push('Mogok · Jeda untuk derek')
-    if (p.lights) msg.push('Lampu')
+    if (g.tour && a.damage >= 100) msg.push('Mogok · Jeda untuk ulangi rute')
+    if (!g.tour && (!a.fuel || a.damage >= 100)) msg.push('Mogok · Jeda untuk derek')
+    if (p.lights && !g.tour) msg.push('Lampu')
     if (!d && Math.abs(p.slip) > 0.23) msg.push('DRIFT')
     if (p.blink && g.clock % 1 < 0.54) msg.push(p.blink < 0 ? '◀ KIRI' : 'KANAN ▶')
     if (p.boost) msg.push('NITRO')
@@ -104,7 +116,7 @@ export function hud(g, map) {
       ['br', p.blink > 0],
     ])
       document.querySelector('[data-do="' + key + '"]').classList.toggle('on', !!set)
-    const v = g.place
+    const v = !g.tour && g.place
     $('context').hidden = !v || !!r
     if (v && !r) {
       let label = actions[v.kind]

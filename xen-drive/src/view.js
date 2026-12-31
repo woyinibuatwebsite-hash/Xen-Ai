@@ -1,3 +1,5 @@
+import { lens } from './lens.js'
+import { sheltered } from './trips.js'
 import { reflections } from './reflections.js'
 import { effects } from './effects.js'
 import * as T from './three.js'
@@ -15,7 +17,7 @@ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.)),f.x),f.y);}
 float field(vec2 p){return .53*noise(p)+.29*noise(2.4*p)+.13*noise(p*5.3)+.05*noise(p*12.);}
 uniform vec3 sun,topColor,horizon;
-uniform float day,cloud,t;
+uniform float day,cloud,t,aurora,mountains;
 varying vec3 pos;`
 const skyFragment =
   noise +
@@ -29,6 +31,33 @@ void main(){
  sky=mix(sky,mix(horizon,vec3(.79,.82,.9)*(.12+.88*day),.45)*(1.-.47*cloud),m);
  sky+=vec3(1.,.57,.22)*(pow(s,22.)*.46+pow(s,270.)*.45+smoothstep(.9996,.9998,s)*1.35)*(1.-cloud);
  sky+=step(.998,hash(floor(d.xy*710.)))*smoothstep(.08,.46,h)*(1.-day)*.6;
+ if(aurora>.002 && h>.0){
+   float a=atan(d.x,-d.z);
+   float noise0=field(vec2(a*3.5+.073*t,1.9));
+   for(int i=0;i<2;i++){
+     float k=float(i);
+     float f1=a*(4.2+k)+.13*t+k*1.5;
+     float edge=.09+.075*k+.054*sin(f1)+.027*sin(f1*2.7)+.082*noise0;
+     float y=h-edge;
+     float ray=noise(vec2(a*173.+t,1.43+k))+noise(vec2(a*46.-t*.76,.08))*.93;
+     float ribbon=smoothstep(-.036,.023,y)*exp(-max(y,0.)*10.5)*(.23+.42*ray);
+     sky+=mix(vec3(.048,.91,.48),vec3(.29,.07,.6),smoothstep(.04,.23,y))*ribbon*aurora;
+   }
+ }
+ if (mountains>.01 && d.y<.38){
+   float a=atan(d.x,-d.z);
+   vec2 axis=vec2(a*6.,1.26);
+   float ridge=.037+.21*field(axis)+.103*noise(vec2(a*12.,.4))+.032*field(axis*21.);
+   vec2 rock=vec2(a*41.+d.y*17.,d.y*21.);
+   float ledge=field(rock+vec2(field(rock*.82)*1.36,0.));
+   float cuts=noise(vec2(a*166.+d.y*65.,d.y*75.));
+   float snow=smoothstep(.14,.215,d.y+.069*(ledge-.56)+.06*(cuts-.54));
+   float depth=1.-smoothstep(ridge-.002,ridge+.002,d.y);
+   vec3 face=mix(vec3(.153,.218,.27),vec3(.72,.82,.91),snow);
+   face*=.35+.63*ledge+.2*cuts;
+   face=mix(horizon*.73,face*(.61+.49*day),smoothstep(.004,.22,d.y));
+   sky=mix(sky,face,depth*mountains);
+ }
  gl_FragColor=vec4(sky,1.); }`
 const seaFragment =
   noise +
@@ -74,6 +103,8 @@ function atmosphere(scene) {
     horizon: { value: new T.Color() },
     topColor: { value: new T.Color() },
     day: { value: 1 },
+    aurora: { value: 0 },
+    mountains: { value: 0 },
     cloud: { value: 0 },
     t: { value: 0 },
   }
@@ -118,6 +149,10 @@ function atmosphere(scene) {
       warm = clamp(1.12 - Math.abs(alt) * 2.83, 0, 1),
       night = 1 - day
     cloud = mix(cloud, [0, 0, 0.47, 0.94][weather], dt === 0 ? 1 : 1 - Math.exp(-dt * 1.8))
+    const alpine = clamp((-p.x - 778) / 226, 0, 1)
+    const tunnel = sheltered(game.road)
+    u.mountains.value = alpine
+    u.aurora.value = night * alpine * (1 - cloud)
     u.day.value = day
     u.cloud.value = cloud
     u.t.value = clock
@@ -138,6 +173,7 @@ function atmosphere(scene) {
     // Clear air above the bay keeps the wheel visible even on the low preset.
     const bay = clamp((p.x - 530) / 200, 0, 1)
     scene.fog.density = [0.0076, 0.0056, 0.00395][s.quality] * (1 - 0.28 * bay) + cloud * 0.0027
+    scene.fog.density *= 1 - 0.63 * alpine
     scene.environmentIntensity = (0.23 + 0.67 * day) * (1 - cloud * 0.38)
     key.target.position.set(Math.round(p.x), Math.round(p.h), Math.round(p.z))
     key.position.copy(key.target.position).addScaledVector(u.sun.value, 92)
@@ -152,9 +188,17 @@ function atmosphere(scene) {
     beam.position.set(a.x, p.h + 0.87, a.z)
     beam.target.position.set(b.x, p.h - 0.9 + Math.sin(p.tilt) * 26, b.z)
     beam.intensity = p.lights ? 288 : 0
-    const post = move(game.road, 8, 7)
-    point.position.set(post.x, p.h + 7, post.z)
-    point.intensity = s.quality ? 120 * night : 0
+    if (tunnel) {
+      key.intensity *= 0.1
+      hemi.intensity = 0.97
+      scene.environmentIntensity = 0.52
+    } else if (alpine > 0.05) hemi.intensity += 0.64 * night * alpine
+    const post = tunnel
+      ? move(p, 0, (Math.round(game.road.s / 12) * 12 - game.road.s) * Math.cos(game.road.yaw - p.yaw))
+      : move(game.road, 8, 7)
+    point.position.set(post.x, p.h + (tunnel ? 5.75 : 7), post.z)
+    point.color.set(tunnel ? 0xe4f5ff : 0x89b5ff)
+    point.intensity = tunnel ? 118 : s.quality ? 120 * night : 0
     return [night, Math.max(0, cloud * 2 - 1)]
   }
   return { key, update }
@@ -178,6 +222,7 @@ export function view3D(canvas, game) {
     inside = cockpit(cam)
   inside.root.traverse((o) => o.layers.set(1))
   const updateReflections = reflections(renderer, scene, cam)
+  const finish = lens(renderer)
   const models = new Map(),
     pool = [],
     gate = new Geo()
@@ -209,6 +254,7 @@ export function view3D(canvas, game) {
     version = '',
     level = -1,
     ratio = 1,
+    sweep = 0,
     follow = p.yaw,
     lastPos = { ...p }
   function resize() {
@@ -244,17 +290,40 @@ export function view3D(canvas, game) {
     else follow += delta(follow, p.yaw) * (1 - Math.exp(-dt * 9))
     lastPos.x = p.x
     lastPos.z = p.z
-    const yaw = (s.cam === 0 ? follow : p.yaw) + game.camYaw,
-      h = cars[s.index].height
+    const outside = s.cam === 0 || s.cam === 3
+    const film = s.cam === 3
+    const t = game.clock - (game.tour?.entered ?? 0)
+    const swing = clamp(-p.slip * 1.23 - p.steer * 0.24, -1.1, 1.1)
+    const desired = film
+      ? game.look > 0
+        ? 0
+        : Math.cos(0.37 * t) * (0.64 - 0.33 * clamp(Math.abs(p.v) / 20, 0, 1)) + swing
+      : -p.slip * 0.52
+    sweep = mix(sweep, desired, dt === 0 ? 1 : 1 - Math.exp(-dt * 4.8))
+    const yaw = (outside ? follow : p.yaw) + game.camYaw + (outside ? sweep : 0),
+      h = cars[game.carId].height
     let pitch = -p.tilt * Math.cos(game.camYaw) + game.camPitch
     const target = new T.Vector3()
-    if (!s.cam) {
+    if (outside) {
       const portrait = cam.aspect < 1
       const compact = s.touch && !portrait && innerHeight <= 720
-      const width = 2.22 * Math.abs(Math.cos(game.camYaw)) + 4.68 * Math.abs(Math.sin(game.camYaw))
+      const width =
+        2.22 * Math.abs(Math.cos(game.camYaw + sweep)) + 4.68 * Math.abs(Math.sin(game.camYaw + sweep))
       const fit = portrait ? width / (cam.aspect * 1.08) + 0.8 : 0
-      const length = Math.max(fit, game.drift ? 8.3 : compact ? 6.91 : 6.47) + Math.abs(p.v) * 0.021
-      const r = clamp(0.171 + pitch, 0.04 - p.tilt, 0.94)
+      const length =
+        Math.max(fit, game.drift ? 8.3 : film ? 7.07 : game.tour ? 5.97 : compact ? 6.91 : 6.47) +
+        Math.abs(p.v) * 0.021
+      const r = clamp(
+        (film
+          ? 0.109 + 0.041 * Math.sin(t * 0.85)
+          : game.tour?.id === 1
+            ? 0.176
+            : game.tour?.id === 0
+              ? 0.14
+              : 0.171) + pitch,
+        0.04 - p.tilt,
+        0.94,
+      )
       cam.position.set(
         p.x - Math.sin(yaw) * Math.cos(r) * length,
         p.h + h * 0.802 + Math.sin(r) * length,
@@ -282,22 +351,23 @@ export function view3D(canvas, game) {
     cam.rotateZ(p.roll * (s.cam === 2 ? 0.68 : 0.21))
     cam.fov = (s.cam === 2 ? 72 : 54) + (cam.aspect < 1 ? 14 : 0) + Math.abs(p.v) * 0.126 + (p.boost ? 6 : 0)
     if (!s.cam && game.drift) cam.fov += 10
+    if (game.tour?.id === 1 && !s.cam) cam.fov += 8
     if (game.zoom) cam.fov = clamp(cam.fov / game.zoom, 24, 106)
     cam.updateProjectionMatrix()
     inside.root.visible = s.cam === 2
-    if (inside.root.visible) inside.update(p, cam.aspect, s.index)
+    if (inside.root.visible) inside.update(p, cam.aspect, game.carId)
   }
   function render(dt) {
     if (level !== s.quality) quality()
     const opts = game.current(),
-      sig = [s.index, opts.color, opts.rim, opts.wing].join('-')
+      sig = [game.carId, opts.color, opts.rim, opts.wing].join('-')
     if (version !== sig) {
       if (car) dispose(car.root)
-      car = vehicle(scene, s.index, opts, true)
+      car = vehicle(scene, game.carId, opts, true)
       version = sig
     }
     car.update(p, dt, game.clock)
-    car.root.visible = !s.cam
+    car.root.visible = !s.cam || s.cam === 3
     aim(dt)
     let count = 0
     for (const bot of game.traffic) {
@@ -315,26 +385,29 @@ export function view3D(canvas, game) {
       }
       slot.obj.visible = true
       slot.obj.position.set(bot.x, bot.h + 0.034, bot.z)
-      slot.obj.rotation.y = -bot.yaw
+      slot.obj.rotation.set(bot.slope || 0, -bot.yaw, 0, 'YXZ')
       count++
     }
     for (let n = count; n < pool.length; n++) pool[n].obj.visible = false
     rival.root.visible = !!game.race?.rival
     if (rival.root.visible) rival.update(game.race.rival, dt, game.clock)
     checkpoint.visible = !!game.race
-    pin.visible = !game.race && !!game.mark
+    pin.visible = !game.tour && !game.race && !!game.mark
     if (game.mark) {
       const o = game.race ? checkpoint : pin,
         q = game.mark
       o.position.set(q.x, q.h, q.z)
       o.rotation.y = -q.yaw
     }
-    const [night, wet] = sky.update(game, cam, dt)
+    const [night, rain] = sky.update(game, cam, dt)
+    const damp = Math.max(0, Math.min(1, (-p.x - 750) / 300)) * (game.zone === 2 ? 0.39 : 0)
+    const wet = sheltered(game.road) ? 0.045 : Math.max(rain, damp, game.tour?.drift ? 0.28 : 0)
     area(p, s.quality, game.clock, night, wet)
     walk(game)
-    updateFX(night, wet)
+    updateFX(night, rain)
     updateReflections(game, car, wet, dt, ratio)
     renderer.render(scene, cam)
+    finish(game, night, rain, ratio)
   }
   resize()
   return {

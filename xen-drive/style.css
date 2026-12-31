@@ -1895,3 +1895,88 @@ nav .glass .glyph {
 @media (orientation: portrait) {
   .touch #dash { bottom: calc(var(--safe) + 1.29 * var(--key) + 24px); }
 }
+
+/* Road Trip */
+.tripGrid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin-top:18px;
+}
+#content .trip {
+  min-height:212px; padding:13px;
+  border-radius:16px; align-items:flex-start; justify-content:flex-end;
+  gap:3px; text-align:left; flex-direction:column;
+  border:1px solid #ddf3ff38;
+  background:#111629;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  color:white; text-shadow:0 1px 4px #091228;
+}
+#content .trip:hover,#content .trip:focus-visible,#content .trip.sel{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.trip b{font:400 clamp(19px,2.6vw,24px)/1.22 Anton,sans-serif;letter-spacing:.03em}
+.trip span{font-size:11px;line-height:1.4;color:#f2f4ff}
+.trip .tripNo{margin-bottom:auto;font-size:10px;letter-spacing:.14em;background:#070c1f88;padding:4px 7px;border-radius:6px}
+#content .trip small{font-weight:800;margin-top:1px;font-size:11px;color:var(--blue)}
+.trip0{--art:url(assets/trip0.webp)}
+.trip1{--art:url(assets/trip1.webp)}
+.trip2{--art:url(assets/trip2.webp)}
+.trip3{--art:url(assets/trip3.webp)}
+.trip4{--art:url(assets/trip4.webp)}
+.trip5{--art:url(assets/trip5.webp)}
+#touch #wheel,#smallDial,.tour #wallet,.tour #hint,.tour #conditions,.minimal #mapCluster,.tour #dash{display:none}
+.wheel #touch #steer{display:none}
+.wheel #touch #wheel{
+  left:var(--side); bottom:var(--safe); position:absolute; display:block;
+  width:clamp(104px,min(34vw,36vh),174px); height:auto;
+  padding:0; border:0; background:none; box-shadow:none; border-radius:50%; touch-action:none;
+}
+#wheel svg{width:100%;display:block;transition:transform .18s ease-out;filter:drop-shadow(0 3px 6px #0005)}
+#wheel.turning svg{transition:none}
+.wheel.manual #touch #shifts{bottom:calc(var(--safe) + clamp(104px,min(34vw,36vh),174px) + 4px)}
+.tour #smallDial{
+  display:flex;position:absolute;bottom:3.2vh;right:4.3vw;
+  width:clamp(94px,17vh,173px);aspect-ratio:1;align-items:center;justify-content:center;
+  flex-direction:column; font:400 14px/1.1 Anton,sans-serif;
+  background:radial-gradient(circle,#0b111cbd 0%,#070d186e 50%,transparent 72%);
+  filter:drop-shadow(0px 2px 2px #0006);
+}
+#smallDial svg{width:100%;position:absolute;inset:0}
+#smallDial b{font-size:clamp(24px,5vh,46px);font-weight:400}
+#smallDial small{font:700 9px Manrope,sans-serif;letter-spacing:.1em}
+#smallDial strong{position:absolute;bottom:5%;font:400 clamp(17px,3vh,29px) Anton,sans-serif}
+#smallDial i{position:absolute;bottom:16%;left:100%;width:5%;height:58%;background:linear-gradient(to top,#fa694e var(--fill),#e5e6f244 0);border-radius:2px}
+#smallDial #gasBar{left:108%;height:68%;background:linear-gradient(to top,#6affa9 var(--fill),#e5e6f244 0)}
+@media(max-width:770px){.tripGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#content .trip{padding:12px;min-height:185px}}
+@media(max-height:520px) and (min-width:620px){.tripGrid{grid-template-columns:repeat(3,minmax(0,1fr))}#content .trip{min-height:180px;padding:11px}}
+@media(max-width:395px){.trip b{font-size:17px}.trip span{font-size:10px}#content .trip{padding:10px;min-height:171px}}
+
+
+#content .trip::before{
+  content:"";
+  position:absolute;
+  inset:0 0 38% 0;
+  z-index:-1;
+  background:linear-gradient(to top,#111629 1%,transparent 28%),var(--art) center/cover;
+}
+#content .opt:has([data-do='cam-3']) .options {flex-wrap:wrap}
+#content .trip .tripNo{align-self:flex-start}
+@media (min-width:500px) and (max-width:770px) and (min-height:521px){#content .trip {min-height:min(30vw,223px)}}
+@media (max-width:430px){#content .trip{padding:10px;gap:2px}#content .trip span{font-size:10px}#content .trip small{font-size:10px}}
+
+.touch.tour #smallDial {
+  width:clamp(72px,21vmin,115px);
+  right:calc(var(--side) + 1.85 * var(--key) + 20px);
+  bottom:var(--safe);
+}
+.touch.tour #smallDial b{font-size:clamp(18px,5vmin,31px)}
+.touch.tour #smallDial strong{font-size:clamp(14px,4vmin,20px)}
+.touch.tour #smallDial small{font-size:8px}
+@media (orientation:portrait), (max-width:510px) {
+ .touch.tour #smallDial {right:50%;transform:translateX(43%);bottom:var(--safe)}
+ .touch.tour #status {bottom:calc(var(--safe) + 115px)}
+}
+@media (orientation:portrait) and (max-width:398px) {
+ .touch.tour #smallDial {width:65px;transform:translateX(52%)}
+}
