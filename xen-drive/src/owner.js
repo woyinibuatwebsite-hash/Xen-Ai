@@ -22,8 +22,8 @@ export function ownerTools(g, save, toast, sync) {
   `
   document.head.append(style)
   const button = document.createElement('button')
-  button.id='xenOwnerBtn';button.textContent='✦ OWNER';button.hidden=true
-  button.type='button';button.onclick=()=>{dialog.hidden=false;render()}
+  button.id='xenOwnerBtn';button.textContent='✦ ADMIN';button.hidden=false
+  button.type='button';button.onclick=async()=>{dialog.hidden=false;setStatus('Memeriksa akun...');await check();render()}
   const homeHeader = document.querySelector('#home header .row') || document.querySelector('#home header')
   homeHeader?.prepend(button)
   const dialog=document.createElement('div')
@@ -34,7 +34,7 @@ export function ownerTools(g, save, toast, sync) {
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.hidden=true})
   function setStatus(message){dialog.querySelector('#xenOwnerStatus').textContent=message}
   function render(){
-    if(!owner){dialog.hidden=true;return}
+    if(!owner){setStatus('Panel khusus nelzzzstore@gmail.com. Login dengan akun tersebut di Xen AI, lalu kembali ke sini.');dialog.querySelector('#xenOwnerGrid').innerHTML='<a href="../#ai" style="color:#c8b5ff;font-weight:700">Masuk ke Xen AI →</a>';return}
     setStatus('Akun terverifikasi: '+OWNER+' · Cheat hanya memengaruhi progres lokal game ini.')
     const grid=dialog.querySelector('#xenOwnerGrid')
     const items=[
@@ -79,8 +79,7 @@ export function ownerTools(g, save, toast, sync) {
       const {data,error}=await client.auth.getUser()
       owner=!error && data?.user?.email?.toLowerCase()===OWNER && !data.user.is_anonymous
     }catch{owner=false}
-    button.hidden=!owner
-    if(!owner)dialog.hidden=true
+    button.textContent=owner?'✦ OWNER':'✦ ADMIN'
   }
   async function init(){
     try{
