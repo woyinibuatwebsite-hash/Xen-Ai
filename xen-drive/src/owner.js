@@ -5,7 +5,7 @@ const URL = 'https://pzhexeuukfrighqclwgx.supabase.co'
 const KEY = 'sb_publishable_t_7yyQIsxcmeM8UH71pAKg_mNA5naaB'
 const STORAGE = 'sb-pzhexeuukfrighqclwgx-auth-token'
 export function ownerTools(g, save, toast, sync) {
-  let client, owner = false, busy = false
+  let client, owner = false, role = 'USER'
   const flags = { money:false, nitro:false, fuel:false, damage:false }
   const style = document.createElement('style')
   style.textContent = `
@@ -38,8 +38,8 @@ export function ownerTools(g, save, toast, sync) {
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.hidden=true})
   function setStatus(message){dialog.querySelector('#xenOwnerStatus').textContent=message}
   function render(){
-    if(!owner){setStatus('Panel khusus nelzzzstore@gmail.com. Login dengan akun tersebut di Xen AI, lalu kembali ke sini.');dialog.querySelector('#xenOwnerGrid').innerHTML='<a href="../#ai" style="color:#c8b5ff;font-weight:700">Masuk ke Xen AI →</a>';return}
-    setStatus('Akun terverifikasi: '+OWNER+' · Cheat hanya memengaruhi progres lokal game ini.')
+    if(!owner){setStatus('Panel khusus akun OWNER atau ADMIN Xen AI. Login ke Xen AI, lalu kembali ke sini.');dialog.querySelector('#xenOwnerGrid').innerHTML='<a href="../#ai" style="color:#c8b5ff;font-weight:700">Masuk ke Xen AI →</a>';return}
+    setStatus('Akses '+role+' terverifikasi · Cheat hanya memengaruhi progres lokal game ini.')
     const grid=dialog.querySelector('#xenOwnerGrid')
     const items=[
       ['money','💰 Unlimited Money'],['nitro','⚡ Unlimited Nitro'],
@@ -81,9 +81,13 @@ export function ownerTools(g, save, toast, sync) {
     if(!client)return
     try{
       const {data,error}=await client.auth.getUser()
-      owner=!error && data?.user?.email?.toLowerCase()===OWNER && !data.user.is_anonymous
-    }catch{owner=false}
-    button.textContent=owner?'✦ OWNER':'✦ ADMIN'
+      const user=data?.user
+      const verified=Boolean(user?.email_confirmed_at || user?.confirmed_at)
+      const allowed=Boolean(!error && user?.id && verified && !user.is_anonymous && !(Date.parse(user.banned_until)>Date.now()))
+      role=allowed && user.email?.toLowerCase()===OWNER?'OWNER':allowed && user.app_metadata?.xin_role==='admin'?'ADMIN':'USER'
+      owner=role!=='USER'
+    }catch{owner=false;role='USER'}
+    button.textContent=owner?'✦ '+role:'✦ ADMIN'
     hudButton.textContent=button.textContent
   }
   async function init(){
@@ -102,7 +106,7 @@ export function ownerTools(g, save, toast, sync) {
       // Non-owners sign in through the existing Xen AI account screen.
       if(!owner && location.hash==='#owner'){
         dialog.hidden=false
-        setStatus('Masuk ke Xen AI menggunakan akun owner, lalu kembali ke XEN Drive.')
+        setStatus('Masuk ke Xen AI menggunakan akun OWNER atau ADMIN, lalu kembali ke XEN Drive.')
         const grid=dialog.querySelector('#xenOwnerGrid')
         grid.innerHTML='<a href="../#ai" style="color:#c8b5ff">Masuk melalui Xen AI</a>'
       }
