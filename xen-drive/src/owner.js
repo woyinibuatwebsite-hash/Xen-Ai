@@ -45,7 +45,6 @@ export function ownerTools(g, save, toast, sync) {
       ['money','💰 Unlimited Money'],['nitro','⚡ Unlimited Nitro'],
       ['fuel','⛽ Unlimited Fuel'],['damage','🛡️ No Damage'],
       ['cars','🚗 Unlock All Cars'],['upgrade','🔧 Max Upgrades'],
-      ['day','☀️ Siang'],['night','🌙 Malam Hujan'],
       ['repair','🧰 Repair & Refill'],['reset','↩️ Matikan Cheat']
     ]
     grid.replaceChildren()
@@ -62,10 +61,6 @@ export function ownerTools(g, save, toast, sync) {
     if(id==='cars')s.garage.forEach(a=>a.owned=true)
     if(id==='upgrade')s.garage.forEach(a=>a.upgrades.fill(3))
     if(id==='repair')s.garage.forEach(a=>{a.fuel=100;a.damage=0})
-    if(id==='day'||id==='night'){
-      s.hour=id==='day'?13:22;s.weather=id==='day'?1:3
-      g.weather=s.weather;g.lighting(true)
-    }
     if(id==='reset')Object.keys(flags).forEach(k=>flags[k]=false)
     apply();save();sync();toast('Owner: '+id+' diperbarui')
   }
