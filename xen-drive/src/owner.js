@@ -9,7 +9,7 @@ export function ownerTools(g, save, toast, sync) {
   const flags = { money:false, nitro:false, fuel:false, damage:false }
   const style = document.createElement('style')
   style.textContent = `
-    #xenOwnerBtn{border:1px solid #bda5ff;background:#251943;color:#f4eaff;border-radius:13px;padding:10px 14px;font:700 13px system-ui;cursor:pointer}
+    #xenOwnerBtn,#xenOwnerHudBtn{border:1px solid #bda5ff;background:#251943;color:#f4eaff;border-radius:13px;padding:10px 14px;font:700 13px system-ui;cursor:pointer}
     #xenOwnerDialog[hidden]{display:none!important}
     #xenOwnerDialog{position:fixed;inset:0;z-index:99999;background:#060612d9;display:grid;place-items:center;padding:16px}
     #xenOwnerCard{width:min(440px,100%);max-height:90vh;overflow:auto;background:#13162b;color:#fff;border:1px solid #635a92;border-radius:20px;padding:22px;font:14px system-ui;box-shadow:0 20px 90px #000a}
@@ -26,6 +26,10 @@ export function ownerTools(g, save, toast, sync) {
   button.type='button';button.onclick=async()=>{dialog.hidden=false;setStatus('Memeriksa akun...');await check();render()}
   const homeHeader = document.querySelector('#home header .row') || document.querySelector('#home header')
   homeHeader?.prepend(button)
+  const hudButton = button.cloneNode(true)
+  hudButton.id='xenOwnerHudBtn'
+  hudButton.onclick=button.onclick
+  document.querySelector('#tools .row')?.prepend(hudButton)
   const dialog=document.createElement('div')
   dialog.id='xenOwnerDialog';dialog.hidden=true
   dialog.innerHTML='<section id="xenOwnerCard" role="dialog" aria-modal="true" aria-label="XEN Drive Owner Panel"><header><h2>✦ XEN OWNER PANEL</h2><button id="xenOwnerClose" type="button">✕</button></header><p id="xenOwnerStatus"></p><div id="xenOwnerGrid"></div></section>'
@@ -80,6 +84,7 @@ export function ownerTools(g, save, toast, sync) {
       owner=!error && data?.user?.email?.toLowerCase()===OWNER && !data.user.is_anonymous
     }catch{owner=false}
     button.textContent=owner?'✦ OWNER':'✦ ADMIN'
+    hudButton.textContent=button.textContent
   }
   async function init(){
     try{
