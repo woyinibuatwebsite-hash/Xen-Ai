@@ -250,6 +250,7 @@ export function view3D(canvas, game) {
   const pin = gate.build(scene, false)
   const updateFX = effects(scene, game)
   const rival = vehicle(scene, 3, { color: 3 })
+  const onlineModels = new Map()
   let car,
     version = '',
     level = -1,
@@ -389,6 +390,26 @@ export function view3D(canvas, game) {
       count++
     }
     for (let n = count; n < pool.length; n++) pool[n].obj.visible = false
+    const now = performance.now()
+    for (const [id, peer] of game.onlinePeers || []) {
+      if (now - peer.seen > 12000) continue
+      const sig = peer.style + ':' + peer.color
+      let model = onlineModels.get(id)
+      if (!model || model.sig !== sig) {
+        if (model) dispose(model.car.root)
+        model = { sig, car: vehicle(scene, peer.style, { color: peer.color }) }
+        onlineModels.set(id, model)
+      }
+      model.car.root.position.set(peer.x, peer.h + 0.034, peer.z)
+      model.car.root.rotation.set(0, -peer.yaw, 0, 'YXZ')
+      model.car.root.visible = dist(peer, p) < 240
+    }
+    for (const [id, model] of onlineModels) {
+      if (!game.onlinePeers?.has(id) || now - game.onlinePeers.get(id).seen > 12000) {
+        dispose(model.car.root)
+        onlineModels.delete(id)
+      }
+    }
     rival.root.visible = !!game.race?.rival
     if (rival.root.visible) rival.update(game.race.rival, dt, game.clock)
     checkpoint.visible = !!game.race
