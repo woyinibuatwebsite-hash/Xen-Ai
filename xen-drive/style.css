@@ -830,6 +830,62 @@ h2 {
   margin: 10px 0;
   height: 143px;
 }
+#content .displayCar {
+  position: relative;
+  margin: 8px 0 14px;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 43%, #454866, #191b36 74%);
+  border: 1px solid #ffffff14;
+  overflow: hidden;
+}
+.displayCar .car-preview {
+  margin: 0;
+  height: clamp(154px, 23vh, 208px);
+  background: none;
+}
+.displayCar .rotatable {
+  cursor: grab;
+  touch-action: none;
+  outline-offset: -4px;
+}
+.displayCar .rotatable:active {
+  cursor: grabbing;
+}
+.dealerView .car-preview {
+  height: clamp(156px, 27vh, 280px);
+}
+.modelNav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px 0;
+}
+.modelNav button {
+  height: 36px;
+  width: 40px;
+  min-height: 0;
+  padding: 0;
+  background: #ffffff12;
+}
+.modelNav button:last-child svg {
+  transform: rotate(180deg);
+}
+.orbitGuide {
+  display: none;
+}
+.rotatable + .orbitGuide {
+  display: block;
+  text-align: center;
+  padding: 0 0 10px;
+  font-size: 11px;
+  color: #ced1e7;
+}
+@media (max-width: 400px) {
+  .dealerView + .group,
+  #content .group:has(+ .split .displayCar) {
+    grid-template-columns: 1fr;
+  }
+}
 #bigmap {
   width: min(100%, 410px);
   aspect-ratio: 1;

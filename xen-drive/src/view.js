@@ -285,7 +285,7 @@ export function view3D(canvas, game) {
     if (game.zoom) cam.fov = clamp(cam.fov / game.zoom, 24, 106)
     cam.updateProjectionMatrix()
     inside.root.visible = s.cam === 2
-    if (inside.root.visible) inside.update(p, cam.aspect)
+    if (inside.root.visible) inside.update(p, cam.aspect, s.index)
   }
   function render(dt) {
     if (level !== s.quality) quality()

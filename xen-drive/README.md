@@ -1,6 +1,6 @@
 # XEN DRIVE — Ultimate Driving Simulator
 
-**1.2 · Grand Tour** · Game mengemudi satu pemain untuk browser Android dan PC. Sagara adalah pulau fiktif dengan jaringan jalan baru yang dibuat khusus untuk XEN DRIVE.
+**1.2.1 · Grand Tour** · Game mengemudi satu pemain untuk browser Android dan PC. Sagara adalah pulau fiktif dengan jaringan jalan baru yang dibuat khusus untuk XEN DRIVE.
 
 ## Mainkan
 
@@ -30,6 +30,8 @@ GPS kini menampilkan panah dan jarak menuju belokan berikutnya saat simpang mend
 
 Pilih **Pengaturan → Suasana** untuk pindah ke Siang, Senja, atau Hujan malam. Waktu terus berjalan. Pilih **Cuaca → Otomatis** untuk kembali ke siklus cuaca. Pilihan **3D → Medium** dan **3D → High** mengaktifkan pantulan lokal pada cat mobil, pantulan jalan datar dan berkas lampu volumetrik. Di HP, putar layar mendatar untuk melihat bodi mobil dan kedua sisi jalan.
 
+- Di **Garasi**, geser model 3D untuk memutar dan melihat perubahan cat, velg, sayap dan neon. Di **Dealer**, pakai panah untuk meninjau keenam mobil tanpa membeli. Mode ringan tetap memakai ilustrasi.
+- Setiap model punya siluet, rumah lampu dan penempatan knalpot tersendiri. Kabin menampilkan jok di balik kaca berwarna. Tekan **C** dua kali dari kamera luar untuk melihat panel instrumen dan tangan yang mengikuti setir.
 - Bodi memakai permukaan subdivisi B-spline, lengkungan roda terbuka, pelek logam, kaliper, rumah lampu, knalpot dan clearcoat. Mobil lalu lintas memakai model yang disederhanakan.
 - Pusat Sagara memiliki podium toko, kanopi, fasad lengkung, menara berundak, balkon, halte dan deretan palem yang dirender dengan GPU instancing.
 - Hujan dan percikan ban bergerak melalui vertex shader. Pendar lampu, etalase dan jendela mengikuti pencahayaan. Ketika **Low** aktif, jalan memakai material basah tanpa pass pantulan tambahan dan tanpa berkas volumetrik.

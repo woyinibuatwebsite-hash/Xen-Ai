@@ -1,3 +1,4 @@
+import { showCar } from './showroom.js'
 import {
   cars,
   cash,
@@ -81,6 +82,20 @@ export function panels(g, store, map, play, isLite) {
     $ = (id) => document.getElementById(id),
     box = $('content')
   const stack = []
+  let inspect = s.index
+  const showcase = (a, i, dealer) => `<div class="displayCar${dealer ? ' dealerView' : ''}">
+    ${
+      dealer
+        ? `<div class="modelNav">
+      <button data-do="preview-0" aria-label="Model sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5L8 12l7 7"/></svg></button>
+      <strong>${cars[i].name} <small>· ${cars[i].type}</small></strong>
+      <button data-do="preview-1" aria-label="Model berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5L8 12l7 7"/></svg></button>
+    </div>`
+        : ''
+    }
+    ${silhouette(a, i)}
+    <span class="orbitGuide">Geser untuk memutar</span></div>`
+
   const options = (key, values, n) =>
     `<div class="options">${values.map((label, i) => btn(key + '-' + i, label, 'choice' + (n === i ? ' sel' : ''))).join('')}</div>`
   const choice = (label, key, values) =>
@@ -167,12 +182,13 @@ export function panels(g, store, map, play, isLite) {
           })
           .join('')
         return (
+          (sale ? showcase(s.garage[inspect], inspect, true) : '') +
           (active ? '<p>Selesaikan aktivitas dulu untuk mengganti mobil.</p>' : '') +
           `<div class="group">${listing}${!sale ? tile('dealer', 'car', 'Dealer', 'Lihat semua mobil') : ''}</div>` +
           (sale
             ? btn('garage', 'Buka garasi', 'glass')
             : `<div class="split"><div>
-      <h3>${car.name} · ${car.type}</h3>${silhouette(a, s.index)}
+      <h3>${car.name} · ${car.type}</h3>${showcase(a, s.index, false)}
       <div class="options" id="swatches">${palette.map((c, i) => `<button class="swatch ${i === a.color ? 'sel' : ''}" data-do="color-${i}" style="background:${hex(c)}" aria-label="Cat ${swatches[i]}"></button>`).join('')}</div>
       <h3>Velg</h3>${options('rim', ['Silver', 'Karbon', 'Emas'], a.rim)}<h3>Spoiler</h3>${options('wing', ['Lepas', 'Pasang'], Number(a.wing))}
       <h3>Neon bawah mobil</h3>${options('neon', ['Mati', 'Es', 'Ungu', 'Merah'], a.neon)}</div>
@@ -193,6 +209,14 @@ export function panels(g, store, map, play, isLite) {
     $('panelTitle').textContent = labels[name]
     $('balance').textContent = cash(s.money)
     box.innerHTML = build(name)
+    if ((name === 'garage' || name === 'dealer') && !isLite() && !s.lite) {
+      const id = name === 'garage' ? s.index : inspect
+      try {
+        showCar(box.querySelector('.car-preview'), id, s.garage[id])
+      } catch (e) {
+        console.warn('Pratinjau mobil 3D tidak tersedia', e)
+      }
+    }
     box.scrollTop = scroll
     if (name === 'map') {
       const el = $('bigmap')
@@ -203,6 +227,7 @@ export function panels(g, store, map, play, isLite) {
     }
   }
   function open(name) {
+    if (name === 'dealer') inspect = s.index
     if (stack.includes(name)) stack.splice(stack.indexOf(name) + 1)
     else stack.push(name)
     paint()
@@ -225,6 +250,12 @@ export function panels(g, store, map, play, isLite) {
     }
     const [key, v] = doWhat.split('-'),
       i = Number(v)
+    if (key === 'preview') {
+      inspect = (inspect + (i ? 1 : -1) + cars.length) % cars.length
+      refresh()
+      box.querySelector('[data-do="' + doWhat + '"]')?.focus({ preventScroll: true })
+      return
+    }
     if (key === 'pin') {
       if (g.pin(places[i])) play()
       return
