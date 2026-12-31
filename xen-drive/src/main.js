@@ -172,6 +172,7 @@ function play() {
       view.render(0)
     }
     mode = 'play'
+    online.start()
     $('home').hidden = $('load').hidden = true
     $('hud').hidden = false
     heads.draw(lite, true)
