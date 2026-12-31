@@ -1,5 +1,6 @@
 import { game, loadSave, cars } from './drive.js'
 import { ownerTools } from './owner.js'
+import { multiplayer } from './multiplayer.js'
 import { drawMap } from './map.js'
 import { panels } from './panels.js'
 import { inputs, motorAudio } from './controls.js'
@@ -42,6 +43,8 @@ const g = game(s, toast, save),
   heads = hud(g, map),
   audio = motorAudio(s, toast)
 const owner = ownerTools(g, save, toast, sync)
+const online = multiplayer(g, toast)
+g.onlinePeers = online.peers
 const panel = panels(g, save, map, play, () => unavailable)
 const active = () => mode === 'play' && !panel.page()
 const input = inputs(g, active, act, () => mode === 'photo', redrawPhoto)
@@ -123,6 +126,7 @@ function loop(now) {
   const count = Math.ceil(dt * 60)
   for (let i = 0; i < count; i++) g.tick(dt / count, data)
   owner.apply()
+  online.tick()
   if (!lite) {
     sample += elapsed
     frames++
