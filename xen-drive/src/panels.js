@@ -104,8 +104,7 @@ export function panels(g, store, map, play, isLite) {
     `<div class="opt">${label}${options(key, values, Number(s[key]))}</div>`
   const slider = (label, key, min, max, step) =>
     `<div class="opt"><label for="${key}">${label} · <span id="out-${key}">${formatted(key)}</span></label><input id="${key}" type="range" min="${min}" max="${max}" value="${s[key]}" step="${step}"/></div>`
-  const formatted = (k) =>
-    k === 'hour' ? timeText(s.hour) : k === 'volume' ? s[k] + '%' : s[k].toFixed(1) + '×'
+  const formatted = (k) => (k === 'volume' ? s[k] + '%' : s[k].toFixed(1) + '×')
   const page = () => stack.at(-1)
   function build(name) {
     const a = g.current(),
@@ -127,7 +126,7 @@ export function panels(g, store, map, play, isLite) {
               btn('return', 'Kembali ke mobil sendiri') +
               '</div>'
             : '') +
-          '<p>Pilih rute untuk langsung menyetir mobil pinjaman. Garasi dan saldo tetap sama. Pilih 3D dan grafis Medium atau High untuk melihat pantulan.</p>' +
+          '<p>Pilih rute untuk langsung menyetir mobil pinjaman. Jam mengikuti perangkat. Garasi dan saldo tetap sama. Pantulan aktif di 3D Medium dan High.</p>' +
           '<div class="tripGrid">' +
           trips
             .map((t, i) =>
@@ -136,7 +135,7 @@ export function panels(g, store, map, play, isLite) {
                 '<span class="tripNo">0' +
                   (i + 1) +
                   '　/　' +
-                  timeText(t.hour) +
+                  ['TEROWONGAN', 'DANAU', 'PESISIR', 'DRIFT', 'KOKPIT', 'HUJAN'][i] +
                   '</span><b>' +
                   t.title +
                   '</b><span>' +
@@ -144,8 +143,8 @@ export function panels(g, store, map, play, isLite) {
                   '</span><small>' +
                   cars[t.car].name +
                   '　→</small>',
-                'trip trip' + i + (g.tour?.id === i ? ' sel' : ''),
-              ),
+                'trip trip' + i + (g.tour?.id === i ? ' sel' : '')
+              )
             )
             .join('') +
           '</div>'
@@ -381,7 +380,7 @@ export function panels(g, store, map, play, isLite) {
   }
   box.oninput = (e) => {
     const k = e.target.id
-    if (!['hour', 'sense', 'volume', 'steerSense'].includes(k)) return
+    if (!['sense', 'volume', 'steerSense'].includes(k)) return
     s[k] = +e.target.value
     $('out-' + k).textContent = formatted(k)
     store()

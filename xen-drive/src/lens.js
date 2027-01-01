@@ -7,13 +7,10 @@ const vertexShader = `varying vec2 v;
 void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`
 const fragmentShader = `
 varying vec2 v;
-uniform sampler2D frame;
+uniform sampler2D frame,glare;
 uniform float t, speed, wet, night, cabin, aspect, sweep, focus;
 uniform vec2 pixel;
 vec3 fetchColor(vec2 q){return texture2D(frame,clamp(q,pixel,1.-pixel)).rgb;}
-vec3 hot(vec3 c){
-  return c*smoothstep(.57,.99,max(c.r,max(c.g,c.b)));
-}
 float rand(vec2 p){
   vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
   p3+=dot(p3,p3.yzx+33.33);
@@ -52,7 +49,9 @@ vec2 blade(vec2 pos,float cycle){
 void main(){
   vec2 p=v-.5;
   vec2 uv=v;
-  float screen=smoothstep(.344,.393,v.y)*(1.-smoothstep(.5,.93,abs(p.x)*aspect));
+  float screen=smoothstep(.372,.416,v.y)*(1.-smoothstep(.515,.74,abs(p.x)*aspect));
+  float panel=1.-smoothstep(.815,.84,v.y);
+  screen*=max(panel,smoothstep(.371,.436,abs(p.x)*aspect));
   vec2 q=p*vec2(aspect,1.);
   float lens=wet*mix(.25,screen,cabin);
   vec2 wipe=vec2(0.);
@@ -77,15 +76,25 @@ void main(){
      vec2 d=(uv-vec2(.5,.55))*(.007*blur);
      c=(c+fetchColor(uv+d)+fetchColor(uv-d)+fetchColor(uv+2.*d)+fetchColor(uv-2.*d))*.2;
   }
+  float luminance=dot(c,vec3(.2126,.7152,.0722));
+  float world=mix(1.,screen,cabin);
+  vec3 graded=mix(vec3(luminance),c,.922);
+  graded*=vec3(1.025,1.006,.973);
+  graded+=vec3(.004,.014,.022)*pow(1.-luminance,3.);
+  c=mix(c,graded,world);
   if(night>.01){
-    vec2 off=vec2(.006/aspect,.006);
-    vec3 field=hot(fetchColor(uv+off))+hot(fetchColor(uv-off))+hot(fetchColor(uv+vec2(off.x,-off.y)))+hot(fetchColor(uv+vec2(-off.x,off.y)));
-    field+=hot(fetchColor(uv+vec2(.018/aspect,0.)))+hot(fetchColor(uv-vec2(.018/aspect,0.)));
-    c+=field*(.032+.039*wet)*night;
+    vec2 h=vec2(.005/aspect,.005);
+    vec3 glow=texture2D(glare,uv).rgb*.26;
+    glow+=.155*(texture2D(glare,uv+h).rgb+texture2D(glare,uv-h).rgb);
+    h.x=-h.x;
+    glow+=.155*(texture2D(glare,uv+h).rgb+texture2D(glare,uv-h).rgb);
+    glow+=.06*(texture2D(glare,uv+vec2(.027/aspect,0.)).rgb+texture2D(glare,uv-vec2(.027/aspect,0.)).rgb);
+    c+=glow*(.56+.41*wet)*night*world*(1.-.51*luminance);
   }
   c=c*(1.-shade)+glint*vec3(.77,.89,1.);
   c=mix(c,vec3(.019,.023,.029),wipe.y);
-  c=mix(c,(c-.32)*1.053+.32,focus);
+  c=mix(c,(c-.32)*1.049+.32,focus*world);
+  c+=world*(rand(gl_FragCoord.xy)-.5)*.009;
   c*=1.-.25*dot(p,p);
   gl_FragColor=vec4(c,1.);
 }`
@@ -104,22 +113,46 @@ export function lens(renderer) {
       toneMapped: false,
       depthTest: false,
       depthWrite: false,
-    }),
+    })
   )
   quad.frustumCulled = false
   scene.add(quad)
+  // Threshold the scene at quarter resolution then convolve horizontally.
+  // The final composite samples the result vertically and across the lens.
+  const bright = new T.WebGLRenderTarget(1, 1, { depthBuffer: false })
+  const halo = new T.WebGLRenderTarget(1, 1, { depthBuffer: false })
+  u.glare = { value: halo.texture }
+  const filter = (source, code) =>
+    new T.ShaderMaterial({
+      uniforms: { source: { value: source }, pixel: u.pixel },
+      vertexShader,
+      fragmentShader: 'varying vec2 v;uniform sampler2D source;uniform vec2 pixel;void main(){' + code + '}',
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    })
+  const extract = filter(
+    copy.texture,
+    'vec3 c=vec3(0.);for(int j=0;j<4;j++){vec2 t=vec2(float(j%2),float(j/2))*2.-1.;vec3 a=texture2D(source,v+t*pixel).rgb;c+=a*smoothstep(.58,1.,max(max(a.r,a.b),a.g))*.25;}gl_FragColor=vec4(c,1.);'
+  )
+  const blurH = filter(
+    bright.texture,
+    'vec3 c=vec3(0.);for(int j=-4;j<=4;j++){float x=float(j);c+=texture2D(source,v+vec2(x*pixel.x*5.,0.)).rgb*(5.-abs(x))*.04;}gl_FragColor=vec4(c,1.);'
+  )
   return function finish(g, night, wet, ratio) {
     const inBore = sheltered(g.road)
     const cabin = g.s.cam === 2
     const speed = clamp((Math.abs(g.p.v) - 14) / 53 + (g.p.boost ? 0.25 : 0), 0, 1)
     const rain = inBore ? 0 : wet
     if (!g.s.quality && !(cabin && rain > 0.1)) return
-    if (!g.tour && speed < 0.01 && night < 0.05 && rain < 0.01 && !inBore) return
+    if (ratio < 0.76 && speed < 0.01 && rain < 0.01) return
     const { width: w, height: h } = renderer.domElement
     if (!w || !h) return
     if (copy.width !== w || copy.height !== h) {
       copy.setSize(w, h)
       renderer.initRenderTarget(copy)
+      bright.setSize(Math.ceil(w / 4), Math.ceil(h / 4))
+      halo.setSize(Math.ceil(w / 4), Math.ceil(h / 4))
     }
     renderer.copyFramebufferToTexture(copy.texture)
     u.t.value = g.clock
@@ -130,7 +163,21 @@ export function lens(renderer) {
     u.aspect.value = w / h
     u.sweep.value = +(g.weather === 3 && !inBore)
     u.pixel.value.set(1 / w, 1 / h)
-    u.focus.value = g.tour ? 1 : 0.36
+    u.focus.value = g.tour ? 0.88 : 0.59
+    if (u.night.value > 0.01) {
+      const final = quad.material
+      try {
+        quad.material = extract
+        renderer.setRenderTarget(bright)
+        renderer.render(scene, camera)
+        quad.material = blurH
+        renderer.setRenderTarget(halo)
+        renderer.render(scene, camera)
+      } finally {
+        renderer.setRenderTarget(null)
+        quad.material = final
+      }
+    }
     renderer.render(scene, camera)
   }
 }

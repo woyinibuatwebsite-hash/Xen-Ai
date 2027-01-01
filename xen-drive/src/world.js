@@ -1,3 +1,6 @@
+import { conifer as fir, hillside } from './highland.js'
+import { lanePaint, details, lightPool, lamps } from './pavement.js'
+import { transit, serviceFront } from './district.js'
 import { scenery, tunnelSection, basin } from './scenery.js'
 import { sheltered } from './trips.js'
 import { asphalt as road } from './reflections.js'
@@ -66,23 +69,9 @@ function grain(tone, tiled = false) {
     }
   })
 }
-const paving = std({ map: grain('#c0b9ad', true) })
-const paint = std({ map: grain('#eeeeee'), roughness: 0.5 }),
+const paving = std({ map: grain('#9d9b96', true) })
+const paint = lanePaint(std({ map: grain('#eeeeee'), roughness: 0.61 })),
   grass = std({ map: grain('#7c995a') })
-function fir(b, x, y, z, h) {
-  b.box(x, y + h * 0.28, z, 0.42, h * 0.6, 0.42, 0x545135)
-  for (let k = 0; k < 3; k++)
-    b.pipe(
-      [x, y + h * (0.18 + k * 0.18), z],
-      [x, y + h * (0.74 + 0.16 * k), z],
-      h * (0.24 - k * 0.04),
-      0.04,
-      [0x1c4740, 0x266042, 0x3d764c][k],
-      plain,
-      6,
-      false,
-    )
-}
 function billboard(b, p, w, height, y, text, bg, fg) {
   const q = (r, Y) => v(move(p, r), Y)
   b.face(q(-w / 2, y), q(w / 2, y), q(w / 2, y + height), q(-w / 2, y + height), W, board(text, bg, fg))
@@ -110,8 +99,26 @@ function home(b, x, z, style) {
       [x + side * 11, y, z - side * 8.21],
       [x + side * 8, y + 3, z],
       [x + side * 8, y + 3, z],
-      0x99543b,
+      0x99543b
     )
+  }
+  for (const s of [-1, 1]) {
+    b.box(x, h + 0.02, z + s * 8.15, 22.1, 0.26, 0.27, 0x695643)
+    for (let i = 0; i <= 6; i++) {
+      const xp = x - 8.8 + 2.91 * i
+      if (h > 5) b.box(xp, h - 1.5, z + s * 7.71, 0.11, 2.1, 0.19, 0x353437)
+      if (i < 4) b.box(x - 8 + i * 2.67, 1.84, z + s * 7.68, 0.102, 2.6, 0.16, 0x393838)
+    }
+    for (let j of [-1, 1]) {
+      b.pipe([x + j * 9.73, 0, z + s * 7.64], [x + j * 9.73, h, z + s * 7.64], 0.098, 0.098, 0x584a3e)
+      b.box(x + j * 9.87, 1.45, z + s * 8.85, 0.24, 2.9, 0.28, 0xd7cfb9)
+    }
+    b.box(x, 2.99, z + s * 8.56, 20.32, 0.21, 2.24, 0xc1b398)
+    b.box(x + 4, 2.77, z + s * 8.3, 0.59, 0.12, 0.28, 0xffcb86, neon)
+    if (h > 5) {
+      for (let k = -9; k <= 9; k++) b.box(x + k, 3.65, z + s * 8.91, 0.075, 1.1, 0.073, dark)
+      b.box(x, 4.21, z + s * 8.91, 18.2, 0.072, 0.084, dark)
+    }
   }
   b.box(x + 5, 0.26, z + 11, 9, 0.5, 5, stone)
   b.floor(x, 0.038, z, 34, 27, W, shadow)
@@ -130,6 +137,7 @@ function roadWork(bucket, e) {
     const atNode = p.s < 11 || p.s > e.len - 15
     strip(g, p, q, -w, w, 0.05, 0xffffff, road, 1, 1)
     if (e.id === 'PQ' && Math.abs((p.s + q.s) * 0.5 - 120) < 59) continue
+    details(g, e, p, q, i, paint, high)
     if (e.zone === 5 && !atNode) circuit(g, e, p, q, i, strip, paint)
     if (!atNode) {
       strip(g, p, q, -0.14, 0.14, 0.077, 0xffbd47, paint)
@@ -161,7 +169,7 @@ function roadWork(bucket, e) {
             i % 2 === 0 ? 0xb4bec8 : 0x424756,
             plain,
             4,
-            false,
+            false
           )
         }
       }
@@ -174,6 +182,7 @@ function roadWork(bucket, e) {
       ) {
         const o = move(p, s * (w + 0.5)),
           l = move(p, s * (w - 2.6))
+        lightPool(g, l, high)
         g.pipe(v(o), v(o, 8.7), 0.139, 0.07, dark, plain, 6, false)
         g.pipe(v(o, 8.67), v(l, 9.14), 0.092, 0.092, dark, plain, 5, false)
         g.box(l.x, l.h + 9, l.z, 1.84, 0.13, 0.46, 0xffe4ac, neon, -p.yaw)
@@ -203,7 +212,7 @@ function suspension(b) {
             0xd8eaff,
             plain,
             5,
-            false,
+            false
           )
         }
     }
@@ -236,7 +245,8 @@ function station(b, p) {
         b.box(q.x, p.h + 1.02, q.z, 1.2, 2.04, 1.6, 0xc94c2c)
       }
     }
-    billboard(b, front, 12, 2.5, 3, p.name.toUpperCase())
+    serviceFront(b, p, yaw)
+    billboard(b, { ...move(p, 11.41 * p.side), yaw }, 6.96, 1.28, 4.98, p.name.toUpperCase())
   }
   const sign = move(p, 5.6 * p.side, 10)
   b.pipe(v(sign, -2), v(sign, 5.5), 0.133, 0.13, dark)
@@ -249,7 +259,7 @@ function station(b, p) {
       1.23,
       4.33,
       p.kind === 'park' ? 'P  /  PARKIR' : p.name.toUpperCase(),
-      '#101e36',
+      '#101e36'
     )
   }
   const edge = p.edge
@@ -265,7 +275,7 @@ function station(b, p) {
         edge.width * p.side + 4 * p.side + r + 0.1,
         0.118,
         color,
-        neon,
+        neon
       )
     if (z === -5 || z === 4)
       strip(b, a, c, p.side * (edge.width + 4) - 2.52, p.side * (edge.width + 4) + 2.52, 0.115, color, neon)
@@ -305,14 +315,14 @@ function terrain(scene) {
               Math.abs(d[1] - b[1]) > 11
                 ? 0x60665c
                 : [0x47663f, 0x577747, 0x58714b, 0x526b42][Math.floor(rnd() * 4)]
-            g.face(a, b, c, d, col)
+            g.face(a, b, c, d, col, hillside)
             if (
-              rnd() < 0.24 &&
+              rnd() < 0.44 &&
               pt[1] > 0 &&
               !(pt[1] < 76 && pt[0] < -881 && pt[2] > -12 && pt[2] < 225) &&
               (nearest({ x: pt[0], z: pt[2] }, true)?.d ?? 100) > 29
             )
-              fir(g, pt[0], pt[1] - 1, pt[2], 6 + rnd() * 8)
+              fir(g, pt[0], pt[1] - 1.64, pt[2], 7.4 + rnd() * 11)
           }
         }
         rows.push(row)
@@ -375,14 +385,20 @@ export function world(scene) {
       b.pipe(v(base), v(base, 7.6), 0.14, 0.098, dark)
       b.pipe(v(base, 7.56), v(head, 7.56), 0.092, 0.08, dark)
       b.box(head.x, 6.65, head.z, 0.71, 1.83, 0.48, 0x101520, plain, -yaw)
+      for (const y of [6.19, 6.65, 7.12]) {
+        const center = move(head, 0, -0.273),
+          visor = move(head, 0, -0.468)
+        b.pipe(v(center, y), v(visor, y), 0.216, 0.206, 0x191922, plain, 11)
+        b.box(visor.x, y + 0.225, visor.z, 0.46, 0.045, 0.33, 0x15171e, plain, -yaw)
+      }
       const unit = group(scene)
-      const loc = move(head, 0, -0.26)
+      const loc = move(head, 0, -0.497)
       const lamp = new T.MeshBasicMaterial({ toneMapped: false })
       const bulb = add(unit, new T.Mesh(new T.SphereGeometry(0.24, 8, 6), lamp), loc.x, 6.98, loc.z)
       sides.push({ n, vert, bulb, unit, lamp })
       if (
         !n.links.some(
-          (l) => Math.abs(deltaAngle(yaw, Math.atan2(n.x - nodes[l.to].x, nodes[l.to].z - n.z))) < 0.22,
+          (l) => Math.abs(deltaAngle(yaw, Math.atan2(n.x - nodes[l.to].x, nodes[l.to].z - n.z))) < 0.22
         )
       )
         continue
@@ -436,6 +452,7 @@ export function world(scene) {
         }
     }
   const updateStreet = boulevard(scene, bucket)
+  const rail = transit(scene, bucket)
   for (let j = 0; j < 6; j++)
     for (let i = 0; i < 18; i++) {
       const x = -358 + i * 37,
@@ -477,7 +494,7 @@ export function world(scene) {
         6,
         5,
         10,
-        [0x466490, 0xc55337, 0x3c838c][k % 3],
+        [0x466490, 0xc55337, 0x3c838c][k % 3]
       )
   }
   const obs = bucket(-1402, -420)
@@ -510,6 +527,7 @@ export function world(scene) {
   }
   function update(p, level, clock, night, wet) {
     spin(p, clock, level)
+    rail(p, clock)
     updateTrip(p, clock, night)
     updateStreet(p, level)
     updateTerrain(p, level)
@@ -528,14 +546,16 @@ export function world(scene) {
       if (c.details) c.details.visible = d < [295, 395, 555][level]
     }
     lightCity(night)
-    road.roughness = 0.72 - wet * 0.37
+    lamps(night, wet)
+    road.roughness = 0.81 - wet * 0.43
     road.metalness = 0.043 + wet * 0.21
     for (let l of sides) {
       l.unit.visible = dist(p, l.n) < 235
       if (!l.unit.visible) continue
       const on = green(l.n, clock, l.vert)
-      l.bulb.position.y = on ? 6.19 : 7.12
-      l.lamp.color.setHex(on ? 0x24ff96 : 0xff2847)
+      const amber = on && !green(l.n, clock + 1.52, l.vert)
+      l.bulb.position.y = amber ? 6.65 : on ? 6.19 : 7.12
+      l.lamp.color.setHex(amber ? 0xffba33 : on ? 0x24ff96 : 0xff2847)
     }
   }
   return update

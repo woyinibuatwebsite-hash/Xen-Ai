@@ -66,7 +66,7 @@ void main(){
    vec3 p=mod(seed*span+vec3(t*2.3,-t*fall,t*.63)-base,span)+base;
    p+=vec3(.064,-.53,.016)*endpoint;
    float range=distance(cameraPosition,p);
-   alpha=.43*(1.-smoothstep(12.,24.,range))*(.58+.42*seed.z);
+   alpha=.29*(1.-smoothstep(12.,24.,range))*(.58+.42*seed.z);
    gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  #else
    float life=fract(seed.x+t*(1.32+seed.z*.82));
@@ -138,7 +138,7 @@ export function weatherFX(scene, posts) {
   return function update(g, night, wet) {
     const { p, s, clock, weather } = g
     const sheltered = inTunnel(g.road)
-    trail(g, wet)
+    trail(g, sheltered ? 0 : wet)
     uniforms.t.value = clock
     uniforms.origin.value.set(p.x, p.h, p.z)
     uniforms.wet.value = sheltered ? 0 : wet
@@ -162,7 +162,7 @@ export function weatherFX(scene, posts) {
       obj.scale.set(5.38, 1.86, 16.04)
     }
     sodium.uniforms.tint.value.set(g.road.edge.id === 'D0J' ? 0x96edff : 0xffd7a0)
-    sodium.uniforms.intensity.value = night * (0.174 + 0.16 * wet)
+    sodium.uniforms.intensity.value = night * (0.215 + 0.226 * wet)
     let i = 0
     if (!sheltered && night > 0.02 && s.quality > 0)
       for (const lamp of posts) {

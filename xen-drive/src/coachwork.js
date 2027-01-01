@@ -93,7 +93,7 @@ export function shell(b, paint, local, c) {
         (gt ? 0.139 : exotic ? 0.155 : 0.064) * f +
         (gt ? 0.13 : hyper ? 0.161 : blade ? 0.079 : 0.053) * t +
         (gt || hyper ? 0.046 : 0) * edge,
-      base + 0.058,
+      base + 0.058
     )
     const fold = lip ? 0 : Math.exp(-(((z - 0.23) / 0.67) ** 2))
     const foot = lip ? w + 0.007 : w - (exotic ? 0.056 : 0.067) - 0.054 * edge
@@ -157,7 +157,7 @@ export function shell(b, paint, local, c) {
           const h = mix(y, sill - 0.006, f),
             a = x * (1 - 0.018 * f)
           return [a, h, d * (bow(c, d, a, h) - 0.013 * f)]
-        }),
+        })
       )
     }
     b.grid(paint, bands, 0, false, d < 0)
@@ -181,7 +181,7 @@ export function shell(b, paint, local, c) {
       0,
       false,
       s < 0,
-      0x0b0b0d,
+      0x0b0b0d
     )
     if (!local) continue
     b.tube(
@@ -189,7 +189,7 @@ export function shell(b, paint, local, c) {
       edge,
       suv ? 0.024 : rally ? 0.018 : 0.009,
       6,
-      suv || rally ? carbon : 0xffffff,
+      suv || rally ? carbon : 0xffffff
     )
     // Place shut lines on the actual subdivided skin, including the
     // changing width of the door scoops and the tops of the fenders.
@@ -245,7 +245,7 @@ export function shell(b, paint, local, c) {
         coords.map(([z, k]) => at(z, k, 0.002)),
         0.0041,
         5,
-        trim,
+        trim
       )
       const handle = [d - 0.246, d - 0.226, d - 0.153, d - 0.09, d - 0.077].map((z) => at(z, 17, 0.004))
       b.tube(satin, handle, [0.003, 0.016, 0.018, 0.016, 0.002], 8, dark)
@@ -254,7 +254,7 @@ export function shell(b, paint, local, c) {
         handle.map(([x, y, z]) => [x + s * 0.009, y + 0.003, z]),
         [0.002, 0.011, 0.012, 0.011, 0.002],
         7,
-        exotic ? 0x636673 : 0xb7bcc8,
+        exotic ? 0x636673 : 0xb7bcc8
       )
     }
     const skirt = [lo - 0.067, lo + 0.025, -0.3, 0.192, hi - 0.114, hi, hi + 0.064].map((z) => {
@@ -274,7 +274,7 @@ export function shell(b, paint, local, c) {
       skirt.map((row) => row[2]),
       suv ? 0.012 : 0.005,
       6,
-      0x797e89,
+      0x797e89
     )
     // A rolled sill and a narrow return between the tail and the wheel opening.
     const fin = [rear + arch + 0.063, rear + arch + 0.131, 1.98, 2.017]
@@ -290,7 +290,7 @@ export function shell(b, paint, local, c) {
         inset.map((r) => r[2]),
         0.007,
         6,
-        carbon,
+        carbon
       )
     }
     if (exotic || gt) {
@@ -322,7 +322,7 @@ export function shell(b, paint, local, c) {
         duct.map((row) => row[3]),
         [0.002, ...duct.slice(2).map(() => (exotic ? 0.014 : 0.007)), 0.004],
         7,
-        exotic ? 0xffffff : 0x494d56,
+        exotic ? 0xffffff : 0x494d56
       )
       for (const k of [0, 1, 2]) {
         const z = hi - 0.16 + 0.047 * k
@@ -331,17 +331,17 @@ export function shell(b, paint, local, c) {
           [at(z, exotic ? 9 : 11, 0.055), at(z + 0.05, exotic ? 20 : 15, 0.053)],
           0.007,
           4,
-          0x363740,
+          0x363740
         )
       }
     }
     // Hood seams and louvres are registered to the top sheet metal.
     const hoodSeam = Array.from({ length: 23 }, (_, j) =>
-      at(mix(-2.242, c.cowl + 0.032, j / 22), 49 - (hyper ? 3 : 5) * Math.sin(j * 0.069), 0, 0.003),
+      at(mix(-2.242, c.cowl + 0.032, j / 22), 49 - (hyper ? 3 : 5) * Math.sin(j * 0.069), 0, 0.003)
     )
     b.tube(satin, hoodSeam, 0.004, 5, 0x17191c)
     const hoodRim = Array.from({ length: 14 }, (_, j) =>
-      at(-2.242 - 0.036 * Math.sin((j / 13) * 1.57), 49 + (j / 13) * 15, 0, 0.002),
+      at(-2.242 - 0.036 * Math.sin((j / 13) * 1.57), 49 + (j / 13) * 15, 0, 0.002)
     )
     b.tube(satin, hoodRim, 0.0035, 5, 0x18191c)
     if (exotic || rally || gt) {
@@ -379,7 +379,7 @@ function seats(b, c) {
     0,
     false,
     false,
-    leather,
+    leather
   )
   const dash = [
     [-0.799, 0.025],
@@ -400,7 +400,7 @@ function seats(b, c) {
     1,
     false,
     false,
-    trim,
+    trim
   )
   for (const a of [-1, 1]) {
     const x = a * 0.401
@@ -435,14 +435,14 @@ function seats(b, c) {
         back.slice(0, -1).map((row) => row[k]),
         0.016,
         6,
-        color,
+        color
       )
       b.tube(
         satin,
         back.slice(0, -1).map((row) => row[k === 0 ? 2 : 5]),
         0.006,
         5,
-        color,
+        color
       )
     }
     b.grid(
@@ -453,7 +453,7 @@ function seats(b, c) {
       1,
       false,
       false,
-      color,
+      color
     )
   }
   const steering = Array.from({ length: 37 }, (_, i) => [
@@ -471,7 +471,7 @@ function seats(b, c) {
     ],
     0.049,
     10,
-    trim,
+    trim
   )
 }
 
@@ -511,7 +511,7 @@ export function greenhouse(b, paint, glass, local, c) {
       half
         .slice(0, -1)
         .reverse()
-        .map(([x, y, z]) => [-x, y, z]),
+        .map(([x, y, z]) => [-x, y, z])
     )
   })
   const n = local ? 2 : 0,
@@ -528,10 +528,22 @@ export function greenhouse(b, paint, glass, local, c) {
     0,
     false,
     false,
-    roofCoat === paint ? 0xffffff : 0x191d24,
+    roofCoat === paint ? 0xffffff : 0x191d24
   )
   if (local) {
     seats(b, c)
+    // Fine heating traces hug the rear glass and end before the seal.
+    if (!exotic)
+      for (let i = to + 3; i < end - 1; i += 2) {
+        const row = skin[i].slice(5 * q, -5 * q)
+        b.tube(
+          satin,
+          row.map(([x, y, z]) => [x, y + 0.002, z + 0.002]),
+          0.0012,
+          4,
+          0x5e4d3f
+        )
+      }
     // Pick up the exact centre of the subdivided rear glass for the
     // third brake light. The overlay follows the glass at all angles.
     if (gt) {
@@ -542,7 +554,7 @@ export function greenhouse(b, paint, glass, local, c) {
           c.stopRail.map(([x, y, z]) => [x + s * 0.023, y - 0.005, z]),
           0.022,
           7,
-          trim,
+          trim
         )
     }
     for (const i of [from, to])
@@ -551,7 +563,7 @@ export function greenhouse(b, paint, glass, local, c) {
         skin[i].slice(16, -16).map((p) => lifted(p, 0.013)),
         0.006,
         6,
-        trim,
+        trim
       )
     for (const i of [q, Math.round(9.25 * q)])
       b.tube(
@@ -559,7 +571,7 @@ export function greenhouse(b, paint, glass, local, c) {
         skin[i].slice(12, -12).map((p) => lifted(p, 0.006)),
         0.018,
         7,
-        dark,
+        dark
       )
     if (!exotic)
       for (let j = to + 2; j < end - 3; j++) {
@@ -568,7 +580,7 @@ export function greenhouse(b, paint, glass, local, c) {
           skin[j].slice(24, -24).map((p) => lifted(p, 0.005)),
           0.0015,
           4,
-          0x262632,
+          0x262632
         )
       }
   }
@@ -599,7 +611,7 @@ export function greenhouse(b, paint, glass, local, c) {
         sideRail.slice(2, -2).map(([x, y, z]) => [x + 0.016 * s, y + 0.003, z]),
         0.008,
         6,
-        0xbac0ca,
+        0xbac0ca
       )
     const seam = sedan || rally || suv ? skin.findIndex((row) => row[0][2] > 0.147) : to - 1
     b.grid(
@@ -608,12 +620,12 @@ export function greenhouse(b, paint, glass, local, c) {
         Array.from({ length: 12 }, (_, k) => {
           const [x, y, z] = at(i, 6 + k)
           return [x * 1.015, y + 0.009, z]
-        }),
+        })
       ),
       0,
       false,
       s < 0,
-      dark,
+      dark
     )
     if (suv || rally)
       b.tube(
@@ -621,7 +633,7 @@ export function greenhouse(b, paint, glass, local, c) {
         rail.slice(from, to + 1).map(([x, y, z]) => [x * 0.899, y + 0.083, z]),
         0.023,
         8,
-        0x9a9faa,
+        0x9a9faa
       )
 
     const py = hood + 0.128
@@ -634,7 +646,7 @@ export function greenhouse(b, paint, glass, local, c) {
       ],
       0.025,
       8,
-      carbon,
+      carbon
     )
     const shell = [
       [-0.773, 0.12],
@@ -657,7 +669,7 @@ export function greenhouse(b, paint, glass, local, c) {
       shell.map((q) => ellipse(...q)),
       1,
       true,
-      s < 0,
+      s < 0
     )
     b.grid(satin, [ellipse(-0.609, 0.93), ellipse(-0.604, 0.864), ellipse(-0.602, 0)], 0, true, s < 0, dark)
     b.grid(
@@ -666,7 +678,7 @@ export function greenhouse(b, paint, glass, local, c) {
       0,
       true,
       s < 0,
-      0xb5c9d6,
+      0xb5c9d6
     )
   }
 }
@@ -690,7 +702,7 @@ export function deck(b, paint, c, wing, local) {
         1,
         false,
         s < 0,
-        trim,
+        trim
       )
       for (let i = 0; i < 6; i++) {
         const v = 0.16 + 0.122 * i
@@ -700,12 +712,12 @@ export function deck(b, paint, c, wing, local) {
             [0.14, 0.223, 0.71, 0.84].map((j) => {
               const [x, y, z] = xyz(s, j, v + d)
               return [x, y + [0.002, 0.024, 0.029, 0.021][k], z - 0.067 * j]
-            }),
+            })
           ),
           1,
           false,
           s < 0,
-          hyper ? 0x30333a : 0xffffff,
+          hyper ? 0x30333a : 0xffffff
         )
       }
       b.grid(
@@ -724,7 +736,7 @@ export function deck(b, paint, c, wing, local) {
         }),
         1,
         false,
-        s < 0,
+        s < 0
       )
     }
     b.grid(
@@ -733,12 +745,12 @@ export function deck(b, paint, c, wing, local) {
         [-1, 0, 1].map((k) => {
           const [x, y, z] = xyz(k, 0.14, f)
           return [x, y + 0.04 - 0.026 * Math.abs(k), z]
-        }),
+        })
       ),
       1,
       false,
       false,
-      hyper ? carbon : 0xffffff,
+      hyper ? carbon : 0xffffff
     )
   }
   if (local && gt) {
@@ -750,7 +762,7 @@ export function deck(b, paint, c, wing, local) {
         1,
         false,
         false,
-        trim,
+        trim
       )
       for (let j = 0; j < 10; j++) {
         const x = 0.06 + j * 0.042
@@ -781,9 +793,38 @@ export function deck(b, paint, c, wing, local) {
     local ? 2 : 0,
     true,
     false,
-    high ? carbon : 0xffffff,
+    high ? carbon : 0xffffff
   )
-  if (!local || !wing) return
+  if (!wing) return
+  if (!local) {
+    const y = rootY + 0.32,
+      z = high ? 1.95 : 2.16
+    for (const k of [-1, 1])
+      b.tube(
+        satin,
+        [
+          [k * 0.49, rootY - 0.04, z - 0.19],
+          [k * 0.52, y, z],
+        ],
+        0.031,
+        5,
+        trim
+      )
+    b.grid(
+      satin,
+      [-1.023, -0.61, 0, 0.61, 1.023].map((x) => [
+        [x, y + 0.036 * x * x, z - 0.162],
+        [x, y + 0.022 * x * x, z + 0.135],
+        [x, y - 0.03, z + 0.131],
+        [x, y - 0.04, z - 0.12],
+      ]),
+      0,
+      true,
+      false,
+      carbon
+    )
+    return
+  }
   const half = gt ? 1.072 : high ? 0.918 : blade ? 1.05 : 0.999
   const height = rootY + (gt ? 0.354 : blade ? 0.265 : high ? 0.126 : hyper ? 0.193 : 0.269)
   const z0 = high ? lipZ : gt ? 1.992 : 2.024
@@ -809,7 +850,7 @@ export function deck(b, paint, c, wing, local) {
     xs.map((u) => section(u)[4]),
     0.004,
     6,
-    0x65707a,
+    0x65707a
   )
   for (const s of [-1, 1]) {
     const x = s * (gt ? 0.41 : exotic ? 0.55 : 0.492),
@@ -833,7 +874,7 @@ export function deck(b, paint, c, wing, local) {
       1,
       true,
       s < 0,
-      carbon,
+      carbon
     )
     const outline = [
       [-0.176, -0.034, 0.059],
@@ -850,18 +891,18 @@ export function deck(b, paint, c, wing, local) {
           [0.011, lo],
           [0.011, hi],
           [-0.014, hi],
-        ].map(([dx, dy]) => [s * (half + dx), height + dy, z0 + 0.124 + dz]),
+        ].map(([dx, dy]) => [s * (half + dx), height + dy, z0 + 0.124 + dz])
       ),
       1,
       true,
       s < 0,
-      0x14161b,
+      0x14161b
     )
     b.tube(
       paint,
       outline.map(([dz, lo, hi]) => [s * (half + 0.008), height + hi, z0 + 0.124 + dz]),
       0.006,
-      6,
+      6
     )
   }
 }

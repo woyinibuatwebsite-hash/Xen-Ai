@@ -15,14 +15,14 @@ const { outputFiles } = buildSync({
 const css = read('style.css').replace(
   /url\(["']?(assets\/[\w.-]+)["']?\)/g,
   (_, p) =>
-    'url(data:' + (p.endsWith('woff2') ? 'font/woff2' : 'image/webp') + ';base64,' + read(p, 'base64') + ')',
+    'url(data:' + (p.endsWith('woff2') ? 'font/woff2' : 'image/webp') + ';base64,' + read(p, 'base64') + ')'
 )
 const js = outputFiles[0].text
-  .replaceAll('assets/arcade.webp', 'data:image/webp;base64,' + read('assets/arcade.webp', 'base64'))
+  .replace(/assets\/(?:arcade|district|fleet)\.webp/g, (p) => 'data:image/webp;base64,' + read(p, 'base64'))
   .replace(/<\/script/gi, '<\\/script')
 const licenses = ['three', 'anton', 'manrope'].map((k) => read('licenses/' + k + '.txt')).join('\n')
 const page = read('index.html')
-  .replace(/<link rel="preload"[^>]+>/, '')
+  .replace(/<link rel="preload"[^>]+>/g, '')
   .replace(/<base [^>]+>/, '')
   .replace(/<link rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
   .replace(/<script type="module"[^>]*>[\s\S]*?<\/script>/, () => '<script>' + js + '</script>')
@@ -31,7 +31,7 @@ const page = read('index.html')
     () =>
       '<template id="licenses">' +
       licenses.replaceAll('&', '&amp;').replaceAll('<', '&lt;') +
-      '</template></body>',
+      '</template></body>'
   )
 if (page.includes('src/main.js') || page.includes('url(assets/') || page.includes('href="style.css"'))
   throw Error('Periksa referensi aset yang belum tertanam.')

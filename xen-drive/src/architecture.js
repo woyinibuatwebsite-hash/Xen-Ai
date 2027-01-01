@@ -1,3 +1,4 @@
+import { interiors, daylight, atlasFace, nightWindows } from './district.js'
 import * as T from './three.js'
 import { texture, std, plain, glass, shadow, chrome, tau } from './geo.js'
 import { rng, mix } from './network.js'
@@ -104,19 +105,24 @@ function facade(s, id) {
         c.fillRect(l, t + height * 0.21, r, 1.5)
       }
   }
-  return std({
-    map: texture(512, 768, draw(false)),
-    emissiveMap: texture(512, 768, draw(true)),
-    emissive: W,
-    metalness: deco ? 0.07 : 0.51,
-    roughness: deco ? 0.68 : 0.19,
-    envMapIntensity: 1.05,
-  })
+  return interiors(
+    std({
+      map: texture(512, 768, draw(false)),
+      emissiveMap: texture(512, 768, draw(true)),
+      emissive: W,
+      metalness: deco ? 0.07 : 0.51,
+      roughness: deco ? 0.68 : 0.19,
+      envMapIntensity: 0.65,
+    }),
+    deco
+  )
 }
 export const facades = styles.map(facade)
 export function lightCity(night) {
-  for (const mat of facades) mat.emissiveIntensity = night * 1.34 + 0.035
-  retail.emissiveIntensity = 0.27 + night * 0.68
+  daylight(night)
+  nightWindows(night)
+  for (const mat of facades) mat.emissiveIntensity = night * 1.05 + 0.025
+  retail.emissiveIntensity = 0.22 + night * 0.61
   cove.emissiveIntensity = 0.3 + night * 2.4
 }
 
@@ -168,6 +174,8 @@ function shopRow(b, x, z, side, span, depth, id, baseColor) {
     c = Math.cos(a)
   const point = (t, y, d) => [x + c * t + s * d, y, z + c * d - s * t]
   const box = (t, y, d, w, h, r, color, m) => b.box(...point(t, y, d), w, h, r, color, m, a)
+  const shade = point(0, 0.034, depth + 0.7)
+  b.floor(...shade, span * 1.57, 12.83, W, shadow, a)
   const D = depth + 0.04,
     count = Math.max(2, Math.round(span / 10)),
     w = (span - 1) / count
@@ -177,9 +185,29 @@ function shopRow(b, x, z, side, span, depth, id, baseColor) {
       r = l + w
     const u = (i % 2) * 0.5,
       v = 0.75 - Math.floor(i / 2) * 0.25
-    b.face(point(l, 0.1, D), point(r, 0.1, D), point(r, 4.99, D), point(l, 4.99, D), W, retail)
-    const uv = b.data.get(retail).uv
-    uv.splice(-8, 8, u + 0.004, v + 0.003, u + 0.496, v + 0.003, u + 0.496, v + 0.247, u + 0.004, v + 0.247)
+    const corner = [point(l, 0.1, D), point(r, 0.1, D), point(r, 4.99, D), point(l, 4.99, D)]
+    if ((i + k + side * 3 + Math.abs(Math.floor(x / 50))) % 3 === 0 || (k === 1 && id % 2)) {
+      atlasFace(b, 4 + ((id + k + side + Math.abs(Math.floor(z))) % 4), corner)
+      box(l + w * 0.52, 2.04, D + 0.048, 0.058, 3.88, 0.083, iron)
+      for (const dir of [-1, 1])
+        box(l + w * 0.52 + dir * 0.108, 1.79, D + 0.142, 0.038, 0.82, 0.04, 0xbaac90, chrome)
+    } else {
+      b.face(...corner, W, retail)
+      const uv = b.data.get(retail).uv
+      uv.splice(-8, 8, u + 0.004, v + 0.003, u + 0.496, v + 0.003, u + 0.496, v + 0.247, u + 0.004, v + 0.247)
+    }
+    box(l + w * 0.5, 0.17, D + 0.07, w - 0.17, 0.22, 0.16, iron)
+    if (i === 4 || i === 2 || i === 7) {
+      const tint = i === 2 ? 0x2f514c : i === 4 ? 0x95302a : 0x635247
+      const a = point(l + 0.24, 4.01, D + 0.12),
+        d = point(r - 0.24, 4.01, D + 0.12)
+      const f = point(l + 0.24, 3.52, D + 1.7),
+        g = point(r - 0.24, 3.52, D + 1.7)
+      b.face(f, g, d, a, tint)
+      b.face(a, d, g, f, tint)
+      box(l + w * 0.5, 3.42, D + 1.7, w - 0.48, 0.23, 0.073, tint)
+      box(l + w * 0.5, 3.29, D + 1.7, w - 0.48, 0.024, 0.078, 0xffe2ac)
+    }
     box(l, 2.53, D + 0.145, 0.31, 5.05, 0.49, baseColor)
     box(l, 2.53, D + 0.404, 0.095, 4.92, 0.023, iron)
     box(l + w * 0.5, 4.97, D + 0.82, w - 0.08, 0.154, 1.74, id % 2 ? 0x232b32 : 0x594b43)
@@ -201,7 +229,7 @@ export function tower(b, x, z, w, d, h, style, kind, fronts = [0, 1, 2, 3]) {
   const round = kind === 1 || kind === 3
   const pw = Math.min(46, w + 10),
     pd = Math.min(46, d + 10)
-  b.floor(x, 0.024, z, pw + 26, pd + 26, W, shadow)
+  b.floor(x, 0.03, z, pw + 37, pd + 37, W, shadow)
   b.floor(x, 0.028, z, pw * 1.32, pd * 1.32, W, shadow)
   b.box(x, 2.525, z, pw, 5.07, pd, 0x94a8be, facades[2], 0, 2, 0.125)
   for (const i of fronts) shopRow(b, x, z, i, i % 2 ? pd : pw, (i % 2 ? pw : pd) / 2, number, trim)
@@ -212,6 +240,25 @@ export function tower(b, x, z, w, d, h, style, kind, fronts = [0, 1, 2, 3]) {
   slab(5, pw + 3.6, pd + 3.6, 1.88, 0.33, trim)
   slab(5.33, pw + 0.5, pd + 0.5, 0.9, 0.81, iron)
   slab(6.14, pw + 1, pd + 1, 1, 0.18, trim)
+  for (const i of fronts) {
+    const a = (Math.PI * i) / 2,
+      span = i % 2 ? pd : pw,
+      depth = (i % 2 ? pw : pd) * 0.5 + 0.26
+    for (let k = 0; k < 9; k++) {
+      const q = span * (k - 4) * 0.099
+      b.box(
+        x + Math.sin(a) * depth + Math.cos(a) * q,
+        5.74,
+        z + Math.cos(a) * depth - Math.sin(a) * q,
+        span * 0.064,
+        0.48,
+        0.094,
+        0x3e4651,
+        chrome,
+        a
+      )
+    }
+  }
   // Low podiums and setbacks break up the skyline at pedestrian level.
   const floors = Math.max(4, Math.round(h / 3.52))
   let y = 6.31,
@@ -241,7 +288,7 @@ export function tower(b, x, z, w, d, h, style, kind, fronts = [0, 1, 2, 3]) {
               trim,
               plain,
               4,
-              false,
+              false
             )
         }
       }

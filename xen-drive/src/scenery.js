@@ -1,3 +1,5 @@
+import { hillside } from './highland.js'
+import { lightPool } from './pavement.js'
 import * as T from './three.js'
 import { Geo, std, plain, chrome, neon, texture, board, add } from './geo.js'
 import { links, move, rng, nearest, places, dist, onRoad, clamp, mix } from './network.js'
@@ -62,7 +64,7 @@ const tunnelMats = [false, true].map((day) =>
         c.fillRect(rand() * w, rand() * h, rand() * 3, rand() * 100)
       }
     }),
-  }),
+  })
 )
 const roof = both({
   map: texture(256, 256, (c, w, h) => {
@@ -125,7 +127,7 @@ export function tunnelSection(g, e, p, q, i) {
             pt(0.45, 1.89 + 0.57 * n),
             pt(0.03, 1.89 + 0.57 * n),
             W,
-            laneMark,
+            laneMark
           )
         }
       }
@@ -139,7 +141,7 @@ export function tunnelSection(g, e, p, q, i) {
         iron,
         plain,
         6,
-        false,
+        false
       )
       g.pipe(point(p, x, 4.8), point(p, x * 0.79, 6.1), 0.13, 0.13, iron, plain, 6, false)
       g.pipe(point(p, x * 0.79, 6.1), point(p, 0, 6.54), 0.13, 0.13, iron, plain, 6, false)
@@ -208,7 +210,7 @@ function viaduct(bucket) {
           0xb7bbc2,
           concrete,
           9,
-          false,
+          false
         )
         g.pipe(
           [x + 20, 7.47, z + s * 10.84],
@@ -218,7 +220,7 @@ function viaduct(bucket) {
           0xded8cf,
           concrete,
           8,
-          false,
+          false
         )
       }
       g.box(x + 20, 10.75, z, 3.9, 1.22, 16, 0xb0b6bb, concrete)
@@ -236,9 +238,9 @@ function viaduct(bucket) {
         if (k % 2 === 0) g.box(a, 11.12, z + s * 8.42, 3.55, 0.16, 0.36, 0xfff7db, neon)
       }
     }
-    g.box(x, 16.2, z, 0.14, 0.18, 18.5, iron)
+    g.box(x, 16.52, z, 0.14, 0.18, 18.5, iron)
     for (const s of [-7, -5, -2, 2, 5, 7]) {
-      g.box(x + 20, 15.92, z + s, 40, 0.05, 0.05, iron)
+      g.box(x + 20, 16.31, z + s, 40, 0.05, 0.05, iron)
       if (Math.abs(s) === 7) g.box(x, 14.3, z + s, 0.22, 4.1, 0.22, iron)
     }
   }
@@ -280,7 +282,7 @@ function lanterns(bucket) {
             at(a + 1.69, 0.97),
             at(a - 1.69, 0.97),
             0xe84227,
-            glow,
+            glow
           )
         }
       }
@@ -322,7 +324,7 @@ function urban(bucket) {
   lanterns(bucket)
   for (let x of [-140, 100])
     for (let s of [-1, 1])
-      for (let z of [-136, -50, 23, 124, 220]) {
+      for (let z of [-63, 26, 207]) {
         const b = bucket(x, z)
         const a = x + s * 20
         if (places.some((o) => dist(o, { x: a, z }) < 26)) continue
@@ -334,7 +336,7 @@ function urban(bucket) {
             [a + 1.78 * k, 18, z + 0.28 * k],
             [a - 1.78 * k, 18, z + 0.28 * k],
             W,
-            banners,
+            banners
           )
           for (let h of [8.2, 17.8]) b.box(a + s * 3, h, z, 6, 0.17, 0.22, iron)
         }
@@ -373,8 +375,9 @@ function highway(bucket, defer) {
             iron,
             plain,
             5,
-            false,
+            false
           )
+          lightPool(b, move(p, (ax - 3.9) * side), true)
           const h = point(p, (ax - 3.9) * side, 9.91)
           b.box(...h, 1.9, 0.117, 0.55, 0xcbfbff, neon, -p.yaw)
           const d = (ax - 3.9) * side
@@ -453,7 +456,7 @@ function highway(bucket, defer) {
         3.85,
         6.48,
         8.26,
-        board(id === 'KA0' ? 'KALA   /   01' : 'SAMUDRA   /   02', '#192838'),
+        board(id === 'KA0' ? 'KALA   /   01' : 'SAMUDRA   /   02', '#192838')
       )
     }
   }
@@ -491,7 +494,7 @@ function autumnMap() {
           clamp(a + 0.23 * j + rand() * 0.57 * j, -2.85, -0.25),
           len * (0.68 + rand() * 0.15),
           thick * 0.72,
-          depth - 1,
+          depth - 1
         )
       }
     }
@@ -507,7 +510,7 @@ function autumnMap() {
           v = y + l * Math.sin(a) * 1.32
         if (u < 5 || u > w - 9) continue
         const value = (46 + rand() * 27 + (y - v) * 0.58) * sun
-        c.fillStyle = 'hsl(' + Math.round(27 + rand() * 24) + ',88%,' + Math.min(77, value) + '%)'
+        c.fillStyle = 'hsl(' + Math.round(32 + rand() * 23) + ',88%,' + Math.min(77, value) + '%)'
         c.fillRect(u, v, 1.6 + rand() * 5, 1.8 + rand() * 6)
       }
     }
@@ -522,7 +525,7 @@ const trees = std({
   map: leaves,
   emissive: 0xffab56,
   emissiveMap: leaves,
-  emissiveIntensity: 0.17,
+  emissiveIntensity: 0.074,
   alphaTest: 0.39,
   side: T.DoubleSide,
   roughness: 1,
@@ -539,7 +542,7 @@ function tree(g, x, h, z, size, col, angle) {
       [x + dx, h + size, z + dz],
       [x - dx, h + size, z - dz],
       col,
-      trees,
+      trees
     )
   }
 }
@@ -564,7 +567,8 @@ function ridges(bucket, rand) {
         pt,
         row[j - 1],
         prev[j - 1],
-        [0x364958, 0x344e53, 0x385555][Math.floor(rand() * 3)],
+        [0x66786c, 0x536966, 0x708585][Math.floor(rand() * 3)],
+        hillside
       )
     }
     prev = row
@@ -589,11 +593,11 @@ function lakeCountry(scene, bucket, home) {
     col+=vec3(.03,.39,.22)*night*pow(max(0.,sin(8.*d.x+wave*.18+.34*sin(t*.12))),5.)*shine;
     gl_FragColor=vec4(col,1.);
    }`,
-      }),
+      })
     ),
     lake.x,
     lake.h,
-    lake.z,
+    lake.z
   )
   water.scale.set(lake.w, lake.d, 1)
   water.rotation.x = -Math.PI / 2
@@ -619,9 +623,11 @@ function lakeCountry(scene, bucket, home) {
           a.x,
           p.h - (urban ? 0.12 : 2.24),
           a.z,
-          urban ? 10 + rand() * 2 : 12 + rand() * 11,
-          urban ? 0xff5639 : [0xffbc66, 0xe99142, 0xfffcbe, 0xffdd91][Math.floor(rand() * 4)],
-          rand() * Math.PI,
+          urban ? 9.2 + rand() * 3.4 : 11 + rand() * 12,
+          urban
+            ? [0x8e9951, 0xb08250, 0xc29255, 0x829865][Math.floor(s / 29) % 4]
+            : [0xffbc66, 0xe99142, 0xfffcbe, 0xffdd91][Math.floor(rand() * 4)],
+          rand() * Math.PI
         )
         if (!urban && id === 'MN') {
           for (let n = 0; n < 9; n++) {

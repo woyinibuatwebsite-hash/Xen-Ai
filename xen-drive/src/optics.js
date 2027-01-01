@@ -46,7 +46,7 @@ grille.onBeforeCompile = (shader) => {
       `
     #include <begin_vertex>
     locationXY=position.xy;
-  `,
+  `
     )
   shader.fragmentShader =
     'varying vec2 locationXY;\n' +
@@ -62,7 +62,7 @@ grille.onBeforeCompile = (shader) => {
     float edge=smoothstep(.32,.47,hex);
     outgoingLight*=mix(.08+edge*1.73,.37,smoothstep(.28,.96,footprint));
     #include <opaque_fragment>
-  `,
+  `
     )
 }
 const halo = new T.MeshBasicMaterial({
@@ -112,7 +112,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
     // lip and the slats have different depths in the local bumper surface.
     function ribbon(d, m, list, lift, color = 0xffffff, round = 1, bulge = 0.002) {
       const rows = list.map(([x, h, w]) =>
-        [-1, 0, 1].map((k) => point(d, x, h + k * w, lift + (k ? 0 : bulge))),
+        [-1, 0, 1].map((k) => point(d, x, h + k * w, lift + (k ? 0 : bulge)))
       )
       b.grid(m, rows, local ? round : 0, false, s * d > 0, color)
     }
@@ -134,7 +134,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
           round,
           false,
           s * d > 0,
-          metal === paint ? 0xffffff : metal,
+          metal === paint ? 0xffffff : metal
         )
     }
     // A thin luminous edge set into a deeper lens. Ribbons and tubes
@@ -151,6 +151,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
         bloom(stops, line, w * 8.8)
         stops.tube(brake, pathway(1, coords, 0.076, round), w * 1.23, 7)
       }
+      if (!local) stops.tube(brake, line, w * 1.47, 4)
       b.tube(tail, line, w, local ? 8 : 4)
     }
     if (gt) {
@@ -165,7 +166,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
         ],
         carbon,
         0.028,
-        2,
+        2
       )
       ledStrip(
         [
@@ -175,7 +176,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
           [0.766, y + 0.021],
           [0.863, y + 0.063],
         ],
-        0.016,
+        0.016
       )
       if (local) {
         for (let j = 0; j < 7; j++) {
@@ -187,7 +188,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
               [x, y - 0.053 + 0.003 * j, 0.013],
               [x + 0.019, y - 0.052 + 0.003 * j, 0.015],
             ],
-            0.035,
+            0.035
           )
         }
         const line = c.stopRail.map(([x, h, z]) => [x + s * 0.023, h + 0.013, z + 0.004])
@@ -206,7 +207,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
         ],
         carbon,
         0.034,
-        0,
+        0
       )
       ribbon(
         1,
@@ -218,7 +219,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
         ],
         0.041,
         black,
-        0,
+        0
       )
       for (let j = 0; j < 3; j++) {
         const x = 0.458 + j * 0.145,
@@ -230,7 +231,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
             [x + 0.019, h + 0.047],
           ],
           0.012,
-          0,
+          0
         )
         ledStrip(
           [
@@ -238,7 +239,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
             [x + 0.142, h + 0.006],
           ],
           0.011,
-          0,
+          0
         )
       }
       ribbon(
@@ -253,7 +254,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
         ],
         0.054,
         0xffffff,
-        0,
+        0
       )
     } else if (hyper) {
       port(
@@ -268,7 +269,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
         ],
         carbon,
         0.028,
-        2,
+        2
       )
       ledStrip(
         [
@@ -282,7 +283,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
           [0.858, y - 0.139],
           [0.728, y - 0.301],
         ],
-        0.015,
+        0.015
       )
     } else if (rally) {
       port(
@@ -295,7 +296,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
           [0.891, y + 0.002, 0.014],
         ],
         carbon,
-        0.035,
+        0.035
       )
       ledStrip(
         [
@@ -306,7 +307,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
           [0.531, y + 0.033],
           [0.472, y + 0.019],
         ],
-        0.017,
+        0.017
       )
     } else if (suv) {
       port(
@@ -318,7 +319,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
           [0.823, y - 0.021, 0.103],
           [0.89, y - 0.002, 0.029],
         ],
-        carbon,
+        carbon
       )
       ledStrip(
         [
@@ -328,7 +329,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
           [0.63, y + 0.023],
           [0.862, y + 0.032],
         ],
-        0.014,
+        0.014
       )
       ledStrip(
         [
@@ -338,7 +339,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
           [0.848, y - 0.026],
         ],
         0.014,
-        0,
+        0
       )
     } else {
       port(
@@ -350,7 +351,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
           [0.836, y + 0.012, 0.074],
           [0.884, y + 0.048, 0.019],
         ],
-        carbon,
+        carbon
       )
       ledStrip(
         [
@@ -361,7 +362,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
           [0.816, y - 0.044],
           [0.601, y - 0.05],
         ],
-        0.013,
+        0.013
       )
       ledStrip(
         [
@@ -369,7 +370,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
           [0.63, y - 0.017],
           [0.753, y - 0.016],
         ],
-        0.009,
+        0.009
       )
     }
     // Split diffuser and lower valance.
@@ -395,7 +396,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
       1,
       profile.map(([x, h, w]) => [x, h + apron, w]),
       carbon,
-      0.031,
+      0.031
     )
     if (!exotic) {
       const band = [
@@ -409,7 +410,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
         1,
         ruby,
         band.slice(1).map(([x, h, w]) => [x, h, w * 0.32]),
-        0.034,
+        0.034
       )
     }
     // Front inlets, splitter and projector housings.
@@ -485,7 +486,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
       vent.map(([x, h, w]) => [x, h + a, w]),
       trim,
       0.039,
-      blade ? 0 : 1,
+      blade ? 0 : 1
     )
     const splitter = [
       [0, 0.136 + a, 0.029],
@@ -572,7 +573,48 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
                 [0.845, light + 0.102],
               ]
     b.tube(drl, pathway(-1, signature, 0.049, blade ? 0 : 1), 0.012, local ? 7 : 4)
-    if (!local) continue
+    if (!local) {
+      beams.tube(
+        projector,
+        pathway(
+          -1,
+          [
+            [0.51, light],
+            [0.79, light + 0.017],
+          ],
+          0.073
+        ),
+        0.038,
+        5
+      )
+      pulse.tube(
+        turn,
+        pathway(
+          1,
+          [
+            [0.69, y - 0.085],
+            [0.87, y - 0.043],
+          ],
+          0.092
+        ),
+        0.034,
+        5
+      )
+      pulse.tube(
+        turn,
+        pathway(
+          -1,
+          [
+            [0.71, light + 0.053],
+            [0.831, light + 0.084],
+          ],
+          0.091
+        ),
+        0.027,
+        4
+      )
+      continue
+    }
     if (gt)
       b.tube(
         drl,
@@ -585,10 +627,10 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
             [0.766, light + 0.041],
           ],
           0.05,
-          2,
+          2
         ),
         0.008,
-        7,
+        7
       )
     if (blade)
       b.tube(
@@ -600,17 +642,17 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
             [0.835, light + 0.057],
           ],
           0.053,
-          0,
+          0
         ),
         0.013,
-        7,
+        7
       )
     for (let j = 0; j < 2; j++) {
       const x = gt ? 0.64 + 0.077 * j : hyper ? 0.699 + 0.074 * j : 0.482 + 0.18 * j,
         h = light + (gt ? 0.031 : hyper ? 0.084 : 0.022) + j * (exotic || gt ? 0.028 : 0.016)
       const ring = (z, r) =>
         Array.from({ length: 16 }, (_, k) =>
-          point(-1, x + r * Math.cos((tau * k) / 16), h + r * Math.sin((tau * k) / 16), z),
+          point(-1, x + r * Math.cos((tau * k) / 16), h + r * Math.sin((tau * k) / 16), z)
         )
       const r = hyper ? 0.024 : gt ? 0.025 : 0.031
       b.grid(
@@ -619,7 +661,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
         0,
         true,
         s < 0,
-        bright,
+        bright
       )
       b.grid(satin, [ring(0.048, r * 0.82), ring(0.05, 0)], 0, true, s < 0, 0x415062)
       beams.grid(projector, [ring(0.051, r * 0.78), ring(0.057, r * 0.471), ring(0.058, 0)], 0, true, s < 0)
@@ -632,7 +674,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
         satin,
         central.map(([x, h, w]) => [x, h + (k - 2) * w * 0.324, 0.006]),
         0.032,
-        graphite,
+        graphite
       )
     }
     if (tall) {
@@ -649,11 +691,11 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
               [x + 0.005, cap],
             ],
             0.041,
-            1,
+            1
           ),
           0.007,
           6,
-          0x494e5a,
+          0x494e5a
         )
       }
       for (const k of [0, 1, 2])
@@ -665,7 +707,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
             [0.327, a + 0.567 + k * 0.048, 0.009],
           ],
           0.053,
-          sedan ? 0x940c15 : 0x7f8894,
+          sedan ? 0x940c15 : 0x7f8894
         )
     }
 
@@ -681,10 +723,10 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
           [0.835, yTurn + 0.044],
         ],
         0.069,
-        1,
+        1
       ),
       0.012,
-      7,
+      7
     )
     pulse.tube(
       turn,
@@ -696,10 +738,10 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
           [0.8, light + 0.095],
         ],
         0.066,
-        1,
+        1
       ),
       0.013,
-      7,
+      7
     )
     for (let k = 0; k < 4; k++) {
       const x = 0.103 + 0.142 * k
@@ -720,7 +762,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
         0,
         true,
         s < 0,
-        carbon,
+        carbon
       )
     }
     const n = sedan || rally ? 2 : 1
@@ -744,7 +786,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
         0,
         true,
         false,
-        black,
+        black
       )
       outlets.grid(
         alloy,
@@ -759,7 +801,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
         0,
         true,
         s > 0,
-        bright,
+        bright
       )
       outlets.grid(
         satin,
@@ -767,7 +809,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
         0,
         true,
         s > 0,
-        0x040506,
+        0x040506
       )
       jets.pipe([s * x, h, z - 0.01], [s * x, h, z + 0.581], r * 0.63, 0.002, 0x346fff, neon, 10)
       jets.pipe([s * x, h, z - 0.002], [s * x, h, z + 0.295], r * 0.68, 0.001, 0xbdfbff, neon, 10)
@@ -778,7 +820,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
       ledges.map((x) => point(1, x, c.tail - 0.039 + 0.039 * x ** 2, 0.005)),
       0.004,
       6,
-      black,
+      black
     )
     if (exotic) {
       for (let k = 0; k < 5; k++)
@@ -791,7 +833,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
             [0.823, 0.574 + 0.031 * k, 0.004],
           ],
           0.028,
-          graphite,
+          graphite
         )
     }
   }
@@ -810,7 +852,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
         0.005,
         bright,
         chrome,
-        7,
+        7
       )
     plaque(0.121, 0.023, exotic ? y + 0.04 : y - 0.164, 2.355, badge)
     plaque(0.092, 0.023, exotic ? y - 0.042 : y - 0.224, 2.358, script)
@@ -826,7 +868,7 @@ export function fascia(b, paint, c, local, base, badge, plate, script) {
         1,
         false,
         false,
-        0xcfd1ce,
+        0xcfd1ce
       )
     }
   }

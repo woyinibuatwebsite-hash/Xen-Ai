@@ -1,6 +1,6 @@
 # XEN DRIVE — Ultimate Driving Simulator
 
-**1.3 · Road Trip** · Game mengemudi satu pemain untuk browser Android dan PC. Sagara adalah pulau fiktif dengan jaringan jalan baru yang dibuat khusus untuk XEN DRIVE.
+**1.4 · Metro** · Game mengemudi multiplayer untuk browser Android dan PC. Sagara adalah pulau fiktif dengan jaringan jalan baru yang dibuat khusus untuk XEN DRIVE.
 
 ## Mainkan
 
@@ -15,6 +15,13 @@ python3 -m http.server 8000 --bind 127.0.0.1
 File `xen-drive/index.html` memakai modul ES dan perlu disajikan lewat HTTP. Kalau ingin membuka langsung dari penyimpanan, gunakan file HTML mandiri dari ZIP. Sebagian pengelola file Android membatasi JavaScript di layar pratinjau. Pilih buka dengan browser atau gunakan versi web.
 
 GPS kini menampilkan panah dan jarak menuju belokan berikutnya saat simpang mendekat. Panah berubah kuning saat hampir tiba di belokan. Sein yang dinyalakan manual akan mati sendiri setelah mobil berbelok searah minimal 45° dan kemudi diluruskan.
+
+## Metro
+
+- Di situs, tekan **Mulai berkendara** untuk bergabung ke Sagara secara otomatis. Lihat jumlah pemain melalui indikator **ONLINE** dan cari penanda hijau di peta. Setiap pemain perlu koneksi internet. Versi HTML mandiri berjalan tanpa multipemain dan panel admin.
+- Coba **Rute Sinematik → Kota dari Kokpit**. Layar navigasi mengikuti posisi mobil. Spion tengah menampilkan kamera belakang pada kualitas 3D Medium dan High.
+- Saat mengerem, berakselerasi atau berbelok, perhatikan gerak bodi terhadap roda. Jika mobil rusak setelah benturan, gunakan layanan bengkel untuk memulihkan kondisinya.
+- Di pusat kota, perhatikan kereta yang melintas di jalan layang, pertokoan, marka dan pantulan lampu saat hujan. Foto di daftar rute diambil dari game. Pencahayaan saat bermain mengikuti jam perangkat.
 
 ## Perjalanan pertama
 
@@ -32,7 +39,7 @@ Buka [Rute Sinematik](https://xinai.my.id/xen-drive#rute) dari layar judul atau 
 
 | Rute | Mobil | Pengalaman |
 | --- | --- | --- |
-| Lintas Malam | Kilat R | Terowongan Kala dengan jalur lampu, rambu belokan dan gema |
+| Lintas Kala | Kilat R | Terowongan Kala dengan jalur lampu, rambu belokan dan gema |
 | Danau Aurora | Aurora HX | Perbukitan, hutan musim gugur, danau dan aurora |
 | Jalur Palma | Kilat R | Jalan pesisir, terowongan Samudra dan setir putar di HP |
 | Drift Lentera | Renjana | Kamera bergerak, lampion, jalan layang dan skor drift tanpa batas waktu |
@@ -46,7 +53,7 @@ Buka [Rute Sinematik](https://xinai.my.id/xen-drive#rute) dari layar judul atau 
 
 ## Grand Tour
 
-Pilih **Pengaturan → Suasana** untuk pindah ke Siang, Senja, atau Hujan malam. Waktu terus berjalan. Pilih **Cuaca → Otomatis** untuk kembali ke siklus cuaca. Pilihan **3D → Medium** dan **3D → High** mengaktifkan pantulan lokal pada cat mobil, pantulan aspal dan berkas lampu volumetrik. Di HP, putar layar mendatar untuk melihat bodi mobil dan kedua sisi jalan.
+Siklus siang dan malam mengikuti jam setempat pada perangkat, termasuk saat memulai rute sinematik. Pilih **Cuaca → Otomatis** untuk kembali ke siklus cuaca. Pilihan **3D → Medium** dan **3D → High** mengaktifkan pantulan lokal pada cat mobil, pantulan aspal dan berkas lampu volumetrik. Di HP, putar layar mendatar untuk melihat bodi mobil dan kedua sisi jalan.
 
 - Di **Garasi**, geser model 3D untuk memutar dan melihat perubahan cat, velg, sayap dan neon. Di **Dealer**, pakai panah untuk meninjau keenam mobil tanpa membeli. Mode ringan tetap memakai ilustrasi.
 - Setiap model punya siluet, rumah lampu dan penempatan knalpot tersendiri. Kabin menampilkan jok di balik kaca berwarna. Tekan **C** dua kali dari kamera luar untuk melihat panel instrumen dan tangan yang mengikuti setir.
@@ -102,8 +109,8 @@ Mulai balapan dari menu aktivitas. Lewati gerbang biru sesuai urutan untuk melaw
 
 - Render utama menggunakan Three.js WebGL 2 dengan material PBR, peta pantulan lingkungan buatan, shader langit dan laut, siklus waktu, lampu dan cuaca. Mode Medium dan High mengaktifkan peta bayangan. Low mengurangi resolusi serta jarak gambar dan memakai bayangan kontak sederhana. Detail bangunan dimuat dan dilepas menurut jarak. Resolusi 3D ikut menyesuaikan beban.
 - Jika perangkat lambat, pilih **Pengaturan → Grafis → Low**. Pilihan **Tampilan → Lite** menggunakan Canvas 2D berperspektif dengan detail visual lebih sederhana. Mode ini juga aktif otomatis bila WebGL 2 tidak tersedia. Simulasi, peta, kendaraan, dan progres tetap sama.
-- Tampilan 3D memakai model prosedural bergaya semi-realistis. Ilustrasi sampul merupakan karya promosi terpisah. Pantulan lingkungan diperbarui bertahap. Pada tanjakan dan ruas jalan tinggi, pantulan planar dinonaktifkan. Kendaraan memakai model kemudi, suspensi dan kerusakan sederhana. Area berkendara dibatasi jalan dan kantong layanan. Pejalan kaki bersifat dekoratif. Penjemputan penumpang memakai interaksi di titik layanan. Interior memakai satu desain kokpit bersama. Belum ada multipemain atau sinkronisasi akun.
-- Progres disimpan otomatis di `localStorage` pada kunci `xen-drive.sagara.v1`. Penyimpanan mencakup mobil, pembelian, kondisi, kredit, statistik, waktu, rekor dan pengaturan. Misi aktif dan koordinat kendaraan dimulai kembali sesudah halaman dimuat ulang. Penyimpanan terpisah menurut browser dan alamat situs. Mode privat, penghapusan data situs, serta kebijakan penyimpanan file lokal dapat membatasi penyimpanan.
+- Tampilan 3D memakai model prosedural bergaya semi-realistis. Ilustrasi sampul merupakan karya promosi terpisah. Pantulan lingkungan diperbarui bertahap. Pantulan planar mengikuti permukaan jalan di dekat mobil. Kendaraan memakai model kemudi, suspensi dan kerusakan sederhana. Area berkendara dibatasi jalan dan kantong layanan. Pejalan kaki bersifat dekoratif. Penjemputan penumpang memakai interaksi di titik layanan. Interior memakai satu desain kokpit bersama. Posisi dan tampilan mobil pemain lain diperbarui lewat jaringan. Cuaca, waktu lokal, kendaraan NPC, misi dan simpanan masing-masing pemain berjalan di perangkat sendiri.
+- Progres disimpan otomatis di `localStorage` pada kunci `xen-drive.sagara.v1`. Penyimpanan mencakup mobil, pembelian, kondisi, kredit, statistik, rekor dan pengaturan. Misi aktif dan koordinat kendaraan dimulai kembali sesudah halaman dimuat ulang. Penyimpanan terpisah menurut browser dan alamat situs. Mode privat, penghapusan data situs, serta kebijakan penyimpanan file lokal dapat membatasi penyimpanan.
 
 ## Struktur dan pengembangan
 
@@ -111,12 +118,14 @@ Mulai balapan dari menu aktivitas. Lewati gerbang biru sesuai urutan untuk melaw
 | --- | --- |
 | `index.html`, `style.css` | Layar judul, HUD dan kontrol responsif |
 | `src/network.js` | Kurva jalan, elevasi, sinyal, fasilitas, indeks spasial dan GPS Dijkstra |
-| `src/drive.js` | Fisika, AI kendaraan, progres, layanan, misi dan balapan |
+| `src/drive.js`, `src/suspension.js` | Fisika, AI kendaraan, progres, layanan, misi dan balapan |
 | `src/geo.js`, `world.js`, `nila.js`, `people.js` | Geometri gabungan per area, lingkungan dan pejalan kaki |
-| `src/motor.js`, `view.js`, `effects.js`, `lite.js` | Mobil, interior, kamera, pencahayaan dan tampilan ringan |
+| `src/multiplayer.js`, `convoy.js`, `sdk.js`, `owner.js` | Koneksi ke Sagara, interpolasi posisi pemain lain dan akses admin situs |
+| `src/coachwork.js`, `bodywork.js`, `optics.js`, `cabin.js` | Bodi, penyok, lampu, navigasi kabin dan spion |
+| `src/motor.js`, `view.js`, `effects.js`, `lens.js`, `lite.js` | Mobil, interior, kamera, pencahayaan dan tampilan ringan |
 | `src/main.js`, `controls.js` | Siklus permainan, penyimpanan, input dan audio sintetis |
 | `src/hud.js`, `map.js`, `panels.js`, `icons.js` | Instrumen, menu, navigasi dan ikon SVG |
-| `src/architecture.js`, `src/boulevard.js` | Gedung, pertokoan dan objek jalan |
+| `src/architecture.js`, `src/boulevard.js`, `src/district.js`, `src/pavement.js`, `src/highland.js` | Gedung, pertokoan dan objek jalan |
 | `src/surface.js`, `src/reflections.js`, `src/weather.js` | Subdivisi, pantulan, cahaya dan partikel |
 | `tests/drive.test.mjs`, `tests/surface.test.mjs` | Tes logika dan perjalanan otomatis di setiap lintasan |
 | `build.mjs` | Ekspor satu HTML mandiri |
@@ -140,6 +149,6 @@ Tes logika mencakup enam rute sinematik, pemulihan progres setelah peminjaman, d
 
 - `src/three.js` memuat bagian Three.js r180 yang dipakai game. Jalankan `npm run renderer` di direktori game untuk membuat ulang modul. Lisensi MIT disertakan di `licenses/three.txt`.
 - Anton dan Manrope disimpan lokal beserta lisensi di `licenses/anton.txt` dan `licenses/manrope.txt`.
-- Model kendaraan, bentuk kota, tekstur jalan, ikon, lingkungan dan audio dibuat secara prosedural atau digambar dengan kode untuk proyek ini. Sampul `assets/cover.webp` dan tekstur etalase `assets/arcade.webp` dibuat dengan bantuan generasi gambar untuk XEN DRIVE.
+- Model kendaraan, bentuk kota, tekstur jalan, ikon, lingkungan dan audio dibuat secara prosedural atau digambar dengan kode untuk proyek ini. Sampul `assets/cover.webp` serta tekstur etalase `assets/arcade.webp` dan `assets/district.webp` dibuat dengan bantuan generasi gambar untuk XEN DRIVE. Gambar `assets/fleet.webp` memuat tampak depan dan belakang enam model 3D game dalam delapan warna untuk mode Lite.
 - Integrasi situs memakai kartu di beranda dan Games. Situs induk melayani `/xen-drive` dan `/xen-drive/`. Untuk memasang di jalur berbeda, sesuaikan `<base href="/xen-drive/">` di index.html. ZIP berisi sumber XEN DRIVE dan versi mandiri. File utama Xen AI dan XEN CITY tetap berada di repositori induk.
 

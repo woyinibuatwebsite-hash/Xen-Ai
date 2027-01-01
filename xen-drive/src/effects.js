@@ -79,8 +79,8 @@ export function effects(scene, g) {
         transparent: true,
         opacity: 0.52,
         depthWrite: false,
-      }),
-    ),
+      })
+    )
   )
   rubber.frustumCulled = false
   skid.setDrawRange(0, 0)
@@ -92,16 +92,24 @@ export function effects(scene, g) {
     let a = 0,
       b = 0,
       k = 0
-    for (const t of g.traffic) {
+    for (const t of [...g.traffic, ...(g.onlinePeers?.values() || [])]) {
       if (t.hidden || dist(t, p) > [95, 147, 232][s.quality]) continue
-      const length = [2.25, 2.26, 2.29, 2.17][t.style]
+      const length = [2.25, 2.26, 2.29, 2.17, 2.15, 2.27][t.style]
+      const towards = (p.x - t.x) * Math.sin(t.yaw) - (p.z - t.z) * Math.cos(t.yaw)
+      if (dist(p, t) < 2) continue
       const vertical = t.slope || 0
       for (const side of [-0.73, 0.73]) {
         const h = move(t, side, length),
           l = move(t, side, -length)
-        if (a < 64)
-          white.attr.setXYZ(a++, h.x, t.h + [0.58, 0.67, 0.86, 0.58][t.style] + vertical * length, h.z)
-        const y = t.h + [0.82, 0.86, 1.02, 0.79][t.style] - vertical * length
+        if (a < 64 && towards > 0 && t.lights !== false)
+          white.attr.setXYZ(
+            a++,
+            h.x,
+            t.h + [0.58, 0.67, 0.86, 0.58, 0.68, 0.54][t.style] + vertical * length,
+            h.z
+          )
+        if (towards > 0) continue
+        const y = t.h + [0.82, 0.86, 1.02, 0.79, 0.89, 0.8][t.style] - vertical * length
         if (t.brake && k < 64) stop.attr.setXYZ(k++, l.x, y, l.z)
         else if (b < 64) red.attr.setXYZ(b++, l.x, y, l.z)
       }
@@ -212,7 +220,7 @@ export function effects(scene, g) {
           }
       }
     }
-    sparks.mat.opacity = (p.brake ? 0.84 : 0.34) * (0.18 + 0.82 * Math.max(wet, night))
+    sparks.mat.opacity = (p.brake ? 0.56 : 0.215) * (0.18 + 0.82 * Math.max(wet, night))
     sparks.show(k)
     let j = 0
     if (night > 0.04)

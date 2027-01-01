@@ -5,9 +5,10 @@ import { trips, sheltered } from '../src/trips.js'
 import { links, dist, move, onRoad, byId } from '../src/network.js'
 
 for (const [id, t] of trips.entries()) {
-  test(t.title + ' · titik berangkat, kemudi, pinjaman, dan pemulihan', () => {
+  test(t.title + ' · titik berangkat, kemudi, pinjaman, dan pemulihan', (ctx) => {
+    ctx.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 5, 1, 13, 0, 0) })
     const g = game(
-      loadSave({ weather: 2, cam: 1, hour: 9.75, garage: [{ damage: 13, fuel: 55 }], wheel: false }),
+      loadSave({ weather: 2, cam: 1, hour: 9.75, garage: [{ damage: 13, fuel: 55 }], wheel: false })
     )
     const save = JSON.stringify(g.s),
       car = { ...g.p },
@@ -15,6 +16,7 @@ for (const [id, t] of trips.entries()) {
     g.pin(byId.dealer)
     assert(g.startTour(id))
     assert.equal(g.carId, t.car)
+    assert.equal(g.s.hour, 13)
     assert.equal(g.s.cam, t.cam)
     assert.equal(g.weather, t.weather)
     assert.equal(g.road.edge.id, t.road)
@@ -36,7 +38,7 @@ for (const [id, t] of trips.entries()) {
     assert.equal(g.mark, byId.dealer)
     assert.deepEqual(
       g.traffic.map((o) => o.d),
-      traffic,
+      traffic
     )
     assert.equal(JSON.stringify(g.s), save)
     assert.equal(g.current().damage, 13)
@@ -71,7 +73,8 @@ test('Drift Lentera memberi skor terpisah dari rekor arena', () => {
   assert(g.endTour())
   assert.equal(g.tour, null)
 })
-test('Kedua terowongan punya atap, lampu otomatis dan jalan keluar', () => {
+test('Kedua terowongan punya atap, lampu otomatis dan jalan keluar', (ctx) => {
+  ctx.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 5, 1, 14, 0, 0) })
   for (const [edge, mid, exit] of [
     ['D0J', 293, 449],
     ['KA0', 214, 570],

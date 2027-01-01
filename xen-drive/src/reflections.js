@@ -42,10 +42,10 @@ function aggregate() {
         data[i + 3] = 255
       }
     c.putImageData(pixels, 0, 0)
-    for (let i = 0; i < 17; i++) {
+    for (let i = 0; i < 31; i++) {
       let x = rand() * w,
         y = rand() * h
-      c.strokeStyle = '#1b1d2052'
+      c.strokeStyle = '#10121676'
       c.lineWidth = 0.4 + rand() * 1.75
       c.beginPath()
       c.moveTo(x, y)
@@ -62,6 +62,7 @@ const roadUniforms = {
   mirrorView: { value: null },
   mirrorMatrix: { value: new T.Matrix4() },
   rainfall: { value: 0 },
+  roadTime: { value: 0 },
   mirrorAmount: { value: 0 },
   waterPlane: { value: new T.Vector4(0, 1, 0, 0) },
 }
@@ -75,29 +76,34 @@ asphalt.onBeforeCompile = (shader) => {
       '#include <project_vertex>',
       `
     roadWorld=(modelMatrix*vec4(transformed,1.)).xyz;
-    #include <project_vertex>`,
+    #include <project_vertex>`
     )
   shader.fragmentShader =
     `
    varying vec3 roadWorld;
    uniform sampler2D mirrorView;
    uniform mat4 mirrorMatrix;
-   uniform float rainfall,mirrorAmount;
+   uniform float rainfall,mirrorAmount,roadTime;
    uniform vec4 waterPlane;
    ` +
     shader.fragmentShader
       .replace(
         '#include <map_fragment>',
         `
-    vec2 localUV=roadWorld.xz*.19;
+    vec2 localUV=roadWorld.xz*.144;
     float grit=texture2D(map,localUV).r;
-    float patchTone=texture2D(map,roadWorld.zx*vec2(.042,.057)).r;
+    float patchTone=texture2D(map,roadWorld.zx*vec2(.041,.047)).r;
     float aggregateTone=texture2D(map,localUV*2.34).r;
-    float wheelTracks=abs(abs(fract(vMapUv.x*4.)-.5)-.173);
-    float wear=1.-smoothstep(.008,.147,wheelTracks);
-    diffuseColor.rgb*=vec3(.94,.985,1.)*(.014+.52*grit+.26*aggregateTone+.145*patchTone);
-    diffuseColor.rgb*=1.-.18*wear-.24*rainfall;
-   `,
+    float wheelTracks=abs(abs(fract(vMapUv.x*4.)-.5)-.162);
+    float wear=1.-smoothstep(.004,.132,wheelTracks);
+    float verge=pow(abs(vMapUv.x-.5)*2.,10.);
+    float seams=texture2D(map,roadWorld.xz*vec2(.058,.025)).b;
+    float pattern=clamp((seams-.082)*12.+.47,.02,.97);
+    float noisePatch=smoothstep(.042,.106,patchTone*.53+grit*.22+seams*.25);
+    float damp=smoothstep(.08,.97,noisePatch-.18*wear+.24*verge);
+    diffuseColor.rgb*=vec3(1.,.982,.953)*(.001+.41*grit+.29*aggregateTone+.19*patchTone);
+    diffuseColor.rgb*=(.81+.28*pattern)*(1.-.223*wear-.37*verge-.21*rainfall);
+   `
       )
       .replace(
         '#include <opaque_fragment>',
@@ -108,18 +114,28 @@ asphalt.onBeforeCompile = (shader) => {
       float heightFade=1.-smoothstep(.08,.66,abs(dot(waterPlane,vec4(roadWorld,1.))));
       float fade=heightFade*(1.-smoothstep(50.,104.,length(vViewPosition)));
       float grazing=pow(1.-abs(normalize(roadWorld-cameraPosition).y),3.);
-      float water=smoothstep(.046,.122,patchTone*.64+grit*.36);
+      float water=damp;
+      if(rainfall>.42){
+        // Ring wave normal at the impact point of a raindrop.
+        vec2 st=roadWorld.xz*2.93,uv0=fract(st)-.5;
+        float seed=fract(52.982*fract(dot(floor(st),vec2(.06711,.005839))));
+        float age=fract(roadTime*2.47+seed),rr=length(uv0);
+        float ring=sin((rr-.47*age)*91.)*exp(-42.*abs(rr-.44*age));
+        uv+=ring*uv0*(1.-age)*.052*damp*rainfall*(1.-smoothstep(8.,21.,length(vViewPosition)));
+      }
       vec2 ripple=vec2(grit-.069,aggregateTone-.067);
-      uv+=ripple*vec2(.059,.213)*(1.1-.45*rainfall);
+      uv+=ripple*vec2(.071,.219)*(1.21-.64*rainfall*water);
+      uv.y+=.006*(pattern-.45);
       vec2 blur=vec2(.0012,.003+(.003+.009*(1.-water))*(1.-rainfall*.74));
       vec3 reflection=texture2D(mirrorView,uv).rgb*.4;
       reflection+=texture2D(mirrorView,uv+blur).rgb*.3;
       reflection+=texture2D(mirrorView,uv-blur).rgb*.3;
-      float f=mix(.018+.053*water,.22+.36*water,rainfall)+(.11+.21*rainfall)*grazing;
+      float f=mix(.004+.021*water,.077+.528*water,rainfall)+(.034+.264*rainfall)*grazing;
+      f*=.82+.18*pattern;
       float edge=min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y));
       outgoingLight=mix(outgoingLight,reflection,mirrorAmount*f*fade*smoothstep(.002,.06,edge));
     }
-    #include <opaque_fragment>`,
+    #include <opaque_fragment>`
       )
 }
 
@@ -130,8 +146,13 @@ export function lacquer(material, glass = false) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.city = localMap
     shader.uniforms.cityWeight = strength
+    shader.uniforms.wetBody = roadUniforms.rainfall
+    shader.vertexShader =
+      'varying vec3 sheet;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nsheet=position;')
+
     shader.fragmentShader =
-      'uniform samplerCube city; uniform float cityWeight;\n' +
+      'varying vec3 sheet;uniform samplerCube city; uniform float cityWeight,wetBody;\n' +
       shader.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
@@ -140,8 +161,28 @@ export function lacquer(material, glass = false) {
       float rim=pow(1.-max(0.,dot(normal,incident)),3.);
       vec3 reflected=textureCube(city,refl).rgb;
       vec3 response=${glass ? 'vec3(.19,.235,.27)+rim*.45' : 'vec3(.063)+diffuseColor.rgb*.21+rim*.34'};
-      outgoingLight+=cityWeight*reflected*response;
-      #include <opaque_fragment>`,
+      // Dielectric clear layer, bright flakes in direct light, dark sill return.
+      vec3 wp=inverseTransformDirection(normal,viewMatrix);
+      vec2 metalUV=sheet.xz+sheet.y*vec2(.511,.838);
+      vec3 seed=fract(floor(sheet*605.)*.1031);
+      seed+=dot(seed,seed.yzx+33.33);
+      float flake=fract((seed.x+seed.y)*seed.z);
+      float micro=1.-smoothstep(.002,.015,length(fwidth(sheet)));
+      float high=pow(max(0.,refl.y),4.);
+      float visibility=.43+.57*smoothstep(.085,.8,sheet.y);
+      vec3 sheen=reflected*response*(.70+.36*high);
+      outgoingLight=outgoingLight*visibility+cityWeight*sheen;
+      outgoingLight+=micro*max(0.,flake-.79)*(.036+high*.18)*smoothstep(vec3(.01),vec3(.51),outgoingLight);
+      if(wetBody>.15) {
+        vec2 cell=metalUV*vec2(63.,77.);
+        float radius=fract(sin(dot(floor(cell),vec2(6.893,5.217)))*101.92);
+        vec2 drop=fract(cell)-.5+.44*vec2(radius-.5,fract(radius*21.3)-.5);
+        float edge=length(drop);
+        float bead=(1.-smoothstep(.03,.19,edge))*step(.63,radius)*micro;
+        outgoingLight+=bead*(.019-.54*drop.y)*wetBody;
+      }
+      outgoingLight+=vec3(.026,.039,.061)*rim*visibility*max(0.,wp.y);
+      #include <opaque_fragment>`
       )
   }
   return material
@@ -154,7 +195,7 @@ export function reflections(renderer, scene, cam) {
   const clip = new T.Plane(),
     v = new T.Vector4(),
     q = new T.Vector4()
-  const cube = new T.WebGLCubeRenderTarget(128, {
+  const cube = new T.WebGLCubeRenderTarget(192, {
     type: renderer.extensions.has('EXT_color_buffer_float') ? T.HalfFloatType : T.UnsignedByteType,
   })
   const probe = new T.CubeCamera(0.32, 265, cube)
@@ -212,11 +253,12 @@ export function reflections(renderer, scene, cam) {
     }
     tick++
     roadUniforms.rainfall.value = wet
+    roadUniforms.roadTime.value = game.clock
     const reflectable =
       (p.h < 0.24 || wet > 0.16 || (game.zone === 1 && level === 2)) && Math.abs(game.road.h - p.h) < 0.15
     roadUniforms.mirrorAmount.value = level && reflectable ? 1 : 0
     if (!reflectable) lastMirror = -1
-    strength.value = level ? 0.89 : 0
+    strength.value = level ? 1.04 : 0
     if (!level) return
     const prev = renderer.getRenderTarget(),
       auto = renderer.shadowMap.autoUpdate
@@ -226,7 +268,7 @@ export function reflections(renderer, scene, cam) {
     const cadence = (level === 2 ? 2 : 3) + (ratio < 0.8 ? 2 : 0) + (!wet && Math.abs(p.v) < 0.1 ? 2 : 0)
     const reflect =
       reflectable && ((driver && invalid) || !dt || lastMirror < 0 || tick - lastMirror >= cadence)
-    const moving = dist(p, anchor) > (level === 2 ? 12 : 19) || Math.abs(lastHour - s.hour) > 0.23
+    const moving = dist(p, anchor) > (level === 2 ? 7.4 : 14) || Math.abs(lastHour - s.hour) > 0.23
     if (!reflect && (!driver || (!invalid && !moving && face === 6))) return
     try {
       renderer.shadowMap.autoUpdate = false

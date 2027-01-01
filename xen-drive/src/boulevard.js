@@ -153,7 +153,7 @@ function gantry(b, x, z) {
       p,
       plain,
       5,
-      false,
+      false
     )
   b.box(x - 5, 7.23, z + 0.23, 9, 2.28, 0.16, 0x354c50, chrome)
   b.face(
@@ -162,7 +162,7 @@ function gantry(b, x, z) {
     [x - 0.52, 8.35, z + 0.327],
     [x - 9.48, 8.35, z + 0.327],
     0xffffff,
-    destinations,
+    destinations
   )
   for (let i of [-8, -5, -2]) b.box(x + i, 8.38, z + 0.53, 0.82, 0.107, 0.28, 0xdcdac9)
 }
@@ -201,6 +201,7 @@ export function boulevard(scene, bucket) {
           yaw = random() * tau
         points.push({ x: o.x, z: o.z, yaw, h, r: 0.88 + random() * 0.29 })
         if (e.zone === 4 && i > 150) continue
+        b.floor(o.x, 0.111, o.z, 5.8, 5.2, 0xffffff, shadow)
         b.box(o.x, 0.214, o.z, 2.34, 0.338, 2.49, 0x989283, plain, -o.yaw)
         b.box(o.x, 0.397, o.z, 2.12, 0.061, 2.27, 0x35442e, plain, -o.yaw)
         if (i > 66 && i < 90 && e.zone === 0) shelter(b, move(p, s * (e.width + 6.39), 7), s)

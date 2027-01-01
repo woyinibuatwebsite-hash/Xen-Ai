@@ -1980,3 +1980,51 @@ nav .glass .glyph {
 @media (orientation:portrait) and (max-width:398px) {
  .touch.tour #smallDial {width:65px;transform:translateX(52%)}
 }
+
+/* Keep driving controls clear of the road and the mirror. */
+#home #xenOwnerBtn, #tools #xenOwnerHudBtn,
+#home #xenMultiBtn, #tools #xenMultiHudBtn {
+  font: 800 11px/1 Manrope,sans-serif;
+  letter-spacing:.035em;
+  white-space:nowrap;
+  color:#ebedfa;
+  background:rgba(12,18,30,.78);
+  border:1px solid #e5eeff38;
+  min-height:38px;
+  padding:0 11px;
+  border-radius:12px;
+  cursor:pointer;
+  pointer-events:auto;
+}
+#home #xenMultiBtn::before,#tools #xenMultiHudBtn::before {
+  content:"";display:inline-block;width:6px;height:6px;
+  margin:0 6px 1px 0;border-radius:50%;background:#9da7bf;
+}
+#home #xenMultiBtn[data-online=true]::before,#tools #xenMultiHudBtn[data-online=true]::before{
+  background:#6bfdb2;box-shadow:0 0 8px #52ff9b9c
+}
+#tools #xenOwnerHudBtn,#home #xenOwnerBtn{color:#d9ccff}
+#tools #xenMultiHudBtn,#tools #xenOwnerHudBtn{min-height:33px;font-size:10px}
+@media(max-width:740px){
+  #home header .studio {font-size:0;gap:0}
+  #home header .row,#tools .row{gap:5px}
+  #home #xenMultiBtn,#home #xenOwnerBtn,#tools #xenMultiHudBtn,#tools #xenOwnerHudBtn{
+    font-size:9px;letter-spacing:0;min-height:32px;padding:0 8px;border-radius:10px
+  }
+}
+@media(max-width:540px) {
+  #tools .row{display:grid;grid-template-columns:auto auto auto;justify-items:end;gap:5px}
+  #tools #xenMultiHudBtn{grid-row:2;grid-column:1/3;justify-self:end}
+  #tools #xenOwnerHudBtn{grid-row:2;grid-column:3;align-self:center}
+  .tour #tools .row{grid-template-columns:auto auto}
+  .tour #tools #xenMultiHudBtn{grid-column:1}
+  .tour #tools #xenOwnerHudBtn{grid-column:2}
+  #hud #quick{top:calc(var(--top) + 111px)}
+  #tools #xenOwnerHudBtn,#tools #xenMultiHudBtn{min-height:28px}
+  #home header .row{flex:1;justify-content:flex-end}
+  #home header #backToXen {font-size:0;gap:0;padding:0 8px}
+  #home .studio svg{width:26px}
+  #objective{top:calc(var(--top) + 145px);max-width:60vw}
+}
+@media(max-width:370px){#home header .studio{display:none}#home header .row{justify-content:space-between}}
+

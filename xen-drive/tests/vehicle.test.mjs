@@ -81,7 +81,7 @@ for (const [i, car] of cars.entries()) {
     local.update(
       { ...rest, v: 12, steer: 0.6, brake: true, lights: true, blink: -1, boost: true },
       0.016,
-      0.14,
+      0.14
     )
     const active = lampCount(local.root)
     assert.ok(active >= lamps + 3)
@@ -104,4 +104,19 @@ test('Setiap model memiliki profil bodi berbeda dan pemasangan sayap bersifat op
   const scene = new T.Scene()
   const count = (wing) => inspect(vehicle(scene, 0, { ...save.garage[0], wing }, true).root)
   assert.ok(count(true) > count(false))
+})
+
+test('Penyok saat benturan dapat dipulihkan tanpa mengubah bentuk awal panel', () => {
+  const model = vehicle(new T.Scene(), 0, save.garage[0], true)
+  let skin
+  model.root.traverse((o) => {
+    if (o.material === model.coat) skin = o.geometry
+  })
+  const xyz = skin.attributes.position.array
+  const before = xyz.slice()
+  model.damage(64, -1, 1)
+  assert(xyz.some((v, i) => Math.abs(v - before[i]) > 0.01))
+  assert(xyz.every(Number.isFinite))
+  model.damage(0, 1, 0)
+  assert.deepEqual(xyz, before)
 })

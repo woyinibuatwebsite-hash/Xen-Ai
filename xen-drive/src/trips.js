@@ -3,11 +3,10 @@ import { links, onRoad, move, dist, itinerary, clamp } from './network.js'
 // Entry, destination and lane are measured along the same road spline as traffic.
 export const trips = [
   {
-    title: 'Lintas Malam',
+    title: 'Lintas Kala',
     desc: 'Terowongan Kala menuju kota',
     car: 3,
     color: 1,
-    hour: 21.1,
     weather: 1,
     cam: 0,
     road: 'KA0',
@@ -22,7 +21,6 @@ export const trips = [
     desc: 'Hutan musim gugur dan pegunungan',
     car: 5,
     color: 6,
-    hour: 20.7,
     weather: 1,
     cam: 0,
     road: 'MN',
@@ -33,10 +31,9 @@ export const trips = [
   },
   {
     title: 'Jalur Palma',
-    desc: 'Pesisir siang dengan setir putar',
+    desc: 'Pesisir dengan setir putar',
     car: 3,
     color: 1,
-    hour: 13.4,
     weather: 1,
     cam: 0,
     road: 'D0J',
@@ -48,10 +45,9 @@ export const trips = [
   },
   {
     title: 'Drift Lentera',
-    desc: 'Jalan layang dan lampion sore',
+    desc: 'Jalan layang dan lampion kota',
     car: 1,
     color: 6,
-    hour: 17.32,
     weather: 1,
     cam: 3,
     road: 'C2C3',
@@ -66,7 +62,6 @@ export const trips = [
     desc: 'Hujan di kaca dan lalu lintas kota',
     car: 1,
     color: 6,
-    hour: 20.8,
     weather: 3,
     cam: 2,
     road: 'C2C3',
@@ -78,10 +73,9 @@ export const trips = [
   },
   {
     title: 'Badai Samudra',
-    desc: 'Reli malam di jalan pesisir',
+    desc: 'Reli di jalan pesisir',
     car: 4,
     color: 7,
-    hour: 22.3,
     weather: 3,
     cam: 0,
     road: 'D0J',
@@ -147,10 +141,10 @@ export function tours(g) {
     const trip = trips[id]
     if (!trip || g.race || g.job || g.drift) return false
     endTour()
-    const { hour, weather, cam, wheel } = s
+    const { weather, cam, wheel } = s
     const { camYaw, camPitch, look, mark, gps, clock, hit, flash } = g
     previous = {
-      settings: { hour, weather, cam, wheel },
+      settings: { weather, cam, wheel },
       p: { ...p },
       state: { camYaw, camPitch, look, mark, gps, clock, hit, flash, weather: g.weather },
       traffic: traffic.map((o) => ({ ...o })),
@@ -163,6 +157,7 @@ export function tours(g) {
     g.flash = 0
     p.nitro = 1
     p.tilt = Math.atan2(onRoad(e, trip.start + 2).h - onRoad(e, trip.start - 2).h, 4) * (rev ? -1 : 1)
+    p.grade = p.tilt
     g.tour = {
       ...trip,
       id,
@@ -181,7 +176,7 @@ export function tours(g) {
         neon: 0,
       },
     }
-    Object.assign(s, { hour: trip.hour, weather: trip.weather, cam: trip.cam, wheel: trip.wheel ?? wheel })
+    Object.assign(s, { weather: trip.weather, cam: trip.cam, wheel: trip.wheel ?? wheel })
     g.weather = s.weather
     g.camYaw = trip.yaw
     g.look = trip.yaw ? 1.05 : 0

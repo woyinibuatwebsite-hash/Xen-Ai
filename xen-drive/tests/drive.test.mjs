@@ -98,14 +98,14 @@ test('Trotoar dua sisi dapat dilalui dan mobil dapat kembali ke jalan', () => {
     const g = setup()
     const point = onRoad(links.C2C3, 94)
     g.setPosition(move(point, side * 8))
-    g.p.yaw = point.yaw + side * Math.PI / 2
+    g.p.yaw = point.yaw + (side * Math.PI) / 2
     g.p.v = 12
-    run(g, 26, {gas: true})
+    run(g, 26, { gas: true })
     const road = surface(g.p)
     assert.ok(road.d > road.limit + 1 && g.p.v > 0)
     assert.equal(g.current().damage, 0)
     g.p.yaw += Math.PI
-    run(g, 32, {gas: true})
+    run(g, 32, { gas: true })
     assert.ok(surface(g.p).d < road.limit)
   }
 })
@@ -144,7 +144,11 @@ test('lampu dua arah tidak sama-sama hijau dan NPC berhenti saat merah', () => {
   run(g, 600, {})
   assert.ok(bot.v > 2)
 })
-test('siklus waktu, cuaca otomatis dan traksi hujan', () => {
+function setClock(t, hour) {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 5, 1, hour, 0, 0) })
+}
+test('jam perangkat, cuaca otomatis dan traksi hujan', (t) => {
+  setClock(t, 6)
   const dry = setup({ weather: 1 }),
     wet = setup({ weather: 3 }),
     auto = setup({ hour: 5.99 })
@@ -153,7 +157,7 @@ test('siklus waktu, cuaca otomatis dan traksi hujan', () => {
   assert.ok(dry.p.v > wet.p.v)
   run(auto, 45, {})
   assert.equal(auto.weather, 3)
-  auto.s.hour = 23.999
+  t.mock.timers.tick(18 * 3600 * 1000)
   run(auto, 10, {})
   assert.ok(auto.s.hour < 0.1)
 })
@@ -331,14 +335,15 @@ test('penyimpanan 1.0 mempertahankan garasi dan rekor saat daftar bertambah', ()
   assert.ok(state.badges[1] && !state.badges[6])
   assert.deepEqual(loadSave({ ghosts: [[null, 5, 6, 7]] }).ghosts[0], [])
 })
-test('lampu otomatis merespons malam, hujan dan terowongan', () => {
+test('lampu otomatis merespons malam, hujan dan terowongan', (t) => {
+  setClock(t, 13)
   const g = setup({ hour: 13, weather: 1 })
   run(g, 2, {})
   assert.equal(g.p.lights, false)
-  g.s.hour = 20
+  t.mock.timers.tick(7 * 3600 * 1000)
   run(g, 2, {})
   assert.equal(g.p.lights, true)
-  g.s.hour = 11
+  t.mock.timers.tick(15 * 3600 * 1000)
   run(g, 2, {})
   assert.equal(g.p.lights, false)
   g.s.weather = 3

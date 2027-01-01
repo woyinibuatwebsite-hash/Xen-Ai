@@ -1,4 +1,4 @@
-import { game, loadSave, cars } from './drive.js'
+import { game, loadSave, cars, localHour } from './drive.js'
 import { ownerTools } from './owner.js'
 import { multiplayer } from './multiplayer.js'
 import { drawMap } from './map.js'
@@ -159,6 +159,7 @@ function play() {
   sync()
   document.activeElement?.blur()
   const launch = () => {
+    s.hour = localHour()
     g.weather = s.weather || [1, 2, 3, 2, 1, 1, 2, 1][Math.floor(s.hour / 3)]
     g.lighting()
     activate(s.lite || unavailable)
@@ -210,7 +211,7 @@ function takePhoto() {
       setTimeout(() => URL.revokeObjectURL(a.href), 12000)
     },
     'image/jpeg',
-    0.96,
+    0.96
   )
 }
 $('zoom').oninput = () => {
@@ -286,6 +287,7 @@ function act(id) {
     g.endTour()
     pause()
     mode = 'home'
+    online.stop()
     panel.reset()
     sync()
     $('home').hidden = false

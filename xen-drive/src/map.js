@@ -93,6 +93,12 @@ export function drawMap(g) {
     line(c, g.gps, '#14184d', (6 * m) / scale)
     line(c, g.gps, '#93f5ff', (3.6 * m) / scale)
     if (!big) for (let a of g.traffic) if (!a.hidden && dist(a, p) < 300) dot(c, a, '#fff9', (2 * m) / scale)
+    for (const peer of g.onlinePeers?.values() || []) {
+      const r = ((big ? 7.4 : 4.25) * m) / scale
+      dot(c, peer, '#062f31', r * 1.43)
+      dot(c, peer, '#60ffb3', r)
+      dot(c, peer, '#e9fffb', r * 0.39)
+    }
     if (g.race?.ghost) dot(c, g.race.ghost, '#c49cff', (5 * m) / scale)
     if (g.race?.rival) dot(c, g.race.rival, '#ff5632', (5 * m) / scale)
     if (big) {
@@ -132,7 +138,7 @@ export function drawMap(g) {
           c,
           { x: p.x + (Math.sin(a) * w * 0.369) / scale, z: p.z - (Math.cos(a) * w * 0.369) / scale },
           '#8cfaff',
-          (4 * m) / scale,
+          (4 * m) / scale
         )
       }
     }

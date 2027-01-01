@@ -1,3 +1,4 @@
+import { chassisStep, resetChassis, trafficPose } from './suspension.js'
 import { tours, sheltered } from './trips.js'
 import {
   arena,
@@ -60,6 +61,9 @@ export const timer = (s) =>
 export const weatherNames = ['Otomatis', 'Cerah', 'Mendung', 'Hujan']
 const num = (x, d, min, max) => (Number.isFinite(x) ? clamp(x, min, max) : d)
 const int = (x, d, min, max) => (Number.isInteger(x) && x >= min && x <= max ? x : d)
+export function localHour(now = new Date()) {
+  return now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600
+}
 export function loadSave(raw = {}, phone = false) {
   const s = raw || {}
   let garage = cars.map((c, i) => {
@@ -73,6 +77,8 @@ export function loadSave(raw = {}, phone = false) {
       upgrades: modNames.map((_, k) => int(a.upgrades?.[k], 0, 0, 3)),
       fuel: num(a.fuel, 100, 0, 100),
       damage: num(a.damage, 0, 0, 100),
+      impactSide: int(a.impactSide, 0, -1, 1),
+      impactEnd: a.impactEnd === 1 ? 1 : -1,
     }
   })
   const index = int(s.index, 0, 0, cars.length - 1)
@@ -97,7 +103,7 @@ export function loadSave(raw = {}, phone = false) {
     }),
     distance: num(s.distance, 0, 0, 1e10),
     jobs: int(s.jobs, 0, 0, 1e8),
-    hour: new Date().getHours() + new Date().getMinutes() / 60,
+    hour: localHour(),
     weather: int(s.weather, 0, 0, 3),
     guide: s.guide !== false,
     autoLight: s.autoLight !== false,
@@ -129,17 +135,42 @@ function makeTraffic() {
     const count = [10, 9, 8, 7, 9, 12, 9, 6][i]
     for (let j = 0; j < count; j++) {
       const d = ((j + 0.27) * line.length) / count
+      const lane = j % 3 === 2 && ![5, 6].includes(i) ? -6.85 : -3.15
       out.push({
         line,
+        lane,
         d,
         v: 0,
         max: 10 + rnd() * 7,
         style: Math.floor(rnd() * 4),
         color: Math.floor(rnd() * 8),
-        ...line.at(d, -3.2),
+        ...trafficPose(line, d, lane),
       })
     }
   })
+  // Morning and evening commuters on the city loop. Stagger both directions.
+  for (const [route, start] of [
+    ['C3 C2 C1 B1 B2 B3 C3', 146],
+    ['C2 C3 D3 D2 C2', 51],
+  ]) {
+    const line = itinerary(route)
+    for (let j = 0; j < 8; j++) {
+      const d = start + (j * line.length) / 8,
+        lane = j % 2 ? -3.2 : -6.93
+      const q = trafficPose(line, d, lane)
+      if (out.some((o) => dist(o, q) < 10) || dist(q, { x: 96.75, z: 154 }) < 17) continue
+      out.push({
+        ...q,
+        line,
+        d,
+        lane,
+        style: [1, 2, 0, 1, 2, 3, 1, 2][j],
+        color: [6, 1, 2, 5, 0, 3, 1, 6][j],
+        v: 7,
+        max: 11 + rnd() * 5,
+      })
+    }
+  }
   return out
 }
 export function game(s, toast = () => {}, save = () => {}) {
@@ -227,6 +258,7 @@ export function game(s, toast = () => {}, save = () => {}) {
       slip: 0,
       blink: 0,
     })
+    resetChassis(p)
     p.gas = false
     g.camYaw = g.camPitch = g.look = 0
     g.hit = 0
@@ -394,7 +426,7 @@ export function game(s, toast = () => {}, save = () => {}) {
         Math.round(p.x * 10),
         Math.round(p.z * 10),
         Math.round(p.h * 10),
-        Math.round(wrap(p.yaw, Math.PI * 2) * 1000),
+        Math.round(wrap(p.yaw, Math.PI * 2) * 1000)
       )
     const ghost = s.ghosts[r.id],
       frame = r.time * 5,
@@ -438,7 +470,7 @@ export function game(s, toast = () => {}, save = () => {}) {
       won ? 1150 : 375,
       won ? 240 : 100,
       (won ? 'Menang ' : 'Finis ') + timer(r.time) + (best ? ' · Rekor baru' : ''),
-      won ? 1 : null,
+      won ? 1 : null
     )
   }
   function driftRun() {
@@ -482,7 +514,7 @@ export function game(s, toast = () => {}, save = () => {}) {
       Math.min(1800, 125 + Math.floor(pts * 0.45)),
       Math.min(300, 40 + Math.floor(pts / 12)),
       (best ? 'Rekor drift ' : 'Drift ') + pts,
-      pts >= 1000 ? 6 : null,
+      pts >= 1000 ? 6 : null
     )
   }
   function shift(k) {
@@ -514,13 +546,16 @@ export function game(s, toast = () => {}, save = () => {}) {
     const brake = (!!input.stop && !sliding) || (s.manual && input.back) || !!(dir && dir * p.v < -0.3)
     p.brake = brake || sliding
     const throttle = !!dir && !brake && a.fuel > 0 && a.damage < 100
-    const v0 = p.v
+    const v0 = p.v,
+      gear0 = p.gear
+    p.shiftTime = Math.max(0, p.shiftTime - dt)
     if (!s.manual) {
       if (p.v < -0.3 || (Math.abs(p.v) <= 0.3 && dir < 0)) p.gear = -1
       else if (p.gear === -1) p.gear = 1
       else if (p.gear < 6 && p.v > caps[p.gear] * max * 0.97) p.gear++
       else if (p.gear > 1 && p.v < caps[p.gear - 1] * max * 0.78) p.gear--
     }
+    if (p.gear > gear0 && gear0 > 0) p.shiftTime = car.height > 1.4 ? 0.18 : 0.104
     const boost = input.boost && throttle && dir > 0 && p.nitro > 0
     p.boost = !!boost
     p.nitro = clamp(p.nitro + dt * (boost ? -1 / (3.5 + u[3] * 1.5) : input.boost ? 0 : 0.045), 0, 1)
@@ -538,20 +573,30 @@ export function game(s, toast = () => {}, save = () => {}) {
       p.v +=
         dt *
         dir *
-        (dir < 0 ? 6 : (power * torque + (boost ? 10 : 0)) * (1 - 0.54 * Math.min(1, Math.abs(p.v) / max)))
+        (dir < 0
+          ? 6
+          : (power * torque * (p.shiftTime ? 0.29 : 1) + (boost ? 10 : 0)) *
+            (1 - 0.54 * Math.min(1, Math.abs(p.v) / max)))
     } else p.v -= Math.sign(p.v) * Math.min(Math.abs(p.v), dt * (1.3 + Math.abs(p.v) * 0.056))
+    // Gravity acts along the road. The parking brake holds at rest.
+    if (!brake && !sliding && Math.abs(p.v) > 0.4) p.v -= Math.sin(p.grade) * 9.81 * dt
     if (Math.abs(p.v) > limit) p.v = Math.sign(p.v) * Math.max(limit, Math.abs(p.v) - dt * 20)
     // Damped bicycle model. Grip changes on wet tarmac, under handbrake and with upgraded tyres.
     p.steer += (turn - p.steer) * (1 - Math.exp(-dt * (7 + u[2])))
     const grip = car.grip * (wet ? 0.87 : 1) * (1 + u[2] * 0.09)
-    const yawRate =
+    const rawRate =
       (p.steer * clamp(p.v / 6, -1, 1) * grip * (input.stop ? 2.55 : 1.88)) / (1 + Math.abs(p.v) * 0.028)
-    const yaw = p.yaw + yawRate * dt * s.steerSense
-    const targetSlip = sliding ? p.steer * (wet ? 0.69 : 0.58) : 0
+    const speed = Math.abs(p.v)
+    const maxYaw = (grip * 16.4) / Math.max(5, speed)
+    const yawRate = sliding ? rawRate * s.steerSense : clamp(rawRate * s.steerSense, -maxYaw, maxYaw)
+    const yaw = p.yaw + yawRate * dt
+    const load = clamp((speed - 10) / 22, 0, 1)
+    const targetSlip = sliding ? p.steer * (wet ? 0.69 : 0.58) : p.steer * load * (wet ? 0.072 : 0.038)
     p.slip += (targetSlip - p.slip) * (1 - Math.exp(-dt * (sliding ? 5 : 3.7)))
     const next = move({ ...p, yaw: yaw - p.slip }, 0, p.v * dt)
     next.yaw = yaw
-    let crash = 0
+    let crash = 0,
+      impactSide = 0
     // Sidewalks and forecourts are drivable. Curbs are a soft bump, not invisible walls.
     // Slow down on the pavement, but retain collision with actual traffic.
     const curbX = next.x,
@@ -560,10 +605,16 @@ export function game(s, toast = () => {}, save = () => {}) {
     const offroad = curb && curb.shoulder ? Math.max(0, curb.d - curb.limit + 0.94) : 0
     if (offroad > 0 && offroad < 3 && Math.abs(p.v) > 3) {
       p.v *= Math.max(0.88, 1 - dt * 0.6)
-      p.lift += Math.min(0.035, offroad * 0.012)
+      p.rattle = Math.max(p.rattle, 0.12)
     }
     for (const o of traffic) {
-      if (o.hidden || Math.abs(next.x - o.x) > 6 || Math.abs(next.z - o.z) > 6) continue
+      if (
+        o.hidden ||
+        Math.abs(next.h - o.h) > 2.5 ||
+        Math.abs(next.x - o.x) > 6 ||
+        Math.abs(next.z - o.z) > 6
+      )
+        continue
       for (const f of [-1.19, 0, 1.19])
         for (const k of [-1.13, 0, 1.13]) {
           const one = move(next, 0, f),
@@ -574,12 +625,15 @@ export function game(s, toast = () => {}, save = () => {}) {
             dz = (one.z - two.z) / (d || 1)
           next.x += dx * (1.92 - d)
           next.z += dz * (1.92 - d)
+          impactSide = -Math.sign(dx * Math.cos(yaw) + dz * Math.sin(yaw))
           crash = Math.max(crash, Math.abs(p.v - o.v * Math.cos(o.yaw - yaw)))
         }
     }
     if (crash > 1.8) {
       p.v *= crash > Math.abs(p.v) * 0.64 ? -0.13 : 0.78
       if (g.hit <= 0 && crash > 4) {
+        a.impactSide = impactSide
+        a.impactEnd = v0 < 0 ? 1 : -1
         a.damage = clamp(a.damage + crash * 0.55, 0, 100)
         g.hit = 0.65
       }
@@ -589,6 +643,8 @@ export function game(s, toast = () => {}, save = () => {}) {
     if (!road || road.d > road.limit + road.shoulder) {
       const impact = Math.abs(p.v)
       if (impact > 4 && g.hit <= 0) {
+        a.impactSide = Math.sign((road?.side ?? 0) * Math.cos((road?.yaw ?? yaw) - yaw))
+        a.impactEnd = v0 < 0 ? 1 : -1
         a.damage = clamp(a.damage + impact * 0.5, 0, 100)
         g.hit = 0.65
       }
@@ -604,12 +660,7 @@ export function game(s, toast = () => {}, save = () => {}) {
     p.rpm +=
       (Math.min(8100, 840 + (Math.abs(p.v) / limit) * 6590 + (throttle ? 440 : 0)) - p.rpm) *
       (1 - Math.exp(-12 * dt))
-    p.roll += (clamp(yawRate * p.v * 0.003, -0.095, 0.095) - p.roll) * dt * 8
-    p.tilt += (grade + clamp(((p.v - v0) / dt) * 0.002, -0.052, 0.052) - p.tilt) * dt * 10
-    p.lift +=
-      ((road.h - p.h) * 0.48 + Math.sin(s.distance * 1.42) * Math.min(0.015, travel * 0.024) - p.lift) *
-      dt *
-      10
+    chassisStep(p, g.carId, dt, travel, pavement, grade, (p.v - v0) / Math.max(0.001, dt), yawRate)
     Object.assign(p, next, { h: road.h })
     g.road = road
     g.zone = road.edge.zone
@@ -630,28 +681,35 @@ export function game(s, toast = () => {}, save = () => {}) {
     for (const o of traffic) {
       const n = o.leg.stop,
         vert = Math.abs(Math.cos(o.yaw)) > 0.7
-      const light = o.remain > 8 && o.remain < 26 && signals.includes(n) && !green(n, g.clock, vert)
-      const look = move(o, 0, 5.3)
-      const yieldToPlayer = dist(look, p) < 5.2 || dist(o, p) < 4
-      const blocked =
-        yieldToPlayer ||
-        traffic.some(
-          (t) =>
-            t !== o &&
-            Math.abs(t.x - look.x) < 4 &&
-            Math.abs(t.z - look.z) < 4 &&
-            dist(t, look) < 4.1 &&
-            Math.cos(t.yaw - o.yaw) > 0.55,
-        )
-      const turning = Math.abs(delta(o.yaw, o.line.at(o.d + 18).yaw)) > 0.4
-      const speed = blocked ? 0 : light ? clamp((o.remain - 13) * 1.27, 0, o.max) : turning ? 7 : o.max
-      o.v += clamp(speed - o.v, -dt * 20, dt * 4)
-      if (yieldToPlayer) o.v = 0
+      const light = o.remain > 9 && o.remain < 46 && signals.includes(n) && !green(n, g.clock, vert)
+      const reach = 7 + o.v * 1.55
+      const dx = Math.sin(o.yaw),
+        dz = -Math.cos(o.yaw)
+      let cap = o.max
+      // Keep a speed-dependent gap and compare velocities along our lane.
+      function follow(t) {
+        const x = t.x - o.x,
+          z = t.z - o.z
+        const gap = x * dx + z * dz
+        if (gap <= 0 || gap > reach || Math.abs(x * dz - z * dx) > 2.07 || Math.abs(o.h - t.h) > 2.6) return
+        const lead = (t.v || 0) * Math.cos(t.yaw - o.yaw)
+        const safe = Math.max(0, gap - 5.65)
+        cap = Math.min(cap, safe * 1.38, Math.sqrt(Math.max(0, lead) ** 2 + 9 * safe))
+      }
+      follow(p)
+      for (const t of traffic)
+        if (t !== o && !t.hidden && Math.abs(t.x - o.x) < reach + 1 && Math.abs(t.z - o.z) < reach + 1)
+          follow(t)
+      const bend = delta(o.yaw, o.line.at(o.d + 21).yaw)
+      const turning = Math.abs(bend) > 0.4
+      o.blink = turning && o.remain < 22 ? Math.sign(bend) : 0
+      const speed = Math.min(cap, light ? clamp((o.remain - 16.8) * 0.97, 0, 14) : turning ? 7 : o.max)
+      o.v += clamp(speed - o.v, -dt * (cap < 0.2 ? 17 : 7.4), dt * 3.6)
       o.d += o.v * dt
-      const q = o.line.at(o.d, o.lane ?? -3.2)
+      const q = trafficPose(o.line, o.d, o.lane ?? -3.2)
       q.yaw = o.yaw + delta(o.yaw, q.yaw) * Math.min(1, dt * 10)
       if (o.v > 0.05) o.slope = Math.atan2(q.h - o.h, o.v * dt)
-      o.brake = blocked || light || o.v - speed > 1
+      o.brake = speed < 0.5 || o.v - speed > 0.35
       Object.assign(o, q)
       o.hidden = !!g.race && (o.leg.edge.zone !== 0 || g.race.t.parts.some((t) => t.edge === o.leg.edge))
     }
@@ -673,8 +731,7 @@ export function game(s, toast = () => {}, save = () => {}) {
     g.clock += dt
     g.hit = Math.max(0, g.hit - dt)
     g.flash = Math.max(0, g.flash - dt)
-    const realNow = new Date()
-    s.hour = realNow.getHours() + realNow.getMinutes() / 60 + realNow.getSeconds() / 3600
+    s.hour = localHour()
     g.weather = s.weather || [1, 2, 3, 2, 1, 1, 2, 1][Math.floor(s.hour / 3)]
     lighting()
     bots(dt)

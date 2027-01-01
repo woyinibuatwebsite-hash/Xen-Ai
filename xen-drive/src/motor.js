@@ -1,3 +1,4 @@
+import { driver, bodyDamage } from './bodywork.js'
 import { rollEnds, dimensions, deck, shell, greenhouse, alloy, satin } from './coachwork.js'
 import { led, fascia } from './optics.js'
 import { lacquer } from './reflections.js'
@@ -17,7 +18,7 @@ const windows = std({
 })
 const localWindows = lacquer(windows.clone(), true)
 localWindows.transparent = true
-localWindows.opacity = 0.621
+localWindows.opacity = 0.685
 localWindows.depthWrite = false
 localWindows.userData.window = true
 localWindows.color.setHex(0x142536)
@@ -27,18 +28,18 @@ const paintFor = palette.map((color) =>
   lacquer(
     new T.MeshPhysicalMaterial({
       color,
-      metalness: 0.75,
-      roughness: 0.189,
+      metalness: 0.69,
+      roughness: 0.219,
       clearcoat: 1,
-      clearcoatRoughness: 0.063,
+      clearcoatRoughness: 0.102,
       vertexColors: true,
       side: T.DoubleSide,
       envMapIntensity: 1.24,
-    }),
-  ),
+    })
+  )
 )
 const trafficPaint = palette.map((color) =>
-  std({ color, roughness: 0.24, metalness: 0.53, side: T.DoubleSide }),
+  std({ color, roughness: 0.24, metalness: 0.53, side: T.DoubleSide })
 )
 const black = 0x080a0d
 const plate = std({
@@ -85,7 +86,7 @@ function axle(parent, side, z, r, rim, hubX) {
       Array.from({ length: n }, (_, i) => {
         const a = (tau * i) / n
         return [side * x, r * rad * Math.cos(a), r * rad * Math.sin(a)]
-      }),
+      })
     )
     shell.grid(mat, rings, 0, true, side < 0, tint)
   }
@@ -123,7 +124,7 @@ function axle(parent, side, z, r, rim, hubX) {
       [0.135, 0.692],
       [0.04, 0.69],
     ],
-    tone,
+    tone
   )
   lathe(
     alloy,
@@ -134,7 +135,7 @@ function axle(parent, side, z, r, rim, hubX) {
       [0.079, 0.183],
       [0.091, 0.174],
     ],
-    0x505155,
+    0x505155
   )
   lathe(
     alloy,
@@ -145,7 +146,7 @@ function axle(parent, side, z, r, rim, hubX) {
       [0.163, 0.001],
     ],
     tone,
-    22,
+    22
   )
   lathe(
     satin,
@@ -155,8 +156,28 @@ function axle(parent, side, z, r, rim, hubX) {
       [0.165, 0.001],
     ],
     black,
-    20,
+    20
   )
+  // Offset transverse tread cuts and directional shoulder sipes.
+  for (let j = 0; j < 48; j++) {
+    const a = (j * tau) / 48
+    for (const k of [-1, 1]) {
+      const path = [
+        [0.017, a, 0.999],
+        [0.065, a + 0.034, 1],
+        [0.104, a + 0.079, 0.999],
+        [0.135, a + 0.087, 0.969],
+      ]
+      shell.grid(
+        satin,
+        path.map(([x, t, rad]) => [point(rad + 0.002, t, k * x), point(rad + 0.002, t + 0.012, k * x)]),
+        0,
+        false,
+        false,
+        0x07080b
+      )
+    }
+  }
   const n = [5, 9, 6][rim]
   function point(rad, a, x) {
     return [side * x, r * rad * Math.cos(a), r * rad * Math.sin(a)]
@@ -185,7 +206,7 @@ function axle(parent, side, z, r, rim, hubX) {
         bars.map((row) => row[j === 1 ? 1 : 2]),
         0.0038,
         5,
-        rim === 0 ? 0xced5df : rim === 1 ? 0x6b727d : 0xffdc9f,
+        rim === 0 ? 0xced5df : rim === 1 ? 0x6b727d : 0xffdc9f
       )
     }
   }
@@ -197,7 +218,7 @@ function axle(parent, side, z, r, rim, hubX) {
       [0.167, 0.052],
     ],
     rim === 2 ? 0x141516 : 0x9d140c,
-    18,
+    18
   )
   lathe(
     rubber,
@@ -206,7 +227,7 @@ function axle(parent, side, z, r, rim, hubX) {
       [0.153, 0.851],
       [0.153, 0.843],
     ],
-    0xbcbcbc,
+    0xbcbcbc
   )
   for (let j = 0; j < 5; j++)
     b.pipe(
@@ -216,7 +237,7 @@ function axle(parent, side, z, r, rim, hubX) {
       0.009,
       carbon,
       chrome,
-      6,
+      6
     )
   for (let j = 0; j < 28; j++) {
     const a = (j * tau) / 28,
@@ -225,8 +246,21 @@ function axle(parent, side, z, r, rim, hubX) {
   }
   b.build(tire, false)
   shell.build(tire, false)
-  b.box(0.094 * side, 0, 0.164, 0.041, 0.197, 0.079, 0xd5180c)
-  b.box(0.117 * side, 0, 0.163, 0.006, 0.08, 0.017, 0xffe1af)
+  const caliper = Array.from({ length: 8 }, (_, i) => {
+    const a = -0.49 + i * 0.14
+    const p = (u, v) => [side * u, Math.sin(a) * v, Math.cos(a) * v]
+    return [
+      p(0.079, 0.126),
+      p(0.109, 0.123),
+      p(0.121, 0.148),
+      p(0.118, 0.203),
+      p(0.092, 0.213),
+      p(0.055, 0.2),
+    ]
+  })
+  shell.grid(satin, caliper, 1, true, false, 0xb8180e)
+  shell.build(hub, false)
+  b.box(0.121 * side, 0, 0.163, 0.006, 0.08, 0.017, 0xffe1af)
   b.build(hub, false)
   return { hub, tire }
 }
@@ -243,7 +277,7 @@ const scripts = cars.map(({ name }) =>
     metalness: 0.53,
     roughness: 0.24,
     emissive: 0x41464d,
-  }),
+  })
 )
 
 export function vehicle(scene, index, options, local = false) {
@@ -260,6 +294,7 @@ export function vehicle(scene, index, options, local = false) {
   chassis.scale.z = spec.length
   shell(b, coat, local, spec)
   greenhouse(b, coat, glass, local, spec)
+  if (local) driver(b, spec)
   deck(b, coat, spec, options.wing, local)
   const { outlets, stops, signals, beams, jets } = fascia(
     b,
@@ -269,7 +304,7 @@ export function vehicle(scene, index, options, local = false) {
     base,
     badge,
     plate,
-    scripts[index],
+    scripts[index]
   )
   const contact = new Geo()
   for (const s of [-1, 1])
@@ -285,19 +320,24 @@ export function vehicle(scene, index, options, local = false) {
         base.pipe(at(-0.133), at(0.149), r, r, 0x101117, plain, 18)
         base.pipe(at(0.15), at(0.151), r * 0.74, r * 0.74, 0x8c939e, chrome, 18)
         base.pipe(at(0.151), at(0.153), r * 0.642, r * 0.642, 0x191b20, plain, 16)
+        const spokes = new Geo()
+        const disk = group(root, 0, r, z)
+        disk.name = 'rim'
+        disk.userData.radius = r
         for (let k = 0; k < 5; k++) {
           const a = (tau * k) / 5
-          base.pipe(
-            at(0.153),
-            [s * (hubX + 0.155), r + r * 0.668 * Math.sin(a), z + r * 0.668 * Math.cos(a)],
+          spokes.pipe(
+            [s * (hubX + 0.153), 0, 0],
+            [s * (hubX + 0.155), r * 0.668 * Math.sin(a), r * 0.668 * Math.cos(a)],
             0.024,
             0.013,
             0x979ea9,
             chrome,
             4,
-            false,
+            false
           )
         }
+        spokes.build(disk, false)
       }
       contact.floor(s * hubX, 0.022, z, 0.8, 1.25, 0xffffff, shadow)
     }
@@ -322,13 +362,25 @@ export function vehicle(scene, index, options, local = false) {
   jets.build(flame, false)
   for (const obj of [exhaust, flame]) obj.traverse((item) => (item.userData.tips = true))
   brake.visible = flame.visible = false
+  if (!local) {
+    chassis.name = 'coach'
+    brake.name = 'brake'
+    headlamps.name = 'head'
+    blink[0].name = 'left'
+    blink[1].name = 'right'
+  }
   rollEnds(chassis, spec)
+  const damage = local ? bodyDamage(chassis) : null
   function update(p, dt, clock) {
-    root.position.set(p.x, p.h + 0.05, p.z)
-    root.rotation.set(p.tilt || 0, -p.yaw, 0, 'YXZ')
-    if (!local) return
+    root.position.set(p.x, p.h + 0.05 + (p.ride || 0), p.z)
+    root.rotation.set(p.grade ?? (p.tilt || 0), -p.yaw, 0, 'YXZ')
+    if (!local) {
+      poseTraffic(root, p, dt, clock)
+      return
+    }
     chassis.position.y = p.lift
     chassis.rotation.z = p.roll
+    chassis.rotation.x = p.pitch || 0
     brake.visible = !!p.brake
     headlamps.visible = !!p.lights
     blink.forEach((part, i) => (part.visible = p.blink === i * 2 - 1 && clock % 1 < 0.54))
@@ -336,11 +388,30 @@ export function vehicle(scene, index, options, local = false) {
     flame.scale.z = 1 + Math.sin(clock * 35) * 0.041
     flame.position.z = 2.36 * (1 - flame.scale.z)
     for (const w of wheels) {
-      if (w.hub.position.z < 0) w.hub.rotation.y = -p.steer * 0.35
+      if (w.hub.position.z < 0) {
+        const a = p.frontAngle ?? p.steer * 0.35
+        const inner = Math.sign(w.hub.position.x) * Math.sign(a)
+        w.hub.rotation.y = -Math.atan(Math.tan(a) / (1 - inner * 0.28 * Math.abs(Math.tan(a))))
+      }
       w.tire.rotation.x -= (p.v * dt) / r
     }
   }
-  return { root, update, coat, windows: glass }
+  return { root, update, damage, coat, windows: glass }
+}
+// Cloned traffic cars share geometry and materials. Only transforms and
+// individual light groups vary between simultaneous road users.
+export function poseTraffic(root, p, dt, clock, lights = false) {
+  root.position.set(p.x, p.h + 0.052, p.z)
+  root.rotation.set(p.slope || 0, -p.yaw, 0, 'YXZ')
+  const body = root.children[0]
+  body.rotation.set(p.pitch || 0, 0, p.roll || 0)
+  for (const part of body.children) {
+    if (part.name === 'brake') part.visible = !!p.brake
+    if (part.name === 'head') part.visible = p.lights ?? lights
+    if (part.name === 'left' || part.name === 'right')
+      part.visible = (part.name === 'left' ? -1 : 1) === p.blink && clock % 1 < 0.54
+  }
+  for (const w of root.children) if (w.name === 'rim') w.rotation.x -= ((p.v || 0) * dt) / w.userData.radius
 }
 // Contoured leather grips turn with the rim. Each sleeve pivots from
 // its wrist to a fixed elbow below the camera as steering changes.
@@ -372,7 +443,7 @@ function gloves(root, column, leather) {
       1,
       true,
       s < 0,
-      glove,
+      glove
     )
     for (let j = 0; j < 4; j++) {
       const y = 0.043 - 0.019 * j
@@ -390,7 +461,7 @@ function gloves(root, column, leather) {
         ]),
         [0.011, 0.011, dz + 0.002, dz + 0.002, dz, 0.006],
         8,
-        panel,
+        panel
       )
     }
     hands.tube(
@@ -404,7 +475,7 @@ function gloves(root, column, leather) {
       ]),
       [0.025, 0.021, 0.017, 0.014, 0.008],
       10,
-      0x313542,
+      0x313542
     )
     hands.tube(
       leather,
@@ -416,7 +487,7 @@ function gloves(root, column, leather) {
       ]),
       0.0015,
       6,
-      0xd3d5da,
+      0xd3d5da
     )
     for (let j = 0; j < 3; j++) {
       const x = 0.154 + 0.012 * j
@@ -429,7 +500,7 @@ function gloves(root, column, leather) {
         ]),
         0.0028,
         5,
-        j === 0 ? 0x8b96a4 : 0x13161b,
+        j === 0 ? 0x8b96a4 : 0x13161b
       )
     }
     for (const [off, rad, tint] of [
@@ -458,19 +529,19 @@ function gloves(root, column, leather) {
           r * Math.cos((tau * i) / 18),
           0.94 * r * Math.sin((tau * i) / 18),
           z,
-        ]),
+        ])
       ),
       1,
       true,
       false,
-      0x161b26,
+      0x161b26
     )
     sleeveForm.tube(
       leather,
       bands.map(([z, r]) => [-s * r, 0, z]),
       0.003,
       6,
-      0x6e7381,
+      0x6e7381
     )
     sleeveForm.build(sleeve, false)
     gloves.push({
@@ -500,6 +571,7 @@ function dashboardDetail(b, panels, leather, silver, ring) {
       [0.302, 0.077],
       [0.565, 0.062],
     ]) {
+      if (side < 0) continue
       const loop = (k, z) =>
         [
           [-1, 0],
@@ -520,7 +592,7 @@ function dashboardDetail(b, panels, leather, silver, ring) {
         1,
         false,
         false,
-        0x10151e,
+        0x10151e
       )
       panels.tube(silver, loop(1, -0.6), 0.0035, 8, 0x989ea2)
       panels.tube(leather, loop(1.157, -0.609), 0.002, 6, 0x343942)
@@ -552,7 +624,7 @@ function dashboardDetail(b, panels, leather, silver, ring) {
         rail.map(([x, y, z]) => [side * x, y + dy, z]),
         material === leather ? 0.025 : 0.0024,
         9,
-        color,
+        color
       )
     }
     const wing = [
@@ -573,14 +645,14 @@ function dashboardDetail(b, panels, leather, silver, ring) {
       2,
       false,
       false,
-      0x222732,
+      0x222732
     )
     panels.tube(
       silver,
       wing.map(([x, y, z]) => [side * (x - 0.043), y - 0.007, z]),
       0.004,
       7,
-      0xadb0b8,
+      0xadb0b8
     )
   }
 }
@@ -612,7 +684,7 @@ export function cockpit(cam) {
     2,
     false,
     false,
-    0x20262e,
+    0x20262e
   )
   for (const h of [-0.062, -0.071, -0.109]) {
     panels.tube(
@@ -620,7 +692,7 @@ export function cockpit(cam) {
       sweep.map(([x, y, z]) => [x, y + h, z + 0.111]),
       h === -0.109 ? 0.006 : 0.0022,
       8,
-      0xc5cbd5,
+      0xc5cbd5
     )
   }
   for (const s of [-1, 1]) {
@@ -634,7 +706,7 @@ export function cockpit(cam) {
       ],
       [0.088, 0.069, 0.049, 0.039],
       12,
-      0x141923,
+      0x141923
     )
     panels.tube(
       silver,
@@ -646,7 +718,7 @@ export function cockpit(cam) {
       ],
       0.007,
       6,
-      0x838389,
+      0x838389
     )
   }
   dashboardDetail(b, panels, leather, silver, ring)
@@ -673,7 +745,7 @@ export function cockpit(cam) {
     2,
     false,
     false,
-    0x151a24,
+    0x151a24
   )
   panels.tube(silver, lip, 0.0035, 8, 0x444a53)
   panels.build(root, false)
@@ -685,7 +757,7 @@ export function cockpit(cam) {
     new T.Mesh(new T.PlaneGeometry(0.27, 0.11), new T.MeshBasicMaterial({ map: gauge, toneMapped: false })),
     0,
     -0.212,
-    -0.572,
+    -0.572
   )
   const column = group(root, 0, -0.249, -0.484)
   const steerHands = gloves(root, column, leather)
@@ -698,14 +770,14 @@ export function cockpit(cam) {
     rim,
     rim.map(([x, y]) => 0.0145 + 0.005 * Math.abs(x / 0.15) ** 5),
     12,
-    0x252930,
+    0x252930
   )
   panels.tube(
     silver,
     rim.map(([x, y, z]) => [x * 0.917, y * 0.917, z + 0.012]),
     0.0015,
     6,
-    0x8b8d91,
+    0x8b8d91
   )
   panels.tube(ring, rim.slice(17, 20), 0.0172, 12)
   for (const s of [-1, 1]) {
@@ -726,14 +798,14 @@ export function cockpit(cam) {
       1,
       false,
       false,
-      0x232630,
+      0x232630
     )
     panels.tube(
       silver,
       bridge.map(([x, y]) => [x * s, y - 0.013, 0.039]),
       0.005,
       8,
-      0x929baa,
+      0x929baa
     )
     panels.tube(
       silver,
@@ -744,7 +816,7 @@ export function cockpit(cam) {
       ],
       0.008,
       6,
-      0x929baa,
+      0x929baa
     )
     for (let k = 0; k < 3; k++)
       b.box(s * (0.07 + k * 0.014), 0.008, 0.039, 0.009, 0.004, 0.003, 0xaac4cb, neon)
@@ -757,7 +829,7 @@ export function cockpit(cam) {
       ],
       0.009,
       7,
-      0xa4a9b2,
+      0xa4a9b2
     )
   }
   const center = (r, z) =>
@@ -771,7 +843,7 @@ export function cockpit(cam) {
     1,
     true,
     false,
-    0x191e25,
+    0x191e25
   )
   panels.grid(
     silver,
@@ -779,7 +851,7 @@ export function cockpit(cam) {
     0,
     true,
     false,
-    0x969ca7,
+    0x969ca7
   )
   panels.grid(
     leather,
@@ -787,7 +859,7 @@ export function cockpit(cam) {
     0,
     true,
     false,
-    0x12171c,
+    0x12171c
   )
   for (let k = 0; k < 72; k++) {
     const at = ([x, y, z]) => [x * 0.938, y * 0.938, z + 0.012]
@@ -804,7 +876,7 @@ export function cockpit(cam) {
       ],
       0.0037,
       6,
-      0xe7ebf1,
+      0xe7ebf1
     )
   panels.build(column, false)
   b.build(column, false)
@@ -818,7 +890,10 @@ export function cockpit(cam) {
       ring.emissiveIntensity = p.lights ? 2.3 : 0.55
       root.scale.y = Math.min(1.06, 0.83 + aspect * 0.14)
       root.scale.x = root.scale.y
-      column.rotation.z = -p.steer * 1.35
+      column.rotation.z = -(p.frontAngle ?? p.steer * 0.4) * 3.71
+      root.rotation.z = -p.roll * 0.34
+      root.position.y = -p.pitch * 0.074
+      root.position.z = 0.017 * (p.longitudinal || 0)
       steerHands()
       const speed = Math.round(Math.abs(p.v) * 3.6),
         rpm = Math.round(p.rpm / 80)

@@ -269,7 +269,7 @@ export function motorAudio(s, toast) {
     if (!main) return
     const { p } = g,
       cylinders = [6, 4, 6, 10, 4, 12][g.carId],
-      rate = 19 + Math.min(300, (p.rpm * cylinders) / 256),
+      rate = Math.min(425, (p.rpm * cylinders) / 120),
       speed = clamp(Math.abs(p.v) / 70, 0, 1),
       tunnelNow = sheltered(g.road),
       wet = g.weather === 3 && !tunnelNow,
@@ -280,22 +280,30 @@ export function motorAudio(s, toast) {
       shiftSound.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.16)
     }
     lastGear = p.gear
-    set(muffle.frequency, cabin ? 1090 : 4660)
+    set(muffle.frequency, cabin ? 954 : 3980)
+    const load = p.shiftTime ? 0.39 : input.gas ? 1 : 0.56
+    const pulse = Math.sin(g.clock * 41) * 0.004 + Math.sin(g.clock * 18) * 0.008
+    const thump = clamp(Math.abs(p.heaveRate ?? 0) * 0.39 + (p.rattle || 0) * 0.26, 0, 0.35)
+
     set(tunnel.gain, tunnelNow ? 0.81 : 0.035)
     set(hiss.gain, wet ? (0.093 + 0.19 * speed) * (cabin ? 0.63 : 1) : 0.014 * speed)
     set(rubber.gain, (wet ? 0.32 : 0.65) * Math.abs(p.slip))
     set(roadFilter.frequency, 392 + speed * 745 + (wet ? 530 : 0))
     set(rollers.frequency, 19 + p.rpm / 94)
     set(main.gain, s.volume * 0.007)
-    set(engine.gain, g.current().fuel > 0 && g.current().damage < 100 ? (input.gas ? 0.86 : 0.46) : 0)
-    set(base.frequency, rate * (1 + 0.009 * Math.sin(g.clock * 31)))
+    set(engine.gain, g.current().fuel > 0 && g.current().damage < 100 ? load * 0.79 : 0)
+    set(base.frequency, rate * (1 + pulse))
     set(growl.frequency, rate * 1.986)
-    set(buzz.frequency, rate * 0.508)
-    set(lowpass.frequency, rate * (input.gas ? 5.9 : 2.72) + (p.boost ? 460 : 0))
+    set(buzz.frequency, rate * (g.carId === 2 ? 0.493 : 0.508))
+    set(lowpass.frequency, 53 + rate * (input.gas ? 4.21 : 2.12) + (p.boost ? 460 : 0))
     set(horn.gain, input.horn ? 1 : 0)
     set(
       wind.gain,
-      0.0028 * Math.abs(p.v) + (input.stop && Math.abs(p.v) > 3 ? 0.29 : 0) + (wet ? 0.08 : 0) + g.hit * 0.86,
+      thump +
+        0.0028 * Math.abs(p.v) +
+        (input.stop && Math.abs(p.v) > 3 ? 0.29 : 0) +
+        (wet ? 0.08 : 0) +
+        g.hit * 0.86
     )
     set(road.playbackRate, p.boost ? 2.5 : 0.76 + Math.abs(p.v) / 55)
     if (g.race?.wait > 0) {
